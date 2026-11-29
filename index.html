@@ -1205,6 +1205,12 @@ html.ticket-ok #lockOverlay{display:none}
   .bk-stage{height:clamp(290px,42vh,380px)}
   .bk-kid{--bk-kid-h:clamp(140px,20vw,168px)}
 }
+/* 알약 다섯 개가 어중간하게 접히지 않도록 — 좁은 화면은 두 칸 격자로 */
+@media (max-width:760px){
+  .game-switch{display:grid;grid-template-columns:1fr 1fr;width:100%;gap:6px;justify-content:stretch;border-radius:22px}
+  .game-pill{width:100%;padding:8px 6px;font-size:12.5px;letter-spacing:-.4px}
+  .game-switch > .game-pill:last-child{grid-column:1/-1}
+}
 @media (max-width:560px){
   .game-switch > .game-pill:last-child{grid-column:1/-1}
   .bk-stage{height:330px}
