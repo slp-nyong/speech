@@ -3752,6 +3752,7 @@ var NYONG_ART = {"cow":"data:image/webp;base64,UklGRvoQAABXRUJQVlA4IO4QAADQQACdA
     if (lucky.opened[i]) {
       /* 이미 열어 본 상자는 결과 카드로 다시 보여 줍니다 */
       lucky.current = i;
+      sfx.flip();
       renderLuckyResult(true);
       return;
     }
