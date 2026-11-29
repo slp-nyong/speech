@@ -1124,6 +1124,18 @@ html.ticket-ok #lockOverlay{display:none}
   white-space:nowrap;
 }
 .bk-float.show{animation:bkFloat .85s ease-out}
+.bk-spark{
+  position:absolute;left:0;top:0;z-index:5;font-size:26px;line-height:1;opacity:0;pointer-events:none;
+  transform:translate(-50%,-50%);
+}
+.bk-spark.show{animation:bkSpark .62s ease-out}
+@keyframes bkSpark{
+  0%{opacity:0;transform:translate(-50%,-50%) scale(.4) rotate(-14deg)}
+  35%{opacity:1;transform:translate(-50%,-50%) scale(1.25) rotate(8deg)}
+  100%{opacity:0;transform:translate(-50%,-50%) scale(1.5) rotate(20deg)}
+}
+.bk-kid.gulp .bk-kid-img{animation:bkGulp .26s ease-out}
+@keyframes bkGulp{0%{transform:scale(1,1)}38%{transform:scale(1.07,.93)}70%{transform:scale(.97,1.03)}100%{transform:scale(1,1)}}
 @keyframes bkFloat{
   0%{opacity:0;transform:translate(-50%,10px) scale(.72)}
   22%{opacity:1;transform:translate(-50%,-2px) scale(1.12)}
@@ -1831,6 +1843,7 @@ try { if (localStorage.getItem('nyong_ticket_code')) document.documentElement.cl
         <span class="bk-basket-glow" aria-hidden="true"></span>
       </div>
       <div class="bk-float" id="catchFloat" aria-hidden="true"></div>
+      <div class="bk-spark" id="catchSpark" aria-hidden="true">✨</div>
       <div class="bk-overlay" id="catchStartLayer">
         <button class="btn btn-primary bk-start-btn" type="button" id="catchStartBtn">▶ 게임 시작</button>
         <p class="bk-start-tip" id="catchStartTip">좌우로 움직여 바구니에 단어를 담아요</p>
@@ -5124,13 +5137,29 @@ var NYONG_CHAR = {
 
   function catchFloat(x, y) {
     var f = $('catchFloat');
-    if (!f) return;
-    f.textContent = '쏙! +1';
-    f.style.left = Math.round(x) + 'px';
-    f.style.top = Math.round(y) + 'px';
-    f.classList.remove('show');
-    void f.offsetWidth;
-    f.classList.add('show');
+    if (f) {
+      f.textContent = '쏙! +1';
+      f.style.left = Math.round(x) + 'px';
+      f.style.top = Math.round(y) + 'px';
+      f.classList.remove('show');
+      void f.offsetWidth;
+      f.classList.add('show');
+    }
+    var sp = $('catchSpark');
+    if (sp) {
+      sp.style.left = Math.round(x) + 'px';
+      sp.style.top = Math.round(y + 34) + 'px';
+      sp.classList.remove('show');
+      void sp.offsetWidth;
+      sp.classList.add('show');
+    }
+    var kid = $('catchKidWrap');
+    if (kid) {
+      kid.classList.remove('gulp');
+      void kid.offsetWidth;
+      kid.classList.add('gulp');
+      setTimeout(function () { kid.classList.remove('gulp'); }, 280);
+    }
   }
 
   function catchDrop(it) {
@@ -5153,7 +5182,7 @@ var NYONG_CHAR = {
     it.el.style.opacity = '0';
     var el = it.el;
     setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 340);
-    catchFloat(g.x, kidTop - 10);
+    catchFloat(g.x, kidTop - 22);
     catchUpdateMeta();
     if (g.score >= g.target) catchFinish(m);
   }
