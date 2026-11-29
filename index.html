@@ -1174,7 +1174,7 @@ try { if (localStorage.getItem('nyong_ticket_code')) document.documentElement.cl
   </div>
 
   <!-- ····· 🃏 카드 뒤집기 (기존 구현 그대로) ····· -->
-  <section id="viewCard" class="card-view no-print" role="tabpanel" aria-label="카드 뒤집기" hidden>
+  <section id="viewCard" class="card-view no-print" role="tabpanel" data-game-panel="card" aria-label="카드 뒤집기" hidden>
   <div class="card-hero">
     <h2>🃏 카드 뒤집기</h2>
     <p class="desc">카드 두 장을 뒤집어 짝을 맞히는 놀이예요. 같은 그림을 기억해 찾는 동안 차례 기다리기와 ‘찾았다!’ 말하기도 함께 연습할 수 있어요.</p>
@@ -1228,7 +1228,7 @@ try { if (localStorage.getItem('nyong_ticket_code')) document.documentElement.cl
   </section>
 
   <!-- ····· 🎡 행운의 룰렛 ····· -->
-  <section id="gameRoulette" class="roulette-view no-print" role="tabpanel" aria-label="행운의 룰렛" hidden>
+  <section id="gameRoulette" class="roulette-view no-print" role="tabpanel" data-game-panel="roulette" aria-label="행운의 룰렛" hidden>
     <div class="rl-hero">
       <h2>🎡 행운의 룰렛</h2>
       <p class="desc">룰렛을 돌려 나온 단어를 큰 소리로 따라 말해 보세요. 말할 때마다 별을 하나씩 색칠하면 돼요.</p>
@@ -3233,23 +3233,28 @@ var NYONG_ART = {"cow":"data:image/webp;base64,UklGRvoQAABXRUJQVlA4IO4QAADQQACdA
     });
   }
 
-  /* ---------- 게임 전환 (카드 뒤집기 ↔ 행운의 룰렛) ---------- */
-  function showGame(name, scroll) {
-    gameTab = name === 'roulette' ? 'roulette' : 'card';
-    Array.prototype.forEach.call(document.querySelectorAll('[data-game]'), function (b) {
-      b.setAttribute('aria-selected', String(b.getAttribute('data-game') === gameTab));
-    });
-    var vc = $('viewCard'), vr = $('gameRoulette');
-    if (vc) vc.hidden = gameTab !== 'card';
-    if (vr) vr.hidden = gameTab !== 'roulette';
-    if (gameTab === 'card') {
+  /* ---------- 게임 전환 (카드 뒤집기 ↔ 행운의 룰렛 …) ----------
+     게임을 더하려면 ① 알약 버튼(data-game) ② 패널(data-game-panel) ③ 아래 GAME_INIT 항목만 더하면 됩니다. */
+  var GAME_PANELS = { card: 'viewCard', roulette: 'gameRoulette' };
+  var GAME_INIT = {
+    card: function () {
       /* 담은 단어·목표 소리가 바뀌었으면 새 판을 준비합니다 */
       if (!cardGame.deck.length || cardGame.sig !== cardSig()) newCardGame();
       else renderCardGame();
       fitCardText();
-    } else {
-      rouletteSetup(false);
-    }
+    },
+    roulette: function () { rouletteSetup(false); }
+  };
+
+  function showGame(name, scroll) {
+    gameTab = GAME_PANELS[name] ? name : 'card';
+    Array.prototype.forEach.call(document.querySelectorAll('[data-game]'), function (b) {
+      b.setAttribute('aria-selected', String(b.getAttribute('data-game') === gameTab));
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-game-panel]'), function (panel) {
+      panel.hidden = panel.getAttribute('data-game-panel') !== gameTab;
+    });
+    if (GAME_INIT[gameTab]) GAME_INIT[gameTab]();
     if (scroll !== false) window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
