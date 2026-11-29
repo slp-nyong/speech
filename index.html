@@ -4421,10 +4421,11 @@ var NYONG_CHAR = {
       tw.addEventListener('click', function () {
         lucky.hideWord = !lucky.hideWord;
         store.set('lucky', { size: lucky.size, hideWord: lucky.hideWord });
-        var b2 = $('luckyBoard');
-        if (b2) b2.classList.toggle('hide-word', lucky.hideWord);
+        /* 주사위 보드와 같은 이유로, 상자 전체를 그 자리에서 다시 그립니다
+           (열어 둔 상자·별 개수는 그대로 유지) */
+        renderLucky();
         var res = $('luckyResult');
-        if (res) res.classList.toggle('hide-word', lucky.hideWord);
+        if (res && !res.hidden) renderLuckyResult(false);
         updateLuckyMeta();
       });
     }
