@@ -5148,7 +5148,7 @@ var NYONG_CHAR = {
     var sp = $('catchSpark');
     if (sp) {
       sp.style.left = Math.round(x) + 'px';
-      sp.style.top = Math.round(y + 34) + 'px';
+      sp.style.top = Math.round(y + 52) + 'px';
       sp.classList.remove('show');
       void sp.offsetWidth;
       sp.classList.add('show');
@@ -5182,7 +5182,7 @@ var NYONG_CHAR = {
     it.el.style.opacity = '0';
     var el = it.el;
     setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 340);
-    catchFloat(g.x, kidTop - 22);
+    catchFloat(g.x, kidTop - 58);
     catchUpdateMeta();
     if (g.score >= g.target) catchFinish(m);
   }
