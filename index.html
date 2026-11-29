@@ -970,7 +970,9 @@ html.ticket-ok #lockOverlay{display:none}
   background:#FFFBF4;border:2px solid var(--ink);font-size:10.5px;font-weight:900;line-height:1;
   display:flex;align-items:center;justify-content:center;padding:0 3px;
 }
-.dc-img{width:auto;height:auto;max-width:74%;max-height:62%;object-fit:contain;pointer-events:none}
+.dc-img{width:auto;height:auto;max-width:74%;max-height:62%;object-fit:contain;pointer-events:none;mix-blend-mode:multiply}
+/* JPEG/WebP 그림의 순백색 배경을 칸의 아이보리색에 녹입니다(흰 네모 경계 제거) */
+#dicePic img{mix-blend-mode:multiply}
 .dc-letter{font-size:clamp(20px,3.6vw,30px);font-weight:900;color:var(--ink-2);line-height:1}
 .dc-word{
   display:block;max-width:100%;font-size:clamp(9px,1.35vw,13px);font-weight:900;letter-spacing:-.4px;
