@@ -1180,6 +1180,7 @@ html.ticket-ok #lockOverlay{display:none}
   border-radius:var(--r);padding:clamp(13px,2vw,18px);box-shadow:var(--shadow);
 }
 .bk-review[hidden]{display:none}
+.bk-review-missed{background:linear-gradient(180deg,#FFF3EF,#FFFDFB);border-color:#E2C4B8}
 .bk-review h3{font-size:clamp(16px,2.2vw,19px);font-weight:900;letter-spacing:-.5px}
 .bk-review p{font-size:12.5px;font-weight:700;color:var(--ink-2);margin-top:4px;line-height:1.55}
 .bk-review-list{
@@ -1835,7 +1836,7 @@ try { if (localStorage.getItem('nyong_ticket_code')) document.documentElement.cl
   <section id="gameCatch" class="catch-view no-print" role="tabpanel" data-game-panel="catch" aria-label="단어 받기" hidden>
     <div class="rl-hero">
       <h2>🧺 단어 받기</h2>
-      <p class="desc">위에서 떨어지는 그림 단어를 머리 위 바구니로 받아 보세요. 마우스·손가락으로 움직이거나 아래 화살표 버튼을 눌러 캐릭터를 좌우로 옮겨요. 목표만큼 담으면 담은 단어로 따라 말하기 연습을 해요.</p>
+      <p class="desc">위에서 떨어지는 그림 단어를 머리 위 바구니로 받아 보세요. 마우스·손가락으로 움직이거나 아래 화살표 버튼을 눌러 캐릭터를 좌우로 옮겨요. 단어가 하나씩 떨어져요. 받은 단어와 놓친 단어를 따로 모아 연습할 수 있어요.</p>
       <div class="rl-status">
         <span class="rl-pill" id="catchSourcePill">/ㅁ/ 단어에서 골랐어요</span>
         <span class="rl-pill">받은 단어 <b id="catchScore">0</b> / <b id="catchGoal">6</b>개</span>
@@ -1865,7 +1866,7 @@ try { if (localStorage.getItem('nyong_ticket_code')) document.documentElement.cl
       </div>
       <div class="bk-overlay bk-win" id="catchWin" hidden>
         <span class="bk-win-emoji" aria-hidden="true">🎉</span>
-        <b id="catchWinText">🧺 바구니 가득! 참 잘했어요</b>
+        <b id="catchWinText">🧺 참 잘했어요!</b>
         <span class="bk-win-more" id="catchWinMore">아래에 담은 단어 연습 카드가 있어요 ↓</span>
         <button class="btn btn-primary" type="button" id="catchWinBtn">🔁 다시 하기</button>
       </div>
@@ -1892,9 +1893,15 @@ try { if (localStorage.getItem('nyong_ticket_code')) document.documentElement.cl
     </div>
 
     <div class="bk-review" id="catchReview" hidden>
-      <h3>🧺 바구니에 담은 단어 연습하기!</h3>
-      <p>담은 단어를 하나씩 크게 보고 따라 말한 뒤, 별을 눌러 색칠해요.</p>
+      <h3 id="catchReviewTitle">🧺 받은 단어 (0개) 연습하기!</h3>
+      <p>받은 단어를 하나씩 크게 보고 따라 말한 뒤, 별을 눌러 색칠해요.</p>
       <div class="bk-review-list" id="catchReviewList"></div>
+    </div>
+
+    <div class="bk-review bk-review-missed" id="catchMissed" hidden>
+      <h3 id="catchMissedTitle">😅 못 받은 단어 (0개)</h3>
+      <p>아쉽게 놓친 단어예요. 함께 따라 말해 보고, <b>🔁 다시 하기</b>로 한 번 더 도전해 보세요.</p>
+      <div class="bk-review-list" id="catchMissedList"></div>
     </div>
   </section>
 </section>
@@ -4877,10 +4884,11 @@ var NYONG_CHAR = {
     hideWord: false,
     target: 6,
     score: 0,
-    caught: [],           /* 받아낸 단어 (받은 순서, 중복 없이) */
+    caught: [],           /* 바구니로 받은 단어 (받은 순서) */
+    missed: [],           /* 바닥으로 떨어져 놓친 단어 (놓친 순서) */
     stars: {},            /* 단어별 따라 말하기 별 개수 */
     items: [],
-    bag: [],
+    bag: [],              /* 이번 판에 한 번씩만 떨어뜨릴 단어 — 섞어 두고 하나씩 꺼내요 */
     lastWord: '',
     x: 0,                 /* 캐릭터 중심 x (px) */
     raf: 0,
@@ -4897,31 +4905,29 @@ var NYONG_CHAR = {
     return out;
   }
 
-  /* 담은 단어가 2개 이상이면 그대로, 모자라면 목표 소리 단어로 채워 6개 이상을 만듭니다 */
+  /* 2단계에서 담은 단어는 개수 상한 없이 그대로 씁니다(예: 9개 담으면 9개, 12개 담으면 12개).
+     담은 단어가 하나도 없을 때만 목표 소리에서 6개를 골라 준비합니다. */
   function catchPickPool() {
-    var fromBasket = cardBasketWords();
+    var fromBasket = catchUnique(cardBasketWords());
     var out = [], src = 'auto';
-    if (fromBasket.length >= 2) { out = fromBasket.slice(); src = 'basket'; }
-    if (out.length < 6) {
-      var more = shuffleList(cardSoundWords().filter(function (w) { return out.indexOf(w) < 0; }));
-      out = out.concat(more.slice(0, 6 - out.length));
+    if (fromBasket.length) {
+      out = fromBasket.slice();
+      src = 'basket';
+    } else {
+      out = shuffleList(cardSoundWords()).slice(0, 6);
+      if (out.length < 6) {
+        var rest = shuffleList(cardCandidates().map(function (it) { return it.w; })
+          .filter(function (w) { return out.indexOf(w) < 0; }));
+        out = out.concat(rest.slice(0, 6 - out.length));
+      }
+      out = catchUnique(out);
     }
-    if (out.length < 6) {
-      var rest = shuffleList(cardCandidates().map(function (it) { return it.w; })
-        .filter(function (w) { return out.indexOf(w) < 0; }));
-      out = out.concat(rest.slice(0, 6 - out.length));
-    }
-    out = catchUnique(out);
-    return {
-      words: out,
-      src: src,
-      mixed: src === 'basket' && out.length > fromBasket.length,
-      basketCount: fromBasket.length
-    };
+    return { words: out, src: src, basketCount: fromBasket.length };
   }
 
+  /* 준비한 단어 수가 곧 목표 수 — 담은 단어 N개면 N개를 다 받는 셈입니다 */
   function catchGoalFor(n) {
-    return Math.min(8, Math.max(6, Math.min(n || 0, 8)));
+    return n > 0 ? n : 6;
   }
 
   function catchSyncKid() {
@@ -4970,9 +4976,8 @@ var NYONG_CHAR = {
   }
 
   function catchSourceText() {
-    if (catchGame.src === 'basket' && !catchGame.mixed) return '2단계 단어 ' + catchGame.pool.length + '개로 놀이 중';
-    if (catchGame.src === 'basket') return '2단계 단어 + /' + state.jamo + '/ 단어로 놀이 중';
-    return '/' + state.jamo + '/ 단어에서 골랐어요';
+    if (catchGame.src === 'basket') return '2단계 단어 ' + catchGame.pool.length + '개로 놀이 중';
+    return '/' + state.jamo + '/ 단어 ' + catchGame.pool.length + '개로 준비했어요';
   }
 
   function catchUpdateMeta() {
@@ -4989,14 +4994,15 @@ var NYONG_CHAR = {
     }
     var st = $('catchStage');
     if (st) st.classList.toggle('hide-word', catchGame.hideWord);
+    /* 전구 안내는 2단계에서 담은 단어가 하나도 없어 기본 소리로 준비했을 때만 보여 줍니다 */
     var notice = $('catchNotice');
     if (notice) {
-      notice.hidden = catchGame.src !== 'basket';
+      var noBasket = catchGame.src !== 'basket' && !catchGame.basketCount;
+      notice.hidden = !noBasket;
       var nt = $('catchNoticeText');
-      if (nt) {
-        nt.textContent = catchGame.mixed
-          ? '담은 단어가 ' + catchGame.basketCount + '개라 /' + state.jamo + '/ 단어를 더해 준비했어요.'
-          : '2단계에서 담은 단어가 없어 /' + state.jamo + '/ 단어로 준비했어요. 단어를 담으면 그 단어로 놀이해요.';
+      if (nt && noBasket) {
+        nt.textContent = '2단계에서 담은 단어가 없어 /' + state.jamo + '/ 단어 ' + catchGame.pool.length +
+          '개로 준비했어요. 단어를 담으면 그 단어로 놀이해요.';
       }
     }
     Array.prototype.forEach.call(document.querySelectorAll('[data-kchar]'), function (b) {
@@ -5031,7 +5037,6 @@ var NYONG_CHAR = {
     catchGame.sig = sig;
     catchGame.pool = pick.words;
     catchGame.src = pick.src;
-    catchGame.mixed = pick.mixed;
     catchGame.basketCount = pick.basketCount;
     catchGame.target = catchGoalFor(pick.words.length);
     catchResetRound();
@@ -5044,8 +5049,9 @@ var NYONG_CHAR = {
     g.finished = false;
     g.score = 0;
     g.caught = [];
+    g.missed = [];
     g.stars = {};
-    g.bag = [];
+    g.bag = shuffleList(g.pool);   /* 이번 판에 떨어뜨릴 단어 — 하나씩만 나옵니다 */
     g.lastWord = '';
     g.lastTs = 0;
     g.spawnIn = 500;
@@ -5062,6 +5068,8 @@ var NYONG_CHAR = {
     if (win) win.hidden = true;
     var rev = $('catchReview');
     if (rev) rev.hidden = true;
+    var miss = $('catchMissed');
+    if (miss) miss.hidden = true;
     catchUpdateMeta();
     catchPlaceKid();
   }
@@ -5106,9 +5114,10 @@ var NYONG_CHAR = {
     }
   }
 
+  /* 준비한 단어를 한 번씩만 꺼냅니다 — 다 꺼내면 더 떨어뜨리지 않아요 */
   function catchNextWord() {
     var g = catchGame;
-    if (!g.bag.length) g.bag = shuffleList(g.pool);
+    if (!g.bag.length) return '';
     if (g.bag.length > 1 && g.bag[0] === g.lastWord) {
       var t = g.bag[0]; g.bag[0] = g.bag[1]; g.bag[1] = t;
     }
@@ -5201,7 +5210,6 @@ var NYONG_CHAR = {
     setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 340);
     catchFloat(g.x, kidTop - 58);
     catchUpdateMeta();
-    if (g.score >= g.target) catchFinish(m);
   }
 
   function catchLoop(ts) {
@@ -5217,7 +5225,7 @@ var NYONG_CHAR = {
     var sp = CATCH_SPEED[g.speed] || CATCH_SPEED.normal;
     var vy = (m.h + 140) / sp.dur;
     g.spawnIn -= dt * 1000;
-    if (g.spawnIn <= 0 && g.items.length < 2) {   /* 한 번에 1~2개만 — 아이가 여유 있게 */
+    if (g.spawnIn <= 0 && g.bag.length && g.items.length < 2) {   /* 한 번에 1~2개만 — 아이가 여유 있게 */
       catchSpawn(m);
       g.spawnIn = sp.gap;
     }
@@ -5232,16 +5240,23 @@ var NYONG_CHAR = {
         continue;
       }
       if (it.y > m.h) {
+        /* 바닥까지 떨어진 단어는 다시 나오지 않고 '못 받은 단어'로 남겨요 */
         g.items.splice(i, 1);
+        if (g.missed.indexOf(it.word) < 0) g.missed.push(it.word);
         catchDrop(it);
         continue;
       }
       catchPaint(it);
     }
+    /* 준비한 단어가 모두 떨어져 받았거나 놓쳤으면 판을 마칩니다 */
+    if (g.running && !g.bag.length && !g.items.length) {
+      catchFinish(m);
+      return;
+    }
     g.raf = requestAnimationFrame(catchLoop);
   }
 
-  function catchCardHTML(word, i) {
+  function catchCardHTML(word, i, pool) {
     var it = findByWord(word);
     var show = baseWord(word);
     var pic = (it && it.img && ART[it.img])
@@ -5252,6 +5267,7 @@ var NYONG_CHAR = {
     var stars = '';
     for (var k = 1; k <= 5; k++) {
       stars += '<button class="bk-star' + (k <= n ? ' on' : '') + '" type="button" data-kcard="' + i +
+        '" data-kpool="' + (pool === 'missed' ? 'missed' : 'caught') +
         '" data-kstar="' + k + '" aria-pressed="' + (k <= n) + '" aria-label="' + k + '번째 별">' +
         (k <= n ? '★' : '☆') + '</button>';
     }
@@ -5264,13 +5280,22 @@ var NYONG_CHAR = {
   }
 
   function catchRenderReview() {
+    var g = catchGame;
     var list = $('catchReviewList');
-    if (!list) return;
-    if (!catchGame.caught.length) {
-      list.innerHTML = '<div class="bk-card"><div class="bk-card-word">아직 담은 단어가 없어요</div></div>';
-      return;
+    if (list) {
+      list.innerHTML = g.caught.length
+        ? g.caught.map(function (w, i) { return catchCardHTML(w, i, 'caught'); }).join('')
+        : '<div class="bk-card"><div class="bk-card-word">받은 단어가 없어요</div>' +
+          '<div class="bk-card-pron">다시 해 볼까요?</div></div>';
     }
-    list.innerHTML = catchGame.caught.map(catchCardHTML).join('');
+    var title = $('catchReviewTitle');
+    if (title) title.textContent = '🧺 받은 단어 (' + g.caught.length + '개) 연습하기!';
+    var ml = $('catchMissedList');
+    if (ml) ml.innerHTML = g.missed.map(function (w, i) { return catchCardHTML(w, i, 'missed'); }).join('');
+    var mt = $('catchMissedTitle');
+    if (mt) mt.textContent = '😅 못 받은 단어 (' + g.missed.length + '개)';
+    var mbox = $('catchMissed');
+    if (mbox) mbox.hidden = !g.missed.length;
   }
 
   function catchFinish(m) {
@@ -5283,6 +5308,16 @@ var NYONG_CHAR = {
     g.items.slice().forEach(function (it) { catchDrop(it); });
     g.items = [];
     sfx.win();
+    var wt = $('catchWinText');
+    if (wt) {
+      wt.textContent = g.missed.length
+        ? '🧺 받은 단어 ' + g.caught.length + '개 · 못 받은 단어 ' + g.missed.length + '개'
+        : '🧺 ' + g.caught.length + '개 모두 받았어요! 참 잘했어요';
+    }
+    var wm = $('catchWinMore');
+    if (wm) wm.textContent = g.missed.length
+      ? '아래에서 받은 단어와 못 받은 단어를 연습해요 ↓'
+      : '아래에 담은 단어 연습 카드가 있어요 ↓';
     var win = $('catchWin');
     if (win) win.hidden = false;
     catchRenderReview();
@@ -5354,7 +5389,7 @@ var NYONG_CHAR = {
         if (!b) return;
         var i = Number(b.getAttribute('data-kcard'));
         var k = Number(b.getAttribute('data-kstar')) || 0;
-        var word = catchGame.caught[i];
+        var word = (b.getAttribute('data-kpool') === 'missed' ? catchGame.missed : catchGame.caught)[i];
         if (!word) return;
         var cur = catchGame.stars[word] || 0;
         var next = (k <= cur) ? k - 1 : k;
