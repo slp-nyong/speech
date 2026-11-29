@@ -4756,10 +4756,30 @@ var NYONG_CHAR = {
   function showDiceResult(pos) {
     var res = $('diceResult');
     if (!res) return;
-    var w = dice.words[pos - 1];
+    paintDiceCard(pos);
+    res.hidden = false;
+    var ph = $('dicePlaceholder');
+    if (ph) ph.hidden = true;
+    dice.stars = 0;
+    renderDiceStars();
+    res.classList.remove('pop');
+    void res.offsetWidth;
+    res.classList.add('pop');
+    diceReveal(res);
+  }
+
+  /* 지금 멈춘 칸의 연습 카드를 그 자리에서 다시 그립니다.
+     ‘글자 숨기기 / 글자 보기’를 누르면 주사위를 굴리지 않아도 카드 글자가 바로 바뀌도록,
+     별·움직임은 건드리지 않고 내용과 글자 숨김 상태만 다시 칠합니다. */
+  function paintDiceCard(pos) {
+    var res = $('diceResult');
+    if (!res) return;
+    var at = (pos === undefined || pos === null) ? dice.landed : pos;
+    if (at < 1) return;
+    var w = dice.words[at - 1];
+    if (!w) return;
     var it = findByWord(w);
     var word = baseWord(w);
-    var ph = $('dicePlaceholder');
     var pic = $('dicePic');
     if (pic) {
       pic.innerHTML = (it && it.img && ART[it.img])
@@ -4771,19 +4791,11 @@ var NYONG_CHAR = {
     var pEl = $('dicePron'); if (pEl) { pEl.textContent = pron; pEl.hidden = !pron; }
     var badge = $('diceBadge');
     if (badge) {
-      badge.textContent = (dice.mode === 'duo' ? dicePlayer().emoji + ' ' + dicePlayer().name + ' · ' : '') + pos + '번 칸';
+      badge.textContent = (dice.mode === 'duo' ? dicePlayer().emoji + ' ' + dicePlayer().name + ' · ' : '') + at + '번 칸';
     }
     var nt = $('diceNextTurn');
     if (nt) nt.hidden = dice.mode !== 'duo';
-    res.hidden = false;
-    if (ph) ph.hidden = true;
     res.classList.toggle('hide-word', dice.hideWord);
-    dice.stars = 0;
-    renderDiceStars();
-    res.classList.remove('pop');
-    void res.offsetWidth;
-    res.classList.add('pop');
-    diceReveal(res);
   }
 
   function hideDiceResult() {
@@ -4849,11 +4861,12 @@ var NYONG_CHAR = {
     if (tw) {
       tw.addEventListener('click', function () {
         dice.hideWord = !dice.hideWord;
-        var b2 = $('diceBoard');
-        if (b2) b2.classList.toggle('hide-word', dice.hideWord);
-        var res = $('diceResult');
-        if (res) res.classList.toggle('hide-word', dice.hideWord);
         saveDiceOptions();
+        /* 상태 값만 바꾸고 클래스만 갈아 끼우면 아이폰 사파리에서 화면이 다시 그려지지 않아
+           ‘글자 보기’를 눌러도 주사위를 굴리기 전까지 글자가 그대로 숨어 있습니다.
+           보드 칸 전체를 그 자리에서 다시 그리고, 멈춘 칸의 연습 카드와 버튼 라벨까지 함께 갱신합니다. */
+        renderDiceBoard();
+        paintDiceCard();
         updateDiceMeta();
       });
     }
