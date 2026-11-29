@@ -593,21 +593,30 @@ img{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit
 .lock-badge{display:inline-flex;align-items:center;justify-content:center;width:52px;height:52px;border-radius:16px;background:#ff8a3d;color:#fff;font-size:22px;font-weight:800;margin-bottom:12px}
 .lock-card h2{margin:0 0 6px;font-size:18px;color:#2b2520}
 .lock-card p{margin:0 0 18px;font-size:13px;color:#7a6f66;line-height:1.5}
-.lock-card input{width:100%;box-sizing:border-box;padding:12px 14px;font-size:18px;text-align:center;letter-spacing:4px;border:1.5px solid #dfd3c3;border-radius:12px;outline:none;margin-bottom:10px}
+.lock-card input{width:100%;box-sizing:border-box;padding:12px 14px;font-size:16px;text-align:center;letter-spacing:1px;text-transform:uppercase;border:1.5px solid #dfd3c3;border-radius:12px;outline:none;margin-bottom:10px}
+.lock-card input:disabled{background:#f7f2ec;color:#8a7d72}
+.lock-card button:disabled{opacity:.65;cursor:default}
 .lock-card input:focus{border-color:#ff8a3d}
 .lock-card button{width:100%;padding:12px;border:0;border-radius:12px;background:#ff8a3d;color:#fff;font-size:15px;font-weight:700;cursor:pointer}
 .lock-err{min-height:18px;margin-top:8px;font-size:12px;color:#d64545}
 .app-watermark-foot{text-align:center;font-size:11px;color:#8c8279;padding:18px 12px 76px;line-height:1.5}
-@media print{#lockOverlay,.app-watermark-foot{display:none !important}}
+html.ticket-ok #lockOverlay{display:none}
+.ticket-change{margin:6px 0 0;padding:4px 10px;border:0;background:none;color:#a99a8b;font-size:11px;text-decoration:underline;cursor:pointer}
+.ticket-change:active{color:#ff8a3d}
+@media print{#lockOverlay,.app-watermark-foot,#ticketChangeBtn{display:none !important}}
 </style>
+<script>
+/* 저장된 이용권이 있으면 잠금 화면 깜빡임 없이 바로 엽니다 — 아래 앱 스크립트가 서버로 다시 확인합니다 */
+try { if (localStorage.getItem('nyong_ticket_code')) document.documentElement.classList.add('ticket-ok'); } catch (e) {}
+</script>
 </head>
 <body class="locked">
-<div id="lockOverlay" class="no-print" role="dialog" aria-modal="true" aria-label="비밀번호 입력">
+<div id="lockOverlay" class="no-print" role="dialog" aria-modal="true" aria-label="이용권 코드 입력">
   <div class="lock-card">
     <div class="lock-badge">뇽</div>
     <h2>뇽이쌤의 또박톡</h2>
-    <p>접근 비밀번호를 입력해 주세요.</p>
-    <input id="lockInput" type="password" inputmode="numeric" autocomplete="off" placeholder="비밀번호 입력" />
+    <p>이용권 코드를 입력해 주세요.</p>
+    <input id="lockInput" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="이용권 코드 (예: TT-XXXX-XXXX)" />
     <button id="lockBtn" type="button">열기</button>
     <div class="lock-err" id="lockErr"></div>
   </div>
@@ -928,7 +937,7 @@ img{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit
 </div>
 </section>
 
-</div><footer class="app-watermark-foot no-print">© 뇽이쌤과 함께하는 소통의 즐거움 • 무단배포 및 2차 재가공을 엄격히 금지합니다.</footer>
+</div><footer class="app-watermark-foot no-print">© 뇽이쌤과 함께하는 소통의 즐거움 • 무단배포 및 2차 재가공을 엄격히 금지합니다.<br /><button id="ticketChangeBtn" class="ticket-change" type="button">이용권 변경</button></footer>
 <!-- /wrap -->
 
 <!-- ================= MOBILE BAR ================= -->
@@ -1497,34 +1506,159 @@ var NYONG_ART = {"cow":"data:image/webp;base64,UklGRvoQAABXRUJQVlA4IO4QAADQQACdA
 { w: '호랑나비', img: 'h2_swallowtail' },
   ];
 
-  /* ---------- 잠금 및 저장 방지 ---------- */
+  /* ---------- 이용권 인증 잠금 및 저장 방지 ---------- */
   (function initLockAndProtect() {
-    var PASS = '0420';
-    var KEY = 'nyong_auth_v1';
+    /* 은영 님의 구글 시트(또박톡 이용권 관리)와 연결된 Apps Script 웹 앱 */
+    var TICKET_API = 'https://script.google.com/macros/s/AKfycbxBKnlk5L1vcDPdn-g-ghrXFukZ2UiJDUlnfkEW9q8MdmEorDIRHb5Ws0ookqOA-CyC/exec';
+    var MASTER_CODE = '0420';   /* 원장님 마스터 코드 — 서버에 닿지 못할 때만 비상 통과 */
+    var CODE_KEY = 'nyong_ticket_code';
+    var EXP_KEY = 'nyong_ticket_expires';
+    var DEVICE_KEY = 'nyong_device_id';
+    var TIMEOUT = 15000;
+
     var ov = document.getElementById('lockOverlay');
     var inp = document.getElementById('lockInput');
     var btn = document.getElementById('lockBtn');
     var err = document.getElementById('lockErr');
-    function unlock() {
+    var changeBtn = document.getElementById('ticketChangeBtn');
+    var busy = false;
+
+    function read(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+    function store(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+    function drop(k) { try { localStorage.removeItem(k); } catch (e) {} }
+
+    /* 기기 고유 ID — 한 번 만들면 이 기기에서는 계속 같은 값(기기 수 제한에 쓰입니다) */
+    function deviceId() {
+      var id = read(DEVICE_KEY);
+      if (id) return id;
+      id = '';
+      try {
+        if (window.crypto && typeof window.crypto.randomUUID === 'function') id = window.crypto.randomUUID();
+      } catch (e) {}
+      if (!id) id = 'dev-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
+      store(DEVICE_KEY, id);
+      return id;
+    }
+
+    /* 이용권 코드는 대소문자·앞뒤 공백을 정리해서 비교합니다 */
+    function normalizeCode(v) {
+      return String(v == null ? '' : v).replace(/\s+/g, '').toUpperCase();
+    }
+
+    function setErr(msg) { if (err) err.textContent = msg || ''; }
+
+    function setBusy(on) {
+      busy = !!on;
+      if (btn) { btn.disabled = busy; btn.textContent = busy ? '확인 중...' : '열기'; }
+      if (inp) inp.disabled = busy;
+    }
+
+    function openApp() {
+      document.documentElement.classList.add('ticket-ok');
       if (ov) ov.style.display = 'none';
       document.body.classList.remove('locked');
+      setBusy(false);
     }
-    try {
-      if (localStorage.getItem(KEY) === PASS) unlock();
-    } catch (e) {}
-    function tryUnlock() {
-      if (!inp) return;
-      if (inp.value.trim() === PASS) {
-        try { localStorage.setItem(KEY, PASS); } catch (e) {}
-        unlock();
-      } else {
-        if (err) err.textContent = '비밀번호가 맞지 않아요. 다시 확인해 주세요.';
+
+    function showLock(msg) {
+      document.documentElement.classList.remove('ticket-ok');
+      document.body.classList.add('locked');
+      if (ov) ov.style.display = 'flex';
+      setBusy(false);
+      setErr(msg || '');
+      if (inp) {
         inp.value = '';
-        inp.focus();
+        try { inp.focus(); } catch (e) {}
       }
     }
+
+    function withTimeout(promise, ms) {
+      return new Promise(function (resolve, reject) {
+        var t = setTimeout(function () { reject(new Error('timeout')); }, ms);
+        promise.then(function (v) { clearTimeout(t); resolve(v); },
+                     function (e) { clearTimeout(t); reject(e); });
+      });
+    }
+
+    /* 서버(구글 시트)에 확인 — CORS 사전 요청을 피하려고 GET을 씁니다 */
+    function askServer(code) {
+      var url = TICKET_API +
+        '?code=' + encodeURIComponent(code) +
+        '&deviceId=' + encodeURIComponent(deviceId()) +
+        '&_=' + Date.now();
+      return withTimeout(fetch(url, { method: 'GET', cache: 'no-store' }).then(function (res) {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.json();
+      }), TIMEOUT);
+    }
+
+    function fail(msg) {
+      setBusy(false);
+      setErr(msg);
+      if (inp) { inp.value = ''; try { inp.focus(); } catch (e) {} }
+    }
+
+    function tryUnlock() {
+      if (busy || !inp) return;
+      var code = normalizeCode(inp.value);
+      if (!code) { setErr('이용권 코드를 입력해 주세요.'); return; }
+      setErr('');
+      setBusy(true);
+      askServer(code).then(function (data) {
+        if (data && data.ok === true) {
+          store(CODE_KEY, code);
+          if (data.expiresAt) store(EXP_KEY, data.expiresAt); else drop(EXP_KEY);
+          openApp();
+        } else {
+          fail((data && data.reason) ? data.reason : '이용권을 확인하지 못했어요. 잠시 후 다시 시도해 주세요.');
+        }
+      }, function () {
+        /* 서버에 닿지 못한 경우 — 마스터 코드만 비상 통과 */
+        if (code === MASTER_CODE) {
+          store(CODE_KEY, MASTER_CODE);
+          openApp();
+        } else {
+          fail('네트워크 연결을 확인해 주세요.');
+        }
+      });
+    }
+
+    /* 이미 열린 이용권을 조용히 다시 확인 — 정지·만료로 바뀌었으면 바로 잠급니다 */
+    function revalidate(code) {
+      askServer(code).then(function (data) {
+        if (read(CODE_KEY) !== code) return;   /* 그 사이 다른 코드로 바뀌었으면 무시 */
+        if (data && data.ok === true) {
+          if (data.expiresAt) store(EXP_KEY, data.expiresAt);
+          return;
+        }
+        drop(CODE_KEY);
+        drop(EXP_KEY);
+        showLock((data && data.reason) ? data.reason : '이용권을 확인하지 못했어요. 이용권 코드를 다시 입력해 주세요.');
+      }, function () {
+        /* 오프라인·일시 오류는 이용 중인 분을 막지 않고 조용히 넘어갑니다 */
+      });
+    }
+
     if (btn) btn.addEventListener('click', tryUnlock);
     if (inp) inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') tryUnlock(); });
+
+    /* 이용권 변경(잠그기) — 다른 코드로 바꿀 때 */
+    if (changeBtn) changeBtn.addEventListener('click', function () {
+      var yes = window.confirm('이용권 코드를 다시 입력하시겠어요?\n지금 기기에 저장된 이용권이 지워집니다.');
+      if (!yes) return;
+      drop(CODE_KEY);
+      drop(EXP_KEY);
+      showLock('이용권 코드를 입력해 주세요.');
+    });
+
+    var savedCode = read(CODE_KEY);
+    if (savedCode) {
+      openApp();            /* 저장된 코드가 있으면 바로 열고 */
+      revalidate(savedCode); /* 뒤에서 서버로 한 번 더 확인 */
+    } else {
+      showLock('');
+    }
+
     document.addEventListener('contextmenu', function (e) {
       if (e.target && (e.target.tagName === 'IMG' || e.target.closest('.pic'))) e.preventDefault();
     });
