@@ -1208,7 +1208,7 @@ try { if (localStorage.getItem('nyong_ticket_code')) document.documentElement.cl
     <div class="cg-status">
       <span class="cg-pill match">맞춘 짝 <b id="cardStatusMatch">0 / 3</b></span>
       <span class="cg-pill tries">시도 횟수 <b id="cardStatusTries">0</b></span>
-      <span class="cg-pill" id="cardSourcePill">/ㅅ/ 단어에서 골랐어요</span>
+      <span class="cg-pill" id="cardSourcePill">/ㅁ/ 단어에서 골랐어요</span>
     </div>
     <div class="cg-notice" id="cardNotice" hidden>
       <span class="ico" aria-hidden="true">💡</span>
@@ -2019,7 +2019,7 @@ var NYONG_ART = {"cow":"data:image/webp;base64,UklGRvoQAABXRUJQVlA4IO4QAADQQACdA
   /* ---------- 상태 ---------- */
   var state = {
     mode: 'consonant',
-    jamo: 'ㅅ',
+    jamo: 'ㅁ',
     group: '전체',
     pos: 'head',
     syl: 'all',
@@ -3303,7 +3303,7 @@ var NYONG_ART = {"cow":"data:image/webp;base64,UklGRvoQAABXRUJQVlA4IO4QAADQQACdA
         clearSearch();
         state.mode = b.getAttribute('data-mode');
         state.group = '전체';
-        state.jamo = state.mode === 'vowel' ? 'ㅏ' : 'ㅅ';
+        state.jamo = state.mode === 'vowel' ? 'ㅏ' : 'ㅁ';
         state.pos = 'head';
         state.syl = 'all';
         document.querySelectorAll('.seg button').forEach(function (x) {
