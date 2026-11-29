@@ -709,6 +709,7 @@ html.ticket-ok #lockOverlay{display:none}
 }
 /* ---------- 🎮 말놀이 게임 ---------- */
 .game-view{display:flex;flex-direction:column;gap:16px}
+.game-bar{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;justify-content:space-between;width:100%}
 .game-switch{
   display:flex;gap:6px;flex-wrap:wrap;align-items:center;width:max-content;max-width:100%;
   border:2.5px solid var(--edge);background:#fff;border-radius:999px;padding:6px;
@@ -721,6 +722,17 @@ html.ticket-ok #lockOverlay{display:none}
 }
 .game-pill:hover{background:var(--cream);color:var(--ink)}
 .game-pill[aria-selected="true"]{background:var(--primary);border-color:var(--ink);color:#fff;box-shadow:2px 2px 0 rgba(58,42,33,.18)}
+
+/* 🔊 게임 소리 켜기/끄기 */
+.sound-btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  border:2.5px solid var(--sage);background:#F3F8EE;border-radius:999px;padding:7px 14px;
+  font-size:12.5px;font-weight:900;letter-spacing:-.2px;color:#4F6C33;white-space:nowrap;
+  box-shadow:0 8px 20px -18px rgba(58,42,33,.6);transition:background .12s,border-color .12s,color .12s;
+}
+.sound-btn:hover{background:#EAF3E1}
+.sound-btn.off{border-color:var(--edge);background:#FBF3EA;color:var(--ink-3)}
+.sound-btn.off:hover{background:var(--cream)}
 
 /* ---------- 🎡 행운의 룰렛 ---------- */
 .roulette-view{display:flex;flex-direction:column;gap:16px}
@@ -819,17 +831,122 @@ html.ticket-ok #lockOverlay{display:none}
   .rl-wheel-wrap{max-width:400px}
 }
 @media (max-width:430px){
+  .game-bar{width:100%}
   .game-switch{width:100%;justify-content:center}
-  .game-pill{flex:1;text-align:center;padding:9px 8px;font-size:12.5px}
+  .game-pill{flex:1 1 0;min-width:0;text-align:center;padding:9px 6px;font-size:11.5px;letter-spacing:-.4px}
+  .sound-btn{width:100%;padding:8px 12px;font-size:12px}
   .rl-wheel-wrap{max-width:340px}
   .rl-star{font-size:32px}
+  .lk-board{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .lk-board[data-many="1"]{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .lk-num{min-width:22px;height:22px;font-size:11px}
+  .lk-mini-word{font-size:11px}
+  .lk-win .btn{margin-left:0}
+}
+
+/* ---------- 🎁 럭키박스 뽑기 ---------- */
+.lucky-view{display:flex;flex-direction:column;gap:16px}
+.lk-stage{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(14px,2.2vw,22px);align-items:start}
+.lk-left{display:flex;flex-direction:column;gap:12px;min-width:0}
+.lk-right{min-width:0}
+.lk-right .btn{margin-top:9px}
+.lk-board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(8px,1.5vw,13px);width:100%;max-width:660px;margin:0 auto}
+.lk-empty{grid-column:1/-1;text-align:center;padding:30px 16px;color:var(--ink-2);font-size:13px;font-weight:700;line-height:1.6}
+
+.lk-box{
+  position:relative;aspect-ratio:1/1;border-radius:18px;border:2.5px solid var(--edge);
+  background:linear-gradient(180deg,#FFFDF8,#FFF4E6);box-shadow:var(--shadow);overflow:hidden;
+  transition:transform .15s,box-shadow .15s,border-color .15s;touch-action:manipulation;
+}
+.lk-box:hover{transform:translateY(-2px);box-shadow:0 2px 0 rgba(58,42,33,.06),0 18px 30px -22px rgba(58,42,33,.6)}
+.lk-box:focus-visible{outline:3px solid #7FA8CC;outline-offset:3px}
+.lk-box.opened{border-color:var(--sage);background:#fff}
+
+.lk-gift{position:absolute;inset:17% 15% 13%;display:block;transition:opacity .2s,transform .28s}
+.lk-gift .lk-body{
+  position:absolute;left:2%;right:2%;top:36%;bottom:0;background:var(--c);
+  border:2.5px solid rgba(58,42,33,.72);border-radius:6px 6px 9px 9px;
+  box-shadow:inset 0 -8px 0 rgba(58,42,33,.10);
+}
+.lk-gift .lk-lid{
+  position:absolute;left:-3%;right:-3%;top:26%;height:16%;background:var(--c);
+  border:2.5px solid rgba(58,42,33,.72);border-radius:7px;z-index:2;
+}
+.lk-gift .lk-ribbon{
+  position:absolute;left:50%;top:24%;bottom:0;width:11%;transform:translateX(-50%);z-index:3;
+  background:#FFFBF4;border:2px solid rgba(58,42,33,.40);border-radius:3px;
+}
+.lk-gift .lk-bow{position:absolute;left:50%;top:6%;width:56%;height:22%;transform:translateX(-50%);z-index:4}
+.lk-gift .lk-bow::before,.lk-gift .lk-bow::after{
+  content:'';position:absolute;top:0;width:46%;height:100%;
+  background:#FFFBF4;border:2px solid rgba(58,42,33,.45);border-radius:62% 62% 40% 40%;
+}
+.lk-gift .lk-bow::before{left:0;transform:rotate(-18deg)}
+.lk-gift .lk-bow::after{right:0;transform:rotate(18deg)}
+.lk-gift .lk-knot{
+  position:absolute;left:50%;top:19%;width:17%;aspect-ratio:1/1;transform:translateX(-50%);z-index:5;
+  background:#FFFBF4;border:2px solid rgba(58,42,33,.5);border-radius:50%;
+}
+.lk-num{
+  position:absolute;right:1%;bottom:1%;min-width:26px;height:26px;padding:0 6px;z-index:5;
+  display:flex;align-items:center;justify-content:center;border-radius:999px;
+  background:#fff;border:2px solid rgba(58,42,33,.45);font-size:12.5px;font-weight:900;color:var(--ink);
+}
+
+.lk-face{
+  position:absolute;inset:7%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  opacity:0;transform:scale(.86);transition:opacity .18s,transform .22s;pointer-events:none;
+}
+.lk-box.opened .lk-face{opacity:1;transform:none}
+.lk-box.opened .lk-gift{opacity:0;transform:scale(.55) rotate(-8deg)}
+.lk-face .lk-mini{width:82%;height:auto;max-height:76%;object-fit:contain;display:block;pointer-events:none}
+.lk-mini-word{font-size:clamp(11px,1.6vw,15px);font-weight:900;letter-spacing:-.4px;color:var(--ink);white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.lk-board.hide-word .lk-mini-word{visibility:hidden}
+.lk-mini-letter{font-size:clamp(22px,4.4vw,34px);font-weight:900;color:var(--ink-2);line-height:1}
+
+.lk-box.shaking{animation:lkShake .42s cubic-bezier(.36,.07,.19,.97)}
+@keyframes lkShake{0%,100%{transform:rotate(0)}15%{transform:rotate(-5deg) scale(.97)}32%{transform:rotate(4deg) scale(1.01)}48%{transform:rotate(-3deg)}64%{transform:rotate(2deg)}82%{transform:rotate(-1deg)}}
+.lk-box.just-open .lk-face{animation:lkFace .5s cubic-bezier(.2,1.4,.4,1)}
+@keyframes lkFace{0%{opacity:0;transform:scale(.45) rotate(-7deg)}60%{opacity:1;transform:scale(1.09) rotate(2deg)}100%{opacity:1;transform:scale(1) rotate(0)}}
+.lk-box.just-open{border-color:var(--primary)}
+
+.lk-win{
+  display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;
+  border:2.5px solid #C6DCAC;background:#F2F8EA;border-radius:var(--r);padding:12px 16px;box-shadow:var(--shadow);
+  animation:rlPop .5s cubic-bezier(.2,1.3,.4,1);
+}
+.lk-win .big{font-size:28px;line-height:1}
+.lk-win b{font-size:clamp(14px,2.2vw,17px);font-weight:900;letter-spacing:-.3px;color:#3F5A26}
+.lk-win .btn{margin-left:auto;flex:none}
+
+.lk-options{
+  display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;justify-content:center;
+  border:2.5px solid var(--edge);background:#fff;border-radius:16px;padding:12px 14px;
+}
+.lk-sizectl{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.lk-sizectl > b{font-size:12px;font-weight:900;color:var(--ink-2)}
+.lk-size-hint{font-size:11.5px;font-weight:700;color:var(--ink-3)}
+.lk-options .chip[disabled]{opacity:.42;cursor:default}
+.lk-options .btn{flex:none}
+
+@media (max-width:820px){
+  .lk-stage{grid-template-columns:1fr}
+  .lk-right{max-width:520px;margin:0 auto;width:100%}
+}
+@media (max-width:430px){
+  .lk-board{gap:8px}
+  .lk-num{min-width:22px;height:22px;font-size:11px}
+  .lk-mini-word{font-size:11px}
+  .lk-win .btn{margin-left:0}
+  .lk-sizectl{width:100%;justify-content:center}
 }
 
 @media print{
   #viewCard{display:none !important}
   #viewGame{display:none !important}
   #gameRoulette{display:none !important}
-  .cg-board,.cg-card{display:none !important}
+  #gameLucky{display:none !important}
+  .cg-board,.cg-card,.lk-board,.lk-box{display:none !important}
 }
 @media print{#lockOverlay,.app-watermark-foot,#ticketChangeBtn{display:none !important}}
 </style>
@@ -1168,9 +1285,13 @@ try { if (localStorage.getItem('nyong_ticket_code')) document.documentElement.cl
 <!-- ================= 🎮 말놀이 게임 ================= -->
 <section id="viewGame" class="game-view no-print" role="tabpanel" aria-label="말놀이 게임" hidden>
 
-  <div class="game-switch no-print" role="tablist" aria-label="게임 고르기">
-    <button class="game-pill" type="button" role="tab" data-game="card" aria-selected="true">🃏 카드 뒤집기</button>
-    <button class="game-pill" type="button" role="tab" data-game="roulette" aria-selected="false">🎡 행운의 룰렛</button>
+  <div class="game-bar no-print">
+    <div class="game-switch" role="tablist" aria-label="게임 고르기">
+      <button class="game-pill" type="button" role="tab" data-game="card" aria-selected="true">🃏 카드 뒤집기</button>
+      <button class="game-pill" type="button" role="tab" data-game="roulette" aria-selected="false">🎡 행운의 룰렛</button>
+      <button class="game-pill" type="button" role="tab" data-game="lucky" aria-selected="false">🎁 럭키박스</button>
+    </div>
+    <button class="sound-btn" type="button" id="gameSoundBtn" aria-pressed="true" aria-label="게임 소리 끄기">🔊 소리 켜기</button>
   </div>
 
   <!-- ····· 🃏 카드 뒤집기 (기존 구현 그대로) ····· -->
@@ -1282,6 +1403,72 @@ try { if (localStorage.getItem('nyong_ticket_code')) document.documentElement.cl
       <button class="btn btn-ghost" type="button" id="rlToggleWord" aria-pressed="false">글자 숨기기</button>
       <label class="rl-check"><input type="checkbox" id="rlExclude"><span>이미 나온 단어 빼기</span></label>
       <button class="btn btn-ghost" type="button" id="rlAgain">🔁 다시 돌리기</button>
+    </div>
+  </section>
+
+  <!-- ····· 🎁 럭키박스 뽑기 ····· -->
+  <section id="gameLucky" class="lucky-view no-print" role="tabpanel" data-game-panel="lucky" aria-label="럭키박스 뽑기" hidden>
+    <div class="rl-hero">
+      <h2>🎁 럭키박스 뽑기</h2>
+      <p class="desc">선물 상자를 하나 골라 콕 누르면 안에 숨은 단어가 짠! 하고 나와요. 나온 단어를 따라 말하고 별을 색칠해 보세요.</p>
+      <div class="rl-status">
+        <span class="rl-pill" id="luckySourcePill">/ㅁ/ 단어에서 골랐어요</span>
+        <span class="rl-pill">연 상자 <b id="luckyCountOpen">0</b> / <b id="luckyCountTotal">6</b></span>
+      </div>
+      <div class="rl-notice" id="luckyNotice" hidden>
+        <span class="ico" aria-hidden="true">💡</span>
+        <span id="luckyNoticeText">2단계에서 담은 단어가 없어 목표 소리 단어로 준비했어요.</span>
+      </div>
+    </div>
+
+    <div class="lk-stage">
+      <div class="lk-left">
+        <div class="lk-win" id="luckyWin" hidden>
+          <span class="big" aria-hidden="true">🎉</span>
+          <b>모든 상자를 다 열었어요!</b>
+          <button class="btn btn-primary" type="button" id="luckyAgain">다시 하기</button>
+        </div>
+        <div class="lk-board" id="luckyBoard" role="group" aria-label="럭키박스 놀이판"></div>
+      </div>
+
+      <div class="lk-right">
+        <div class="rl-result" id="luckyResult" aria-live="polite" hidden>
+          <div class="rl-result-card">
+            <span class="rl-badge" id="luckyBadge">🎁 상자</span>
+            <div class="rl-pic" id="luckyPic"></div>
+            <div class="rl-word" id="luckyWord"></div>
+            <div class="rl-pron" id="luckyPron"></div>
+            <div class="rl-stars" id="luckyStars" role="group" aria-label="따라 말하기 별">
+              <button class="rl-star" type="button" data-lstar="1" aria-pressed="false" aria-label="별 1개">☆</button>
+              <button class="rl-star" type="button" data-lstar="2" aria-pressed="false" aria-label="별 2개">☆</button>
+              <button class="rl-star" type="button" data-lstar="3" aria-pressed="false" aria-label="별 3개">☆</button>
+              <button class="rl-star" type="button" data-lstar="4" aria-pressed="false" aria-label="별 4개">☆</button>
+              <button class="rl-star" type="button" data-lstar="5" aria-pressed="false" aria-label="별 5개">☆</button>
+            </div>
+            <p class="rl-star-hint">따라 말할 때마다 별을 눌러 색칠해요</p>
+            <button class="btn btn-primary" type="button" id="luckyNext">다음 상자 고르기</button>
+          </div>
+        </div>
+
+        <div class="rl-placeholder" id="luckyPlaceholder">
+          <span class="emoji" aria-hidden="true">🎁</span>
+          <b>선물 상자를 골라 보세요</b>
+          <span>상자를 콕 누르면<br>숨은 단어가 짠! 나와요.</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="lk-options">
+      <div class="lk-sizectl">
+        <b>상자 수</b>
+        <div class="chips" id="luckySizeChips">
+          <button class="chip" type="button" data-lsize="6" aria-pressed="true">6개(2×3)</button>
+          <button class="chip" type="button" data-lsize="9" aria-pressed="false">9개(3×3)</button>
+        </div>
+        <span class="lk-size-hint" id="luckySizeHint" hidden></span>
+      </div>
+      <button class="btn btn-ghost" type="button" id="luckyToggleWord" aria-pressed="false">글자 숨기기</button>
+      <button class="btn btn-ghost" type="button" id="luckyShuffle">🔀 다시 섞기</button>
     </div>
   </section>
 </section>
@@ -2613,6 +2800,163 @@ var NYONG_ART = {"cow":"data:image/webp;base64,UklGRvoQAABXRUJQVlA4IO4QAADQQACdA
   }
 
   /* ==========================================================
+     🔊 게임 효과음 — Web Audio API 합성음 (오디오 파일 0 · 용량 증가 없음)
+     ========================================================== */
+  var soundOn = true;
+  var audio = { ctx: null, master: null };
+  var TONE = {
+    C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99, A5: 880.00, B5: 987.77,
+    C6: 1046.50, D6: 1174.66, E6: 1318.51, G6: 1567.98, C7: 2093.00
+  };
+
+  function soundCtx() {
+    if (audio.ctx) return audio.ctx;
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    try {
+      audio.ctx = new AC();
+      audio.master = audio.ctx.createGain();
+      audio.master.gain.value = 0.22;   /* 아이들이 깜짝 놀라지 않을 만큼 작고 따뜻하게 */
+      audio.master.connect(audio.ctx.destination);
+    } catch (e) {
+      audio.ctx = null;
+      audio.master = null;
+    }
+    return audio.ctx;
+  }
+  /* iOS 사파리 — 사용자 터치(클릭) 안에서 불러야 소리가 납니다 */
+  function soundResume() {
+    var ctx = audio.ctx;
+    if (!ctx) return;
+    if (ctx.state === 'suspended' && typeof ctx.resume === 'function') {
+      try { ctx.resume(); } catch (e) {}
+    }
+  }
+  /* 소리가 켜져 있을 때만 AudioContext를 준비해 돌려 줍니다 */
+  function soundStart() {
+    if (!soundOn) return null;
+    var ctx = soundCtx();
+    if (!ctx) return null;
+    soundResume();
+    return ctx;
+  }
+  /* 부드러운 한 음 — sine/triangle만 써서 맑고 따뜻한 톤으로 만듭니다 */
+  function tone(ctx, freq, at, dur, vol, type, glideTo) {
+    if (!ctx || !audio.master) return;
+    var t0 = ctx.currentTime + (at || 0);
+    var o = ctx.createOscillator();
+    var g = ctx.createGain();
+    var f = ctx.createBiquadFilter();
+    o.type = type || 'sine';
+    o.frequency.setValueAtTime(freq, t0);
+    if (glideTo) o.frequency.exponentialRampToValueAtTime(glideTo, t0 + dur);
+    f.type = 'lowpass';
+    f.frequency.setValueAtTime(type === 'triangle' ? 4200 : 2600, t0);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(vol, t0 + Math.min(0.018, dur * 0.3));
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(f);
+    f.connect(g);
+    g.connect(audio.master);
+    o.start(t0);
+    o.stop(t0 + dur + 0.03);
+  }
+
+  var sfx = {
+    /* 카드를 뒤집을 때 가벼운 ‘톡!’ */
+    flip: function () {
+      var c = soundStart(); if (!c) return;
+      tone(c, 620, 0, 0.09, 0.42, 'triangle', 470);
+    },
+    /* 짝을 맞췄을 때 밝은 ‘딩동~♪’ */
+    match: function () {
+      var c = soundStart(); if (!c) return;
+      tone(c, TONE.G5, 0, 0.16, 0.42, 'sine');
+      tone(c, TONE.C6, 0.10, 0.26, 0.40, 'sine');
+    },
+    /* 틀렸을 때 부드러운 ‘음~’ (아이를 놀라게 하지 않게 낮게) */
+    wrong: function () {
+      var c = soundStart(); if (!c) return;
+      tone(c, 330, 0, 0.26, 0.32, 'sine', 250);
+    },
+    /* 모두 맞췄을 때 경쾌한 팡파레 */
+    win: function () {
+      var c = soundStart(); if (!c) return;
+      var seq = [TONE.C5, TONE.E5, TONE.G5, TONE.C6];
+      seq.forEach(function (f, i) {
+        tone(c, f, i * 0.10, i === seq.length - 1 ? 0.42 : 0.15, 0.40, 'triangle');
+      });
+      tone(c, TONE.E6, 0.44, 0.30, 0.20, 'sine');
+      tone(c, TONE.G6, 0.44, 0.30, 0.15, 'sine');
+    },
+    /* 룰렛 칸이 지나갈 때 ‘틱’ */
+    tick: function () {
+      var c = soundStart(); if (!c) return;
+      tone(c, 1250, 0, 0.035, 0.20, 'triangle');
+    },
+    /* 룰렛이 멈추고 당첨될 때 ‘짜잔!’ */
+    ding: function () {
+      var c = soundStart(); if (!c) return;
+      tone(c, TONE.E5, 0, 0.14, 0.38, 'triangle');
+      tone(c, TONE.A5, 0.09, 0.16, 0.36, 'triangle');
+      tone(c, TONE.C6, 0.18, 0.34, 0.36, 'sine');
+      tone(c, TONE.E6, 0.20, 0.30, 0.16, 'sine');
+    },
+    /* 별을 색칠할 때 ‘뿅!’ — 별이 늘수록 음이 올라가요 */
+    pop: function (step) {
+      var c = soundStart(); if (!c) return;
+      var n = (typeof step === 'number') ? Math.max(0, Math.min(5, step)) : 0;
+      var base = TONE.C6 * Math.pow(2, n / 12);
+      tone(c, base * 0.72, 0, 0.11, 0.32, 'sine', base * 1.45);
+    },
+    /* 럭키박스가 흔들릴 때 */
+    shake: function () {
+      var c = soundStart(); if (!c) return;
+      tone(c, 240, 0, 0.10, 0.24, 'sine', 200);
+      tone(c, 205, 0.10, 0.10, 0.22, 'sine', 255);
+      tone(c, 250, 0.20, 0.10, 0.20, 'sine', 185);
+    },
+    /* 럭키박스가 열릴 때 ‘펑~ 짜잔!’ */
+    open: function () {
+      var c = soundStart(); if (!c) return;
+      tone(c, 240, 0, 0.18, 0.32, 'sine', 900);
+      tone(c, TONE.E5, 0.16, 0.14, 0.36, 'triangle');
+      tone(c, TONE.A5, 0.25, 0.16, 0.34, 'triangle');
+      tone(c, TONE.C6, 0.34, 0.34, 0.34, 'sine');
+      tone(c, TONE.E6, 0.36, 0.28, 0.15, 'sine');
+    }
+  };
+
+  function syncSoundBtn() {
+    var b = $('gameSoundBtn');
+    if (!b) return;
+    b.setAttribute('aria-pressed', String(soundOn));
+    b.textContent = soundOn ? '🔊 소리 켜기' : '🔇 소리 끄기';
+    b.classList.toggle('off', !soundOn);
+    b.setAttribute('aria-label', soundOn ? '게임 소리 끄기' : '게임 소리 켜기');
+  }
+  function setSound(on, say) {
+    soundOn = !!on;
+    store.set('sound', { on: soundOn });
+    syncSoundBtn();
+    if (soundOn) {
+      soundStart();
+      sfx.flip();   /* 켰다는 걸 귀로 바로 알 수 있게 작게 한 번 */
+    }
+    if (say) toast(soundOn ? '게임 소리를 켰어요.' : '게임 소리를 껐어요.');
+  }
+  function wireSound() {
+    var b = $('gameSoundBtn');
+    if (b) b.addEventListener('click', function () { setSound(!soundOn, true); });
+    /* 첫 터치에서 AudioContext를 깨워 두면 iOS 사파리에서도 첫 소리가 늦지 않아요 */
+    document.addEventListener('pointerdown', function () {
+      if (!soundOn) return;
+      soundCtx();
+      soundResume();
+    }, { passive: true });
+  }
+
+  /* ==========================================================
      🃏 카드 뒤집기 — 같은 그림 찾기 / 그림 ↔ 글자 짝맞추기
      ========================================================== */
   var cardGame = {
@@ -2785,6 +3129,7 @@ var NYONG_ART = {"cow":"data:image/webp;base64,UklGRvoQAABXRUJQVlA4IO4QAADQQACdA
       el.classList.add('flipped');
       el.setAttribute('aria-label', baseWord(c.word));
     }
+    sfx.flip();
     if (cardGame.open.length < 2) return;
     var ia = cardGame.open[0], ib = cardGame.open[1];
     var a = cardGame.deck[ia], b = cardGame.deck[ib];
@@ -2793,6 +3138,7 @@ var NYONG_ART = {"cow":"data:image/webp;base64,UklGRvoQAABXRUJQVlA4IO4QAADQQACdA
     updateCardStatus();
     if (a.pair === b.pair) {
       /* 짝이 맞았어요 — 연두색 테두리로 남기고 반짝 표시 */
+      sfx.match();
       cardGame.lock = true;
       setTimeout(function () {
         a.found = true; b.found = true;
@@ -2802,9 +3148,11 @@ var NYONG_ART = {"cow":"data:image/webp;base64,UklGRvoQAABXRUJQVlA4IO4QAADQQACdA
         if (ea) { ea.classList.add('found'); ea.setAttribute('aria-label', baseWord(a.word) + ' 짝 맞춤'); }
         if (eb) { eb.classList.add('found'); eb.setAttribute('aria-label', baseWord(b.word) + ' 짝 맞춤'); }
         updateCardStatus();
+        if (cardGame.matched >= cardPairTotal()) sfx.win();
       }, 300);
     } else {
       /* 틀렸어요 — 0.8초 뒤 다시 뒤집고, 그동안은 클릭을 잠급니다 */
+      sfx.wrong();
       cardGame.lock = true;
       setTimeout(function () {
         a.flipped = false; b.flipped = false;
@@ -3060,6 +3408,15 @@ var NYONG_ART = {"cow":"data:image/webp;base64,UklGRvoQAABXRUJQVlA4IO4QAADQQACdA
   }
 
   /* ---------- 돌리기 ---------- */
+  /* 지금 12시 화살표 아래에 있는 칸 번호 — 회전 중 ‘틱’ 소리를 맞춰 내는 데 씝니다 */
+  function rouletteSegmentAtPointer() {
+    var n = roulette.words.length;
+    if (!n) return -1;
+    var seg = Math.PI * 2 / n;
+    var t = (-roulette.rot) % (Math.PI * 2);
+    if (t < 0) t += Math.PI * 2;
+    return Math.floor(t / seg) % n;
+  }
   function spinRoulette() {
     if (roulette.spinning) return;
     if (!roulette.words.length) {
@@ -3077,6 +3434,8 @@ var NYONG_ART = {"cow":"data:image/webp;base64,UklGRvoQAABXRUJQVlA4IO4QAADQQACdA
     var total = turns * two + base;
     var dur = 2700 + Math.round(Math.random() * 600);
     var t0 = performance.now();
+    var lastSeg = rouletteSegmentAtPointer();
+    var lastTick = 0;
 
     roulette.spinning = true;
     roulette.winner = null;
@@ -3087,6 +3446,15 @@ var NYONG_ART = {"cow":"data:image/webp;base64,UklGRvoQAABXRUJQVlA4IO4QAADQQACdA
       var e = 1 - Math.pow(1 - p, 5);   /* 빠르게 돌다가 부드럽게 감속 */
       roulette.rot = start + total * e;
       rouletteDraw();
+      /* 칸이 바뀔 때마다 ‘틱’ — 감속하면서 저절로 느려집니다 */
+      var segNow = rouletteSegmentAtPointer();
+      if (segNow !== lastSeg) {
+        lastSeg = segNow;
+        if (now - lastTick > 55) {
+          lastTick = now;
+          sfx.tick();
+        }
+      }
       if (p < 1) { requestAnimationFrame(frame); return; }
       roulette.rot = start + total;
       rouletteDraw();
@@ -3100,6 +3468,7 @@ var NYONG_ART = {"cow":"data:image/webp;base64,UklGRvoQAABXRUJQVlA4IO4QAADQQACdA
     roulette.spinning = false;
     roulette.winner = winner;
     roulette.stars = 0;
+    sfx.ding();
     updateSpinBtn();
     renderRouletteResult(true);
 
@@ -3224,8 +3593,10 @@ var NYONG_ART = {"cow":"data:image/webp;base64,UklGRvoQAABXRUJQVlA4IO4QAADQQACdA
         var b = e.target.closest('.rl-star');
         if (!b) return;
         var k = Number(b.getAttribute('data-star')) || 0;
+        var before = roulette.stars;
         roulette.stars = (k <= roulette.stars) ? k - 1 : k;
         renderRouletteStars();
+        if (roulette.stars > before) sfx.pop(roulette.stars - 1);
       });
     }
     Array.prototype.forEach.call(document.querySelectorAll('[data-game]'), function (b) {
@@ -3233,9 +3604,317 @@ var NYONG_ART = {"cow":"data:image/webp;base64,UklGRvoQAABXRUJQVlA4IO4QAADQQACdA
     });
   }
 
-  /* ---------- 게임 전환 (카드 뒤집기 ↔ 행운의 룰렛 …) ----------
+  /* ==========================================================
+     🎁 럭키박스 뽑기 — 선물 상자를 골라 숨은 단어를 확인해요
+     ========================================================== */
+  var lucky = {
+    words: [],        /* 이번 판 상자에 들어 있는 단어 */
+    src: 'auto',      /* 'basket' 2단계 단어 · 'auto' 목표 소리에서 자동 */
+    size: 6,          /* 담은 단어가 없을 때 상자 수 6 or 9 */
+    opened: [],       /* 상자별 열림 여부 */
+    stars: [],        /* 상자별 따라 말하기 별 수 */
+    current: -1,      /* 지금 결과 카드에 보이는 상자 */
+    hideWord: false,
+    sig: '',
+    busy: false,
+    done: false,
+    timer: 0
+  };
+
+  /* 담은 단어가 2개 이상이면 그 단어(최대 12개), 0~1개면 목표 소리에서 6~9개 */
+  function luckyPickWords() {
+    var fromBasket = cardBasketWords();
+    if (fromBasket.length >= 2) {
+      return { words: shuffleList(fromBasket).slice(0, 12), src: 'basket' };
+    }
+    var want = lucky.size;
+    var out = shuffleList(cardSoundWords()).slice(0, want);
+    if (out.length < want) {
+      var rest = shuffleList(cardCandidates().map(function (it) { return it.w; }).filter(function (w) {
+        return out.indexOf(w) < 0;
+      }));
+      out = out.concat(rest.slice(0, want - out.length));
+    }
+    return { words: out, src: 'auto' };
+  }
+  function luckySig() { return cardSig() + '#' + lucky.size; }
+
+  function luckySetup(force) {
+    var board = $('luckyBoard');
+    if (!board) return;
+    if (!force && lucky.sig === luckySig() && lucky.words.length) {
+      renderLucky();
+      return;
+    }
+    if (lucky.timer) { clearTimeout(lucky.timer); lucky.timer = 0; }
+    var pick = luckyPickWords();
+    lucky.words = pick.words.slice();
+    lucky.src = pick.src;
+    lucky.sig = luckySig();
+    lucky.opened = lucky.words.map(function () { return false; });
+    lucky.stars = lucky.words.map(function () { return 0; });
+    lucky.current = -1;
+    lucky.busy = false;
+    lucky.done = !lucky.words.length;
+    hideLuckyResult();
+    renderLucky();
+  }
+
+  function luckyClosedHTML(i) {
+    return '<span class="lk-gift" aria-hidden="true">' +
+      '<span class="lk-body"></span>' +
+      '<span class="lk-ribbon"></span>' +
+      '<span class="lk-lid"></span>' +
+      '<span class="lk-bow"></span>' +
+      '<span class="lk-knot"></span>' +
+      '<span class="lk-num">' + (i + 1) + '</span>' +
+      '</span>';
+  }
+  function luckyFaceHTML(i) {
+    var w = lucky.words[i];
+    var it = findByWord(w);
+    var word = baseWord(w);
+    var pic = (it && it.img && ART[it.img])
+      ? artHTML(it.img, 'lk-mini', word)
+      : '<span class="lk-mini-letter">' + esc(firstHitSyllable(w, state.jamo, state.mode)) + '</span>';
+    return '<span class="lk-face">' + pic + '<span class="lk-mini-word">' + esc(word) + '</span></span>';
+  }
+  function renderLucky() {
+    var board = $('luckyBoard');
+    if (!board) return;
+    var n = lucky.words.length;
+    board.setAttribute('data-n', String(n));
+    board.setAttribute('data-many', n > 9 ? '1' : '0');
+    board.classList.toggle('hide-word', lucky.hideWord);
+    if (!n) {
+      board.innerHTML = '<div class="lk-empty">지금은 상자에 넣을 그림 단어가 없어요.<br>2단계에서 단어를 담거나 다른 목표 소리를 골라 주세요.</div>';
+    } else {
+      board.innerHTML = lucky.words.map(function (w, i) {
+        var open = !!lucky.opened[i];
+        return '<button class="lk-box' + (open ? ' opened' : '') + '" type="button" data-box="' + i + '"' +
+          ' style="--c:' + RL_COLORS[i % RL_COLORS.length] + '"' +
+          ' aria-label="' + esc(open ? baseWord(w) + ' 상자 (열림)' : '상자 ' + (i + 1)) + '">' +
+          luckyClosedHTML(i) + luckyFaceHTML(i) + '</button>';
+      }).join('');
+    }
+    updateLuckyMeta();
+  }
+
+  function luckyOpenCount() {
+    var k = 0;
+    lucky.opened.forEach(function (v) { if (v) k++; });
+    return k;
+  }
+  function updateLuckyMeta() {
+    var tot = $('luckyCountTotal'), op = $('luckyCountOpen'), pill = $('luckySourcePill');
+    if (tot) tot.textContent = lucky.words.length;
+    if (op) op.textContent = luckyOpenCount();
+    if (pill) pill.textContent = lucky.src === 'basket' ? '2단계 단어로 놀이 중' : '/' + state.jamo + '/ 단어에서 골랐어요';
+    var notice = $('luckyNotice');
+    if (notice) {
+      notice.hidden = lucky.src !== 'auto';
+      var t = $('luckyNoticeText');
+      if (t) t.textContent = '2단계에서 담은 단어가 없어 /' + state.jamo + '/ 단어 ' + lucky.words.length + '개로 준비했어요. 단어를 담으면 그 단어로 놀이해요.';
+    }
+    var chips = $('luckySizeChips');
+    if (chips) {
+      Array.prototype.forEach.call(chips.querySelectorAll('[data-lsize]'), function (b) {
+        b.setAttribute('aria-pressed', String(Number(b.getAttribute('data-lsize')) === lucky.size));
+        b.disabled = lucky.src === 'basket';
+      });
+    }
+    var hint = $('luckySizeHint');
+    if (hint) {
+      hint.hidden = lucky.src !== 'basket';
+      hint.textContent = lucky.src === 'basket'
+        ? '2단계 단어 ' + lucky.words.length + '개로 놀이 중이라 상자 수도 그만큼이에요.'
+        : '';
+    }
+    var tw = $('luckyToggleWord');
+    if (tw) {
+      tw.setAttribute('aria-pressed', String(lucky.hideWord));
+      tw.textContent = lucky.hideWord ? '글자 보기' : '글자 숨기기';
+    }
+    var win = $('luckyWin');
+    if (win) {
+      var all = lucky.words.length > 0 && luckyOpenCount() >= lucky.words.length;
+      win.hidden = !all;
+      lucky.done = all;
+    }
+  }
+
+  function luckyBoxEl(i) {
+    var board = $('luckyBoard');
+    return board ? board.querySelector('.lk-box[data-box="' + i + '"]') : null;
+  }
+  function openLuckyBox(i) {
+    if (i < 0 || i >= lucky.words.length) return;
+    if (lucky.opened[i]) {
+      /* 이미 열어 본 상자는 결과 카드로 다시 보여 줍니다 */
+      lucky.current = i;
+      renderLuckyResult(true);
+      return;
+    }
+    if (lucky.busy) return;
+    var el = luckyBoxEl(i);
+    lucky.busy = true;
+    if (el) el.classList.add('shaking');
+    sfx.shake();
+    lucky.timer = setTimeout(function () {
+      lucky.timer = 0;
+      lucky.busy = false;
+      lucky.opened[i] = true;
+      lucky.stars[i] = 0;
+      lucky.current = i;
+      var box = luckyBoxEl(i);
+      var board = $('luckyBoard');
+      if (board) {
+        Array.prototype.forEach.call(board.querySelectorAll('.lk-box.just-open'), function (x) {
+          x.classList.remove('just-open');
+        });
+      }
+      if (box) {
+        box.classList.remove('shaking');
+        box.classList.add('opened', 'just-open');
+        box.setAttribute('aria-label', baseWord(lucky.words[i]) + ' 상자 (열림)');
+      }
+      sfx.open();
+      renderLuckyResult(true);
+      updateLuckyMeta();
+      if (luckyOpenCount() >= lucky.words.length) sfx.win();
+    }, 430);
+  }
+
+  function renderLuckyResult(pop) {
+    var res = $('luckyResult');
+    if (!res) return;
+    var i = lucky.current;
+    var ph = $('luckyPlaceholder');
+    if (i < 0 || i >= lucky.words.length) {
+      res.hidden = true;
+      if (ph) ph.hidden = false;
+      return;
+    }
+    var w = lucky.words[i];
+    var it = findByWord(w);
+    var word = baseWord(w);
+    var pic = $('luckyPic');
+    if (pic) {
+      pic.innerHTML = (it && it.img && ART[it.img])
+        ? artHTML(it.img, 'lk-big', word)
+        : '<span class="rl-letter">' + esc(firstHitSyllable(w, state.jamo, state.mode)) + '</span>';
+    }
+    var wEl = $('luckyWord');
+    if (wEl) wEl.textContent = word;
+    var pron = (it && it.p && it.p !== word) ? '[' + it.p + ']' : '';
+    var pEl = $('luckyPron');
+    if (pEl) { pEl.textContent = pron; pEl.hidden = !pron; }
+    var badge = $('luckyBadge');
+    if (badge) badge.textContent = '🎁 ' + (i + 1) + '번 상자';
+    res.hidden = false;
+    if (ph) ph.hidden = true;
+    res.classList.toggle('hide-word', lucky.hideWord);
+    renderLuckyStars();
+    if (pop) {
+      res.classList.remove('pop');
+      void res.offsetWidth;
+      res.classList.add('pop');
+    }
+  }
+  function hideLuckyResult() {
+    var res = $('luckyResult');
+    if (res) { res.hidden = true; res.classList.remove('pop'); }
+    var ph = $('luckyPlaceholder');
+    if (ph) ph.hidden = false;
+  }
+  function renderLuckyStars() {
+    var box = $('luckyStars');
+    if (!box) return;
+    var n = (lucky.current >= 0) ? (lucky.stars[lucky.current] || 0) : 0;
+    Array.prototype.forEach.call(box.querySelectorAll('.rl-star'), function (b, idx) {
+      var on = (idx + 1) <= n;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', String(on));
+      b.textContent = on ? '★' : '☆';
+    });
+  }
+  function luckyStar(k) {
+    var i = lucky.current;
+    if (i < 0) return;
+    var cur = lucky.stars[i] || 0;
+    var next = (k <= cur) ? k - 1 : k;
+    lucky.stars[i] = next;
+    renderLuckyStars();
+    if (next > cur) sfx.pop(next - 1);
+  }
+  function luckyNext() {
+    hideLuckyResult();
+    var board = $('luckyBoard');
+    if (board && window.innerWidth < 840) {
+      board.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }
+
+  function wireLucky() {
+    var board = $('luckyBoard');
+    if (!board) return;
+    board.addEventListener('click', function (e) {
+      var el = e.target.closest('.lk-box');
+      if (!el) return;
+      openLuckyBox(Number(el.getAttribute('data-box')));
+    });
+    var stars = $('luckyStars');
+    if (stars) {
+      stars.addEventListener('click', function (e) {
+        var b = e.target.closest('.rl-star');
+        if (!b) return;
+        luckyStar(Number(b.getAttribute('data-lstar')) || 0);
+      });
+    }
+    var next = $('luckyNext');
+    if (next) next.addEventListener('click', luckyNext);
+    var again = $('luckyAgain');
+    if (again) {
+      again.addEventListener('click', function () {
+        luckySetup(true);
+        toast('상자를 새로 준비했어요.');
+      });
+    }
+    var sh = $('luckyShuffle');
+    if (sh) {
+      sh.addEventListener('click', function () {
+        if (lucky.busy) return;
+        luckySetup(true);
+        toast('상자를 다시 섞었어요.');
+      });
+    }
+    var tw = $('luckyToggleWord');
+    if (tw) {
+      tw.addEventListener('click', function () {
+        lucky.hideWord = !lucky.hideWord;
+        store.set('lucky', { size: lucky.size, hideWord: lucky.hideWord });
+        var b2 = $('luckyBoard');
+        if (b2) b2.classList.toggle('hide-word', lucky.hideWord);
+        var res = $('luckyResult');
+        if (res) res.classList.toggle('hide-word', lucky.hideWord);
+        updateLuckyMeta();
+      });
+    }
+    var chips = $('luckySizeChips');
+    if (chips) {
+      chips.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-lsize]');
+        if (!b || b.disabled) return;
+        lucky.size = Number(b.getAttribute('data-lsize'));
+        store.set('lucky', { size: lucky.size, hideWord: lucky.hideWord });
+        luckySetup(true);
+      });
+    }
+  }
+
+  /* ---------- 게임 전환 (카드 뒤집기 ↔ 행운의 룰렛 ↔ 럭키박스 …) ----------
      게임을 더하려면 ① 알약 버튼(data-game) ② 패널(data-game-panel) ③ 아래 GAME_INIT 항목만 더하면 됩니다. */
-  var GAME_PANELS = { card: 'viewCard', roulette: 'gameRoulette' };
+  var GAME_PANELS = { card: 'viewCard', roulette: 'gameRoulette', lucky: 'gameLucky' };
   var GAME_INIT = {
     card: function () {
       /* 담은 단어·목표 소리가 바뀌었으면 새 판을 준비합니다 */
@@ -3243,7 +3922,8 @@ var NYONG_ART = {"cow":"data:image/webp;base64,UklGRvoQAABXRUJQVlA4IO4QAADQQACdA
       else renderCardGame();
       fitCardText();
     },
-    roulette: function () { rouletteSetup(false); }
+    roulette: function () { rouletteSetup(false); },
+    lucky: function () { luckySetup(false); }
   };
 
   function showGame(name, scroll) {
@@ -3511,6 +4191,8 @@ var NYONG_ART = {"cow":"data:image/webp;base64,UklGRvoQAABXRUJQVlA4IO4QAADQQACdA
 
     wireCardGame();
     wireRoulette();
+    wireSound();
+    wireLucky();
   }
 
   /* ---------- 시작 ---------- */
@@ -3558,6 +4240,17 @@ var NYONG_ART = {"cow":"data:image/webp;base64,UklGRvoQAABXRUJQVlA4IO4QAADQQACdA
       twBtn.textContent = roulette.hideWord ? '글자 보기' : '글자 숨기기';
     }
     rouletteSetup(true);
+
+    /* 게임 효과음 — 기본은 켜짐, 끈 적이 있으면 끈 채로 */
+    var savedSound = store.get('sound', {});
+    soundOn = !(savedSound && savedSound.on === false);
+    syncSoundBtn();
+
+    /* 럭키박스 — 상자 수·글자 숨기기 설정을 이어받습니다 */
+    var savedLucky = store.get('lucky', {});
+    if ([6, 9].indexOf(savedLucky.size) >= 0) lucky.size = savedLucky.size;
+    if (typeof savedLucky.hideWord === 'boolean') lucky.hideWord = savedLucky.hideWord;
+    luckySetup(true);
 
     $('todayLabel').textContent = formatDate(todayISO());
     render();
