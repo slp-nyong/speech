@@ -941,12 +941,125 @@ html.ticket-ok #lockOverlay{display:none}
   .lk-sizectl{width:100%;justify-content:center}
 }
 
+/* ---------- 🎲 주사위 보드게임 ---------- */
+.dice-view{display:flex;flex-direction:column;gap:16px}
+.dc-turn[data-turn="1"]{background:#FFF3D6;border-color:#E2B94E;color:#8A6412}
+.dc-stage{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(14px,2.2vw,22px);align-items:start}
+.dc-left{min-width:0;display:flex;flex-direction:column;gap:12px}
+.dc-right{min-width:0;display:flex;flex-direction:column;gap:12px}
+.dc-board{
+  --dc-cols:4;
+  display:grid;grid-template-columns:repeat(var(--dc-cols),minmax(0,1fr));
+  gap:clamp(6px,1.1vw,10px);width:100%;max-width:660px;margin:0 auto;
+}
+.dc-tile{
+  position:relative;aspect-ratio:1/1;border:2.5px solid var(--ink);border-radius:14px;
+  background:var(--c,#FFF6EB);box-shadow:0 3px 0 rgba(58,42,33,.10);
+  transition:transform .12s,box-shadow .12s;overflow:visible;
+}
+.dc-tile.dc-on{box-shadow:0 0 0 3px var(--primary),0 4px 0 rgba(58,42,33,.14)}
+.dc-tile .dc-face{
+  position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:1px;padding:13px 4px 8px;overflow:hidden;border-radius:11px;
+}
+.dc-num{
+  position:absolute;left:3px;top:3px;z-index:2;min-width:19px;height:19px;border-radius:999px;
+  background:#FFFBF4;border:2px solid var(--ink);font-size:10.5px;font-weight:900;line-height:1;
+  display:flex;align-items:center;justify-content:center;padding:0 3px;
+}
+.dc-img{width:auto;height:auto;max-width:74%;max-height:62%;object-fit:contain;pointer-events:none}
+.dc-letter{font-size:clamp(20px,3.6vw,30px);font-weight:900;color:var(--ink-2);line-height:1}
+.dc-word{
+  display:block;max-width:100%;font-size:clamp(9px,1.35vw,13px);font-weight:900;letter-spacing:-.4px;
+  color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.25;
+}
+.dc-board.hide-word .dc-tile .dc-word{visibility:hidden}
+.dc-start,.dc-goal{align-items:center;justify-content:center}
+.dc-start{background:#E6F1D9 !important}
+.dc-goal{background:#FCE9C6 !important}
+.dc-emoji{font-size:clamp(20px,3.4vw,30px);line-height:1.1}
+.dc-tag{display:block;font-size:clamp(9px,1.3vw,12.5px);font-weight:900;letter-spacing:-.3px;color:var(--ink-2)}
+.dc-piece{
+  display:none;position:absolute;right:-7px;top:50%;margin-top:-0.81em;z-index:4;
+  width:1.62em;height:1.62em;border-radius:50%;background:#FFFBF4;border:2px solid var(--ink);
+  align-items:center;justify-content:center;line-height:1;
+  font-size:clamp(15px,2.2vw,19px);box-shadow:0 2px 0 rgba(58,42,33,.20);
+}
+.dc-tile.has-p0,.dc-tile.has-p1{z-index:3}
+.dc-tile.has-p0 .dc-piece.p0{display:flex}
+.dc-tile.has-p1 .dc-piece.p1{display:flex}
+.dc-board.dc-duo .dc-tile.has-p0 .dc-piece.p0{right:auto;left:-7px}
+.dc-board.dc-duo .dc-tile.has-p1 .dc-piece.p1{right:-7px}
+.dc-tile.dc-hop .dc-piece{animation:dcHop .32s cubic-bezier(.2,1.3,.5,1)}
+.dc-empty{grid-column:1/-1;text-align:center;padding:30px 16px;color:var(--ink-2);font-size:13px;font-weight:700;line-height:1.6}
+
+.dc-dicebox{
+  display:flex;flex-direction:column;align-items:center;gap:10px;
+  border:2.5px dashed var(--edge);background:#FFFDF8;border-radius:var(--r);
+  padding:clamp(13px,2vw,19px);
+}
+.dc-die{
+  width:clamp(86px,9vw,108px);height:clamp(86px,9vw,108px);border-radius:22px;padding:13px;
+  background:linear-gradient(160deg,#FFFDF8,#FBEEDD);border:3px solid var(--ink);
+  box-shadow:0 6px 0 #E4D3C1,0 14px 24px -18px rgba(58,42,33,.65);
+  display:flex;align-items:center;justify-content:center;cursor:pointer;
+  transition:transform .12s,box-shadow .12s;
+}
+.dc-die:hover{transform:translateY(-2px)}
+.dc-die:active{transform:translateY(2px);box-shadow:0 3px 0 #E4D3C1}
+.dc-die.rolling{animation:dcShake .26s linear infinite}
+.dc-die-face{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:7px;width:100%;height:100%}
+.dc-pip{width:100%;height:100%;border-radius:50%;background:var(--ink);box-shadow:inset 0 -2px 0 rgba(255,255,255,.16)}
+.dc-die-face[data-v="1"] .dc-pip{background:var(--primary-d)}
+.dc-roll{width:100%;max-width:250px}
+.dc-tip{font-size:11px;font-weight:700;color:var(--ink-3);text-align:center;line-height:1.5}
+.dc-right .btn{margin-top:0}
+.dc-right .rl-result{margin-top:14px}
+
+.dc-win{
+  display:flex;align-items:center;gap:10px;border:2.5px solid var(--sage);background:#F1F7E9;
+  border-radius:14px;padding:12px 14px;box-shadow:var(--shadow);
+}
+.dc-win .dc-win-emoji{font-size:28px;line-height:1}
+.dc-win b{flex:1;font-size:clamp(13px,2.1vw,16.5px);font-weight:900;letter-spacing:-.3px;line-height:1.45;color:#3F5A26}
+.dc-win .btn{flex:none}
+
+@keyframes dcShake{
+  0%{transform:translate(0,0) rotate(0deg)}
+  25%{transform:translate(-2px,-2px) rotate(-6deg)}
+  50%{transform:translate(2px,-1px) rotate(5deg)}
+  75%{transform:translate(-1px,1px) rotate(-3deg)}
+  100%{transform:translate(0,0) rotate(0deg)}
+}
+@keyframes dcHop{
+  0%{transform:translateY(-15px) scale(.82)}
+  55%{transform:translateY(2px) scale(1.1)}
+  100%{transform:translateY(0) scale(1)}
+}
+
+@media (max-width:820px){
+  .dc-stage{grid-template-columns:1fr}
+  .dc-right{max-width:560px;margin:0 auto;width:100%}
+}
+@media (max-width:560px){
+  .game-switch{display:grid;grid-template-columns:1fr 1fr;width:100%;gap:6px;justify-content:stretch;border-radius:22px}
+  .game-pill{width:100%;padding:8px 6px;font-size:12.5px;letter-spacing:-.4px}
+  .dc-die{width:84px;height:84px;padding:11px;border-radius:19px}
+  .dc-die-face{gap:5px}
+}
+@media (max-width:430px){
+  .dc-num{min-width:17px;height:17px;font-size:9.5px;border-width:1.5px}
+  .dc-word{font-size:10px}
+  .dc-face{padding:12px 3px 6px}
+}
+
 @media print{
   #viewCard{display:none !important}
   #viewGame{display:none !important}
   #gameRoulette{display:none !important}
   #gameLucky{display:none !important}
-  .cg-board,.cg-card,.lk-board,.lk-box{display:none !important}
+  #gameDice{display:none !important}
+  .cg-board,.cg-card,.lk-board,.lk-box,.dc-board,.dc-tile,.dc-die{display:none !important}
 }
 @media print{#lockOverlay,.app-watermark-foot,#ticketChangeBtn{display:none !important}}
 </style>
@@ -1290,6 +1403,7 @@ try { if (localStorage.getItem('nyong_ticket_code')) document.documentElement.cl
       <button class="game-pill" type="button" role="tab" data-game="card" aria-selected="true">🃏 카드 뒤집기</button>
       <button class="game-pill" type="button" role="tab" data-game="roulette" aria-selected="false">🎡 행운의 룰렛</button>
       <button class="game-pill" type="button" role="tab" data-game="lucky" aria-selected="false">🎁 럭키박스</button>
+      <button class="game-pill" type="button" role="tab" data-game="dice" aria-selected="false">🎲 주사위 보드</button>
     </div>
     <button class="sound-btn" type="button" id="gameSoundBtn" aria-pressed="true" aria-label="게임 소리 끄기">🔊 소리 켜기</button>
   </div>
@@ -1471,6 +1585,77 @@ try { if (localStorage.getItem('nyong_ticket_code')) document.documentElement.cl
       <button class="btn btn-ghost" type="button" id="luckyShuffle">🔀 다시 섞기</button>
     </div>
   </section>
+
+  <!-- ····· 🎲 주사위 보드게임 ····· -->
+  <section id="gameDice" class="dice-view no-print" role="tabpanel" data-game-panel="dice" aria-label="주사위 보드게임" hidden>
+    <div class="rl-hero">
+      <h2>🎲 주사위 보드게임</h2>
+      <p class="desc">주사위를 굴려 말을 한 칸씩 옮기고, 멈춘 칸의 단어를 큰 소리로 따라 말해 보세요. 도착 칸에 먼저 닿으면 이겨요!</p>
+      <div class="rl-status">
+        <span class="rl-pill" id="diceSourcePill">/ㅁ/ 단어에서 골랐어요</span>
+        <span class="rl-pill">말 <b id="dicePosLabel">0</b> / <b id="diceCellTotal">15</b>칸</span>
+        <span class="rl-pill dc-turn" id="diceTurnPill" hidden>🐰 토끼 차례</span>
+      </div>
+      <div class="rl-notice" id="diceNotice" hidden>
+        <span class="ico" aria-hidden="true">💡</span>
+        <span id="diceNoticeText">2단계에서 담은 단어가 없어 목표 소리 단어로 준비했어요.</span>
+      </div>
+    </div>
+
+    <div class="dc-stage">
+      <div class="dc-left">
+        <div class="dc-board" id="diceBoard" role="group" aria-label="주사위 놀이판"></div>
+        <div class="dc-win" id="diceWin" hidden>
+          <span class="dc-win-emoji" aria-hidden="true">🎉</span>
+          <b id="diceWinText">🏆 도착했어요! 참 잘했어요 🎉</b>
+          <button class="btn btn-primary" type="button" id="diceAgain">다시 하기</button>
+        </div>
+      </div>
+
+      <div class="dc-right">
+        <div class="dc-dicebox">
+          <button class="dc-die" type="button" id="dieBtn" aria-label="주사위 굴리기">
+            <span class="dc-die-face" id="dieFace" data-v="1" role="img" aria-label="주사위 1 눈"></span>
+          </button>
+          <button class="btn btn-primary dc-roll" type="button" id="diceRoll">🎲 주사위 굴리기</button>
+          <p class="dc-tip">주사위를 콕 누르거나 아래 버튼을 눌러요</p>
+        </div>
+
+        <div class="rl-result" id="diceResult" aria-live="polite" hidden>
+          <div class="rl-result-card">
+            <span class="rl-badge" id="diceBadge">1번 칸</span>
+            <div class="rl-pic" id="dicePic"></div>
+            <div class="rl-word" id="diceWord"></div>
+            <div class="rl-pron" id="dicePron"></div>
+            <div class="rl-stars" id="diceStars" role="group" aria-label="따라 말하기 별">
+            <button class="rl-star" type="button" data-dstar="1" aria-pressed="false" aria-label="별 1개">☆</button>
+            <button class="rl-star" type="button" data-dstar="2" aria-pressed="false" aria-label="별 2개">☆</button>
+            <button class="rl-star" type="button" data-dstar="3" aria-pressed="false" aria-label="별 3개">☆</button>
+            <button class="rl-star" type="button" data-dstar="4" aria-pressed="false" aria-label="별 4개">☆</button>
+            <button class="rl-star" type="button" data-dstar="5" aria-pressed="false" aria-label="별 5개">☆</button>
+            </div>
+            <p class="rl-star-hint">따라 말할 때마다 별을 눌러 색칠해요</p>
+            <button class="btn btn-primary" type="button" id="diceNextTurn" hidden>다음 사람 차례 →</button>
+          </div>
+        </div>
+
+        <div class="rl-placeholder" id="dicePlaceholder">
+          <span class="emoji" aria-hidden="true">🎲</span>
+          <b>주사위를 굴려 보세요</b>
+          <span>나온 숫자만큼 말이<br>한 칸씩 톡톡 옮겨 가요.</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="rl-options">
+      <div class="chips" id="diceModeChips" role="group" aria-label="인원 고르기">
+        <button class="chip" type="button" data-dmode="solo" aria-pressed="true">혼자 하기</button>
+        <button class="chip" type="button" data-dmode="duo" aria-pressed="false">2인 번갈아 하기</button>
+      </div>
+      <button class="btn btn-ghost" type="button" id="diceToggleWord" aria-pressed="false">글자 숨기기</button>
+      <button class="btn btn-ghost" type="button" id="diceAgain2">🔁 다시 하기</button>
+    </div>
+  </section>
 </section>
 
 </div><footer class="app-watermark-foot no-print">© 뇽이쌤과 함께하는 소통의 즐거움 • 무단배포 및 2차 재가공을 엄격히 금지합니다.<br /><button id="ticketChangeBtn" class="ticket-change" type="button">이용권 변경</button></footer>
@@ -1502,6 +1687,20 @@ var NYONG_ART = {"cow":"data:image/webp;base64,UklGRvoQAABXRUJQVlA4IO4QAADQQACdA
     var src = key && ART[key];
     if (!src) return '';
     return '<img class="' + (cls || 'ic') + '" src="' + src + '" alt="' + esc(alt || '') + '" draggable="false" decoding="async">';
+  }
+  /* Canvas에 그릴 그림 — 한 번만 읽어 두고, 다 읽히면 원판을 다시 그립니다 */
+  var ART_IMG = {};
+  function artImage(key) {
+    if (!key || !ART[key]) return null;
+    var rec = ART_IMG[key];
+    if (rec) return rec.ok ? rec.img : null;
+    rec = ART_IMG[key] = { img: new Image(), ok: false };
+    rec.img.onload = function () {
+      rec.ok = true;
+      if (gameTab === 'roulette') rouletteDraw();
+    };
+    rec.img.src = ART[key];
+    return null;
   }
 
   /* ---------- 브랜드 마크 (분홍 웃는 말풍선 심볼 · 원본 336px PNG) ---------- */
@@ -2924,6 +3123,19 @@ var NYONG_ART = {"cow":"data:image/webp;base64,UklGRvoQAABXRUJQVlA4IO4QAADQQACdA
       tone(c, TONE.A5, 0.25, 0.16, 0.34, 'triangle');
       tone(c, TONE.C6, 0.34, 0.34, 0.34, 'sine');
       tone(c, TONE.E6, 0.36, 0.28, 0.15, 'sine');
+    },
+    /* 주사위가 데굴데굴 구를 때 ‘드르르륵’ */
+    roll: function () {
+      var c = soundStart(); if (!c) return;
+      for (var i = 0; i < 8; i++) {
+        tone(c, 260 + (i % 4) * 55, i * 0.072, 0.05, 0.15, 'triangle');
+      }
+      tone(c, 480, 0.62, 0.18, 0.20, 'triangle', 660);
+    },
+    /* 말이 한 칸 옮겨 갈 때 ‘톡’ */
+    step: function () {
+      var c = soundStart(); if (!c) return;
+      tone(c, 760, 0, 0.07, 0.24, 'sine', 540);
     }
   };
 
@@ -3372,27 +3584,64 @@ var NYONG_ART = {"cow":"data:image/webp;base64,UklGRvoQAABXRUJQVlA4IO4QAADQQACdA
       ctx.stroke();
     }
 
-    /* 칸 안의 단어 — 칸 중앙에 가로 방향으로, 왼쪽·아래 칸은 뒤집어 바로 세웁니다 */
-    var rText = Rw * 0.70;
-    var avail = 2 * rText * Math.sin(seg / 2) * 0.92;
-    var cap = n <= 4 ? 34 : n <= 6 ? 28 : n <= 8 ? 24 : 21;
-    for (var j = 0; j < n; j++) {
-      var mid = roulette.rot - Math.PI / 2 + (j + 0.5) * seg;
-      var label = baseWord(roulette.words[j]);
-      var len = Math.max(1, label.length);
-      var fs = Math.min(cap, Math.max(9, Math.floor(avail / (len * 1.02))));
+    /* 바깥쪽에 동그란 그림 스티커 — 글자를 모르는 아이도 그림만 보고 말할 수 있어요 */
+    var rImg = Rw * 0.775;
+    var imgR = Math.min((Rw - rImg) - 4, rImg * Math.sin(seg / 2) * 0.78);
+    imgR = Math.max(12, imgR);
+    for (var k = 0; k < n; k++) {
+      var midI = roulette.rot - Math.PI / 2 + (k + 0.5) * seg;
+      var ix = cx + Math.cos(midI) * rImg;
+      var iy = cy + Math.sin(midI) * rImg;
+      var stip = findByWord(roulette.words[k]);
+      var sim = (stip && stip.img) ? artImage(stip.img) : null;
+      /* 흰 테두리 스티커 */
+      ctx.beginPath();
+      ctx.arc(ix, iy, imgR + 3, 0, Math.PI * 2);
+      ctx.fillStyle = '#FFFBF4';
+      ctx.fill();
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = '#3A2A21';
+      ctx.stroke();
+      /* 원 안에 딱 맞게 그림 넣기 */
       ctx.save();
-      ctx.translate(cx, cy);
-      ctx.rotate(mid);
-      ctx.translate(rText, 0);
-      ctx.rotate(Math.PI / 2);              /* 글자는 원의 접선 방향으로 */
-      if (Math.sin(mid) > 0) ctx.rotate(Math.PI);   /* 아래·왼쪽 칸은 뒤집어 바로 세웁니다 */
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.font = '900 ' + fs + 'px "Apple SD Gothic Neo","Pretendard","Malgun Gothic","Noto Sans KR",sans-serif';
-      ctx.fillStyle = '#3A2A21';
-      ctx.fillText(label, 0, 0);
+      ctx.beginPath();
+      ctx.arc(ix, iy, imgR, 0, Math.PI * 2);
+      ctx.clip();
+      if (sim) {
+        ctx.drawImage(sim, ix - imgR, iy - imgR, imgR * 2, imgR * 2);
+      } else {
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(ix - imgR, iy - imgR, imgR * 2, imgR * 2);
+        ctx.fillStyle = '#3A2A21';
+        ctx.font = '900 ' + Math.round(imgR * 1.05) + 'px "Apple SD Gothic Neo","Pretendard","Malgun Gothic","Noto Sans KR",sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(firstHitSyllable(roulette.words[k], state.jamo, state.mode), ix, iy);
+      }
       ctx.restore();
+    }
+
+    /* 칸 안쪽의 단어 — 그림 스티커와 겹치지 않게 안쪽에 바로 세워 씁니다 */
+    if (!roulette.hideWord) {
+      var rText = Rw * 0.40;
+      var chord = 2 * rText * Math.sin(seg / 2) * 0.90;
+      /* 좌우 칸에서는 가로 글자가 바깥으로 뻗어 나가므로 그 몫까지 빼고 폭을 정합니다 */
+      var maxW = 2 * (Rw * 0.555 - rText);
+      var room = Math.min(chord, maxW);
+      var cap = n <= 4 ? 25 : n <= 6 ? 21 : n <= 8 ? 17.5 : 15.5;
+      for (var j = 0; j < n; j++) {
+        var mid = roulette.rot - Math.PI / 2 + (j + 0.5) * seg;
+        var label = baseWord(roulette.words[j]);
+        var len = Math.max(1, label.length);
+        var fs = Math.min(cap, Math.max(9, room / (len * 0.98)));
+        ctx.save();
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.font = '900 ' + (Math.round(fs * 10) / 10) + 'px "Apple SD Gothic Neo","Pretendard","Malgun Gothic","Noto Sans KR",sans-serif';
+        ctx.fillStyle = '#3A2A21';
+        ctx.fillText(label, cx + Math.cos(mid) * rText, cy + Math.sin(mid) * rText);
+        ctx.restore();
+      }
     }
 
     /* 가운데 구멍 */
@@ -3542,6 +3791,7 @@ var NYONG_ART = {"cow":"data:image/webp;base64,UklGRvoQAABXRUJQVlA4IO4QAADQQACdA
     var res = $('rlResult');
     if (res) res.classList.toggle('hide-word', roulette.hideWord);
     saveRouletteOptions();
+    rouletteDraw();
   }
 
   function rouletteSetExclude(on) {
@@ -3913,9 +4163,445 @@ var NYONG_ART = {"cow":"data:image/webp;base64,UklGRvoQAABXRUJQVlA4IO4QAADQQACdA
     }
   }
 
+  /* ==========================================================
+     🎲 주사위 보드게임 — 주사위를 굴려 말을 옮기고, 멈춘 칸의 단어를 말해요
+     ========================================================== */
+  var DICE_CELLS = 14;                 /* 단어 칸 수 — 출발·도착까지 16칸 */
+  var DICE_TOTAL = DICE_CELLS + 2;
+  var DICE_COLS = 4;
+  var DICE_PLAYERS = [
+    { emoji: '🐰', name: '토끼' },
+    { emoji: '🐥', name: '병아리' }
+  ];
+  /* 주사위 눈 위치 — 3×3 칸 안의 자리 번호 */
+  var DIE_PIPS = {
+    1: [5], 2: [1, 9], 3: [1, 5, 9], 4: [1, 3, 7, 9], 5: [1, 3, 5, 7, 9], 6: [1, 3, 4, 6, 7, 9]
+  };
+  var dice = {
+    words: [],
+    src: 'auto',
+    mode: 'solo',        /* 'solo' 혼자 하기 · 'duo' 2인 번갈아 하기 */
+    hideWord: false,
+    pos: [0, 0],         /* 말 위치 (0 = 출발) */
+    turn: 0,
+    stars: 0,
+    landed: -1,
+    rolling: false,
+    moving: false,
+    done: false,
+    sig: '',
+    timer: 0
+  };
+
+  function dicePlayer() { return DICE_PLAYERS[dice.turn] || DICE_PLAYERS[0]; }
+  function dicePlayerCount() { return dice.mode === 'duo' ? 2 : 1; }
+
+  function dicePickWords() {
+    var fromBasket = cardBasketWords();
+    if (fromBasket.length >= 2) return { words: fromBasket.slice(0, 12), src: 'basket' };
+    var out = shuffleList(cardSoundWords()).slice(0, 12);
+    if (out.length < 6) {
+      var rest = shuffleList(cardCandidates().map(function (it) { return it.w; }).filter(function (w) {
+        return out.indexOf(w) < 0;
+      }));
+      out = out.concat(rest.slice(0, 6 - out.length));
+    }
+    return { words: out, src: 'auto' };
+  }
+  /* 단어를 14칸에 골고루 폅니다 — 같은 단어가 이어지지 않게 섞어 가며 반복 */
+  function diceFillBoard(pool) {
+    var out = [], bag = [], guard = 0;
+    if (!pool.length) return out;
+    while (out.length < DICE_CELLS && guard++ < 400) {
+      if (!bag.length) bag = shuffleList(pool);
+      var w = bag.shift();
+      if (!w) break;
+      if (out.length && out[out.length - 1] === w && bag.length) {
+        var alt = bag.shift();
+        bag.push(w);
+        w = alt;
+      }
+      out.push(w);
+    }
+    return out;
+  }
+
+  function diceSetup(force) {
+    var board = $('diceBoard');
+    if (!board) return;
+    var sig = cardSig();
+    if (!force && dice.sig === sig && dice.words.length) {
+      renderDiceBoard();
+      updateDiceMeta();
+      return;
+    }
+    var pick = dicePickWords();
+    dice.words = diceFillBoard(pick.words);
+    dice.src = pick.src;
+    dice.sig = sig;
+    diceResetRound(true);
+  }
+
+  function diceResetRound(keepWords) {
+    if (dice.timer) { clearTimeout(dice.timer); dice.timer = 0; }
+    dice.pos = [0, 0];
+    dice.turn = 0;
+    dice.stars = 0;
+    dice.landed = -1;
+    dice.done = false;
+    dice.rolling = false;
+    dice.moving = false;
+    if (!keepWords && dice.words.length) {
+      var seen = {}, uniq = [];
+      dice.words.forEach(function (w) { if (!seen[w]) { seen[w] = 1; uniq.push(w); } });
+      dice.words = diceFillBoard(shuffleList(uniq).slice(0, 12));
+    }
+    var win = $('diceWin'); if (win) win.hidden = true;
+    var die = $('dieBtn'); if (die) die.classList.remove('rolling');
+    setDieFace(1);
+    hideDiceResult();
+    renderDiceBoard();
+    updateDiceMeta();
+    setDiceRollEnabled(dice.words.length > 0);
+  }
+
+  function diceTileAt(pos) {
+    var board = $('diceBoard');
+    return board ? board.querySelector('.dc-tile[data-pos="' + pos + '"]') : null;
+  }
+
+  function diceTileHTML(pos) {
+    var inner, label, cls = 'dc-tile';
+    if (pos === 0) {
+      cls += ' dc-start';
+      inner = '<span class="dc-emoji" aria-hidden="true">🚩</span><span class="dc-tag">출발</span>';
+      label = '출발 칸';
+    } else if (pos === DICE_TOTAL - 1) {
+      cls += ' dc-goal';
+      inner = '<span class="dc-emoji" aria-hidden="true">🏆</span><span class="dc-tag">도착!</span>';
+      label = '도착 칸 — 여기까지 오면 이겨요';
+    } else {
+      var w = dice.words[pos - 1];
+      var it = findByWord(w);
+      var word = baseWord(w);
+      var pic = (it && it.img && ART[it.img])
+        ? artHTML(it.img, 'dc-img', word)
+        : '<span class="dc-letter">' + esc(firstHitSyllable(w, state.jamo, state.mode)) + '</span>';
+      inner = '<span class="dc-num">' + pos + '</span>' + pic + '<span class="dc-word">' + esc(word) + '</span>';
+      label = pos + '번 칸 ' + word;
+    }
+    var pieces = '';
+    for (var p = 0; p < dicePlayerCount(); p++) {
+      pieces += '<span class="dc-piece p' + p + '" aria-hidden="true">' + DICE_PLAYERS[p].emoji + '</span>';
+    }
+    return '<div class="' + cls + '" data-pos="' + pos + '" aria-label="' + esc(label) + '">' +
+      '<span class="dc-face">' + inner + '</span>' + pieces + '</div>';
+  }
+
+  function renderDiceBoard() {
+    var board = $('diceBoard');
+    if (!board) return;
+    board.style.setProperty('--dc-cols', String(DICE_COLS));
+    board.classList.toggle('hide-word', dice.hideWord);
+    board.classList.toggle('dc-duo', dice.mode === 'duo');
+    if (!dice.words.length) {
+      board.innerHTML = '<div class="dc-empty">지금은 보드에 놓을 그림 단어가 없어요.<br>2단계에서 단어를 담거나 다른 목표 소리를 골라 주세요.</div>';
+      return;
+    }
+    var rows = Math.ceil(DICE_TOTAL / DICE_COLS);
+    var html = '';
+    for (var r = 0; r < rows; r++) {
+      var idxs = [];
+      for (var c = 0; c < DICE_COLS; c++) {
+        var pos = r * DICE_COLS + c;
+        if (pos < DICE_TOTAL) idxs.push(pos);
+      }
+      if (r % 2 === 1) idxs.reverse();       /* 뱀처럼 지그재그로 이어지게 */
+      for (var q = 0; q < idxs.length; q++) html += diceTileHTML(idxs[q]);
+    }
+    board.innerHTML = html;
+    dicePlacePieces();
+  }
+
+  function dicePlacePieces() {
+    var board = $('diceBoard');
+    if (!board) return;
+    Array.prototype.forEach.call(board.querySelectorAll('.dc-tile'), function (t) {
+      t.classList.remove('has-p0', 'has-p1', 'dc-on');
+    });
+    for (var i = 0; i < dicePlayerCount(); i++) {
+      var t = diceTileAt(dice.pos[i]);
+      if (t) t.classList.add('has-p' + i);
+    }
+    var cur = diceTileAt(dice.pos[dice.turn]);
+    if (cur) cur.classList.add('dc-on');
+  }
+
+  function updateDiceMeta() {
+    var pill = $('diceSourcePill');
+    if (pill) pill.textContent = dice.src === 'basket' ? '2단계 단어로 놀이 중' : '/' + state.jamo + '/ 단어에서 골랐어요';
+    var pos = $('dicePosLabel'); if (pos) pos.textContent = dice.pos[dice.turn];
+    var tot = $('diceCellTotal'); if (tot) tot.textContent = DICE_TOTAL - 1;
+    var turn = $('diceTurnPill');
+    if (turn) {
+      turn.hidden = dice.mode !== 'duo';
+      var pl = dicePlayer();
+      turn.textContent = pl.emoji + ' ' + pl.name + ' 차례';
+      turn.setAttribute('data-turn', String(dice.turn));
+    }
+    var tw = $('diceToggleWord');
+    if (tw) {
+      tw.setAttribute('aria-pressed', String(dice.hideWord));
+      tw.textContent = dice.hideWord ? '글자 보기' : '글자 숨기기';
+    }
+    var notice = $('diceNotice');
+    if (notice) {
+      notice.hidden = dice.src !== 'auto';
+      var nt = $('diceNoticeText');
+      if (nt) {
+        nt.textContent = '2단계에서 담은 단어가 없어 /' + state.jamo + '/ 단어로 보드 ' + dice.words.length + '칸을 채웠어요. 단어를 담으면 그 단어로 놀이해요.';
+      }
+    }
+    Array.prototype.forEach.call(document.querySelectorAll('[data-dmode]'), function (b) {
+      b.setAttribute('aria-pressed', String(b.getAttribute('data-dmode') === dice.mode));
+    });
+  }
+
+  function setDieFace(v) {
+    var face = $('dieFace');
+    if (!face) return;
+    var val = Math.max(1, Math.min(6, Number(v) || 1));
+    face.setAttribute('data-v', String(val));
+    face.setAttribute('aria-label', '주사위 ' + val + ' 눈');
+    face.innerHTML = DIE_PIPS[val].map(function (slot) {
+      var r = Math.ceil(slot / 3), c = ((slot - 1) % 3) + 1;
+      return '<i class="dc-pip" style="grid-area:' + r + '/' + c + '"></i>';
+    }).join('');
+  }
+
+  function setDiceRollEnabled(on) {
+    var b = $('diceRoll');
+    if (b) {
+      b.disabled = !on;
+      b.textContent = on ? '🎲 주사위 굴리기' : '데굴데굴...';
+    }
+    var d = $('dieBtn');
+    if (d) d.setAttribute('aria-disabled', on ? 'false' : 'true');
+  }
+
+  function rollDice() {
+    if (!dice.words.length) {
+      toast('보드에 단어가 없어요. 단어를 담거나 다른 목표 소리를 골라 주세요.');
+      return;
+    }
+    if (dice.rolling || dice.moving || dice.done) return;
+    dice.rolling = true;
+    dice.stars = 0;
+    hideDiceResult();
+    var die = $('dieBtn');
+    if (die) die.classList.add('rolling');
+    setDiceRollEnabled(false);
+    sfx.roll();
+    diceReveal($('diceBoard'));
+    var turns = 9, k = 0;
+    (function spin() {
+      k += 1;
+      setDieFace(1 + Math.floor(Math.random() * 6));
+      if (k < turns) { dice.timer = setTimeout(spin, 55 + k * 16); return; }
+      dice.timer = 0;
+      var v = 1 + Math.floor(Math.random() * 6);
+      setDieFace(v);
+      if (die) die.classList.remove('rolling');
+      dice.rolling = false;
+      var target = Math.min(dice.pos[dice.turn] + v, DICE_TOTAL - 1);
+      diceMove(target, function () { diceArrive(target); });
+    })();
+  }
+
+  function diceMove(target, done) {
+    var cur = dice.pos[dice.turn];
+    if (target <= cur) { done(); return; }
+    dice.moving = true;
+    (function step() {
+      cur += 1;
+      dice.pos[dice.turn] = cur;
+      dicePlacePieces();
+      var t = diceTileAt(cur);
+      if (t) {
+        t.classList.add('dc-hop');
+        setTimeout(function () { t.classList.remove('dc-hop'); }, 300);
+      }
+      sfx.step();
+      updateDiceMeta();
+      if (cur < target) { dice.timer = setTimeout(step, 290); return; }
+      dice.timer = 0;
+      dice.moving = false;
+      done();
+    })();
+  }
+
+  function diceArrive(pos) {
+    dice.landed = pos;
+    var win = $('diceWin');
+    if (pos >= DICE_TOTAL - 1) {
+      dice.done = true;
+      hideDiceResult();
+      if (win) {
+        win.hidden = false;
+        var wt = $('diceWinText');
+        if (wt) {
+          wt.textContent = dice.mode === 'duo'
+            ? '🏆 ' + dicePlayer().emoji + ' ' + dicePlayer().name + '가 도착했어요! 참 잘했어요 🎉'
+            : '🏆 도착했어요! 참 잘했어요 🎉';
+        }
+      }
+      sfx.win();
+      setDiceRollEnabled(false);
+      var rb = $('diceRoll');
+      if (rb) rb.textContent = '🎲 주사위 굴리기';
+      return;
+    }
+    showDiceResult(pos);
+    setDiceRollEnabled(dice.mode !== 'duo');   /* 2인은 ‘다음 차례’를 눌러 넘겨요 */
+    sfx.ding();
+  }
+
+  /* 좁은 화면에서는 놓은 칸과 결과 카드가 화면 안에 들어오게 살쩍 옮겨 줍니다 */
+  function diceReveal(el) {
+    if (!el || window.innerWidth >= 840) return;
+    var r = el.getBoundingClientRect();
+    var vh = window.innerHeight || 800;
+    if (r.top >= vh - 140 || r.bottom <= 90) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }
+
+  function showDiceResult(pos) {
+    var res = $('diceResult');
+    if (!res) return;
+    var w = dice.words[pos - 1];
+    var it = findByWord(w);
+    var word = baseWord(w);
+    var ph = $('dicePlaceholder');
+    var pic = $('dicePic');
+    if (pic) {
+      pic.innerHTML = (it && it.img && ART[it.img])
+        ? artHTML(it.img, 'rl-img', word)
+        : '<span class="rl-letter">' + esc(firstHitSyllable(w, state.jamo, state.mode)) + '</span>';
+    }
+    var wEl = $('diceWord'); if (wEl) wEl.textContent = word;
+    var pron = (it && it.p && it.p !== word) ? '[' + it.p + ']' : '';
+    var pEl = $('dicePron'); if (pEl) { pEl.textContent = pron; pEl.hidden = !pron; }
+    var badge = $('diceBadge');
+    if (badge) {
+      badge.textContent = (dice.mode === 'duo' ? dicePlayer().emoji + ' ' + dicePlayer().name + ' · ' : '') + pos + '번 칸';
+    }
+    var nt = $('diceNextTurn');
+    if (nt) nt.hidden = dice.mode !== 'duo';
+    res.hidden = false;
+    if (ph) ph.hidden = true;
+    res.classList.toggle('hide-word', dice.hideWord);
+    dice.stars = 0;
+    renderDiceStars();
+    res.classList.remove('pop');
+    void res.offsetWidth;
+    res.classList.add('pop');
+    diceReveal(res);
+  }
+
+  function hideDiceResult() {
+    var res = $('diceResult');
+    if (res) { res.hidden = true; res.classList.remove('pop'); }
+    var ph = $('dicePlaceholder');
+    if (ph) ph.hidden = false;
+  }
+
+  function renderDiceStars() {
+    var box = $('diceStars');
+    if (!box) return;
+    Array.prototype.forEach.call(box.querySelectorAll('.rl-star'), function (b, i) {
+      var on = (i + 1) <= dice.stars;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', String(on));
+      b.textContent = on ? '★' : '☆';
+    });
+  }
+
+  function nextDiceTurn() {
+    if (dice.mode !== 'duo' || dice.done) return;
+    dice.turn = 1 - dice.turn;
+    hideDiceResult();
+    updateDiceMeta();
+    dicePlacePieces();
+    setDiceRollEnabled(true);
+    var pl = dicePlayer();
+    toast(pl.emoji + ' ' + pl.name + ' 차례예요!');
+    var die = $('dieBtn');
+    if (die && window.innerWidth < 840) die.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  function saveDiceOptions() {
+    store.set('dice', { mode: dice.mode, hideWord: dice.hideWord });
+  }
+
+  function wireDice() {
+    var board = $('diceBoard');
+    if (!board) return;
+    var roll = $('diceRoll');
+    if (roll) roll.addEventListener('click', rollDice);
+    var die = $('dieBtn');
+    if (die) {
+      die.addEventListener('click', rollDice);
+      die.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); rollDice(); }
+      });
+    }
+    var stars = $('diceStars');
+    if (stars) {
+      stars.addEventListener('click', function (e) {
+        var b = e.target.closest('.rl-star');
+        if (!b) return;
+        var k = Number(b.getAttribute('data-dstar')) || 0;
+        var before = dice.stars;
+        dice.stars = (k <= dice.stars) ? k - 1 : k;
+        renderDiceStars();
+        if (dice.stars > before) sfx.pop(dice.stars - 1);
+      });
+    }
+    var tw = $('diceToggleWord');
+    if (tw) {
+      tw.addEventListener('click', function () {
+        dice.hideWord = !dice.hideWord;
+        var b2 = $('diceBoard');
+        if (b2) b2.classList.toggle('hide-word', dice.hideWord);
+        var res = $('diceResult');
+        if (res) res.classList.toggle('hide-word', dice.hideWord);
+        saveDiceOptions();
+        updateDiceMeta();
+      });
+    }
+    var chips = $('diceModeChips');
+    if (chips) {
+      chips.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-dmode]');
+        if (!b) return;
+        dice.mode = b.getAttribute('data-dmode') === 'duo' ? 'duo' : 'solo';
+        saveDiceOptions();
+        diceResetRound(true);
+        toast(dice.mode === 'duo' ? '2인 번갈아 하기 — 토끼부터 시작해요!' : '혼자 하기로 바꿨어요.');
+      });
+    }
+    var nt = $('diceNextTurn');
+    if (nt) nt.addEventListener('click', nextDiceTurn);
+    var ag = $('diceAgain');
+    if (ag) ag.addEventListener('click', function () { diceResetRound(false); toast('보드를 새로 준비했어요.'); });
+    var ag2 = $('diceAgain2');
+    if (ag2) ag2.addEventListener('click', function () { diceResetRound(false); toast('보드를 새로 준비했어요.'); });
+  }
+
   /* ---------- 게임 전환 (카드 뒤집기 ↔ 행운의 룰렛 ↔ 럭키박스 …) ----------
      게임을 더하려면 ① 알약 버튼(data-game) ② 패널(data-game-panel) ③ 아래 GAME_INIT 항목만 더하면 됩니다. */
-  var GAME_PANELS = { card: 'viewCard', roulette: 'gameRoulette', lucky: 'gameLucky' };
+  var GAME_PANELS = { card: 'viewCard', roulette: 'gameRoulette', lucky: 'gameLucky', dice: 'gameDice' };
   var GAME_INIT = {
     card: function () {
       /* 담은 단어·목표 소리가 바뀌었으면 새 판을 준비합니다 */
@@ -3924,7 +4610,8 @@ var NYONG_ART = {"cow":"data:image/webp;base64,UklGRvoQAABXRUJQVlA4IO4QAADQQACdA
       fitCardText();
     },
     roulette: function () { rouletteSetup(false); },
-    lucky: function () { luckySetup(false); }
+    lucky: function () { luckySetup(false); },
+    dice: function () { diceSetup(false); }
   };
 
   function showGame(name, scroll) {
@@ -4194,6 +4881,7 @@ var NYONG_ART = {"cow":"data:image/webp;base64,UklGRvoQAABXRUJQVlA4IO4QAADQQACdA
     wireRoulette();
     wireSound();
     wireLucky();
+    wireDice();
   }
 
   /* ---------- 시작 ---------- */
@@ -4252,6 +4940,12 @@ var NYONG_ART = {"cow":"data:image/webp;base64,UklGRvoQAABXRUJQVlA4IO4QAADQQACdA
     if ([6, 9].indexOf(savedLucky.size) >= 0) lucky.size = savedLucky.size;
     if (typeof savedLucky.hideWord === 'boolean') lucky.hideWord = savedLucky.hideWord;
     luckySetup(true);
+
+    /* 주사위 보드 — 인원 모드·글자 숨기기 설정을 이어받습니다 */
+    var savedDice = store.get('dice', {});
+    if (savedDice.mode === 'duo' || savedDice.mode === 'solo') dice.mode = savedDice.mode;
+    if (typeof savedDice.hideWord === 'boolean') dice.hideWord = savedDice.hideWord;
+    diceSetup(true);
 
     $('todayLabel').textContent = formatDate(todayISO());
     render();
