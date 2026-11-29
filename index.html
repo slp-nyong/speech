@@ -1843,7 +1843,7 @@ try { if (localStorage.getItem('nyong_ticket_code')) document.documentElement.cl
   <section id="gameCatch" class="catch-view no-print" role="tabpanel" data-game-panel="catch" aria-label="단어 받기" hidden>
     <div class="rl-hero">
       <h2>🧺 단어 받기</h2>
-      <p class="desc">위에서 떨어지는 그림 단어를 머리 위 바구니로 받아 보세요. 마우스·손가락으로 움직이거나 아래 화살표 버튼을 눌러 캐릭터를 좌우로 옮겨요. 단어가 하나씩 떨어져요. 받은 단어와 놓친 단어를 따로 모아 연습할 수 있어요.</p>
+      <p class="desc">위에서 떨어지는 그림 단어를 머리 위 바구니로 받아 보세요. 마우스·손가락으로 움직이거나 아래 화살표 버튼을 눌러 캐릭터를 좌우로 옮겨요. 바구니 한가운데로 정확히 받아야 성공해요. 받은 단어와 놓친 단어를 따로 모아 연습할 수 있어요.</p>
       <div class="rl-status">
         <span class="rl-pill" id="catchSourcePill">/ㅁ/ 단어에서 골랐어요</span>
         <span class="rl-pill">받은 단어 <b id="catchScore">0</b> / <b id="catchGoal">6</b>개</span>
@@ -1869,7 +1869,7 @@ try { if (localStorage.getItem('nyong_ticket_code')) document.documentElement.cl
       <div class="bk-spark" id="catchSpark" aria-hidden="true">✨</div>
       <div class="bk-overlay" id="catchStartLayer">
         <button class="btn btn-primary bk-start-btn" type="button" id="catchStartBtn">▶ 게임 시작</button>
-        <p class="bk-start-tip" id="catchStartTip">좌우로 움직여 바구니에 단어를 담아요</p>
+        <p class="bk-start-tip" id="catchStartTip">좌우로 움직여 바구니 한가운데로 받아요</p>
       </div>
       <div class="bk-overlay bk-win" id="catchWin" hidden>
         <span class="bk-win-emoji" aria-hidden="true">🎉</span>
@@ -1877,7 +1877,7 @@ try { if (localStorage.getItem('nyong_ticket_code')) document.documentElement.cl
         <span class="bk-win-more" id="catchWinMore">아래에 담은 단어 연습 카드가 있어요 ↓</span>
         <button class="btn btn-primary" type="button" id="catchWinBtn">🔁 다시 하기</button>
       </div>
-      <p class="bk-sr" id="catchHowto">마우스나 손가락을 좌우로 움직이거나, 아래 왼쪽·오른쪽 버튼을 눌러 캐릭터를 옮깁니다. 떨어지는 단어를 바구니로 받으면 점수가 올라가요.</p>
+      <p class="bk-sr" id="catchHowto">마우스나 손가락을 좌우로 움직이거나, 아래 왼쪽·오른쪽 버튼을 눌러 캐릭터를 옮깁니다. 바구니 한가운데로 받으면 점수가 올라가요.</p>
     </div>
 
     <div class="bk-move" role="group" aria-label="캐릭터 움직이기">
@@ -1891,8 +1891,8 @@ try { if (localStorage.getItem('nyong_ticket_code')) document.documentElement.cl
         <button class="chip" type="button" data-kchar="girl" aria-pressed="false">👧 여자아이</button>
       </div>
       <div class="chips" id="catchSpeedChips" role="group" aria-label="속도 고르기">
-        <button class="chip" type="button" data-kspeed="slow" aria-pressed="false">🐢 느리게</button>
-        <button class="chip" type="button" data-kspeed="normal" aria-pressed="true">🚶 보통</button>
+        <button class="chip" type="button" data-kspeed="slow" aria-pressed="true">🐢 느리게</button>
+        <button class="chip" type="button" data-kspeed="normal" aria-pressed="false">🚶 보통</button>
         <button class="chip" type="button" data-kspeed="fast" aria-pressed="false">🚀 빠르게</button>
       </div>
       <button class="btn btn-ghost" type="button" id="catchToggleWord" aria-pressed="false">글자 숨기기</button>
@@ -4880,9 +4880,10 @@ var NYONG_CHAR = {
      🧺 단어 받기 — 위에서 떨어지는 그림 단어를 머리 위 바구니로 받아요
      ========================================================== */
   var CATCH_SPEED = {
-    slow:   { dur: 5.2, gap: 1700, label: '느리게' },
-    normal: { dur: 4.0, gap: 1420, label: '보통' },
-    fast:   { dur: 3.0, gap: 1120, label: '빠르게' }
+    /* 난이도 상향(2026-11-30) — 예전보다 빨리 떨어지고, 단어도 더 자주 나옵니다 */
+    slow:   { dur: 4.0, gap: 1450, label: '느리게' },
+    normal: { dur: 2.6, gap: 1050, label: '보통' },
+    fast:   { dur: 1.6, gap: 720, label: '빠르게' }
   };
   var CATCH_CHARS = {
     boy:  { label: '남자아이', alt: '머리 위로 바구니를 든 남자아이' },
@@ -4894,7 +4895,7 @@ var NYONG_CHAR = {
     mixed: false,         /* 담은 단어에 목표 소리 단어를 더했는지 */
     basketCount: 0,
     char: 'boy',          /* 'boy' 남자아이 · 'girl' 여자아이 */
-    speed: 'normal',      /* 'slow' · 'normal' · 'fast' */
+    speed: 'slow',        /* 'slow' · 'normal' · 'fast' — 첫 칸 ‘느리게’가 기본 */
     hideWord: false,
     target: 6,
     score: 0,
@@ -5077,7 +5078,7 @@ var NYONG_CHAR = {
     var sb = $('catchStartBtn');
     if (sb) sb.textContent = '▶ 게임 시작';
     var tip = $('catchStartTip');
-    if (tip) tip.textContent = '좌우로 움직여 바구니에 단어를 담아요';
+    if (tip) tip.textContent = '좌우로 움직여 바구니 한가운데로 받아요';
     var win = $('catchWin');
     if (win) win.hidden = true;
     var rev = $('catchReview');
@@ -5245,11 +5246,16 @@ var NYONG_CHAR = {
     }
     var kidTop = m.h - m.bottom - m.kh;
     var rimY = kidTop + m.kh * 0.10;
-    var reach = m.kw * 0.46 + 8;
+    /* 성공 판정 — 바구니 입구는 캐릭터 폭의 약 80%라, 그 가운데 60% 폭에
+       단어 가운데가 들어왔을 때만 받은 것으로 봅니다(가장자리·손잡이 스치는 것은 실패) */
+    var reach = m.kw * 0.24;
+    /* 세로도 윗입구에서 조금 들어온 구간까지만 — 옆면을 스치고 내려가면 놓친 것으로 */
+    var mouthY = rimY + m.kh * 0.18;
     for (var i = g.items.length - 1; i >= 0; i--) {
       var it = g.items[i];
       it.y += vy * dt;
-      if (it.y + it.h * 0.62 >= rimY && Math.abs(it.x - g.x) <= reach) {
+      var tileBottom = it.y + it.w + 6;   /* 그림 카드의 아랫변 */
+      if (tileBottom >= rimY && tileBottom <= mouthY && Math.abs(it.x - g.x) <= reach) {
         catchCollect(it, m, i);
         continue;
       }
@@ -5345,7 +5351,8 @@ var NYONG_CHAR = {
   function catchMoveStep(dir) {
     if (!catchGame.running) return;
     var m = catchMetrics();
-    catchGame.x = catchClampX(catchGame.x + dir * Math.max(16, m.kw * 0.26), m);
+    /* 빠르게(1.6초)에서도 화면 끝에서 끝까지 따라갈 수 있는 걸음 */
+    catchGame.x = catchClampX(catchGame.x + dir * Math.max(20, m.kw * 0.40), m);
     catchPlaceKid();
   }
 
@@ -5446,7 +5453,7 @@ var NYONG_CHAR = {
         e.preventDefault();
         catchMoveStep(dir);
         stop();
-        timer = setInterval(function () { catchMoveStep(dir); }, 115);
+        timer = setInterval(function () { catchMoveStep(dir); }, 85);
       });
       ['pointerup', 'pointerleave', 'pointercancel', 'blur'].forEach(function (ev) {
         btn.addEventListener(ev, stop);
@@ -5832,8 +5839,9 @@ var NYONG_CHAR = {
     /* 🧺 단어 받기 — 캐릭터·속도·글자 숨기기 설정을 이어받습니다 */
     var savedCatch = store.get('catch', {});
     if (savedCatch.char === 'boy' || savedCatch.char === 'girl') catchGame.char = savedCatch.char;
-    if (CATCH_SPEED[savedCatch.speed]) catchGame.speed = savedCatch.speed;
     if (typeof savedCatch.hideWord === 'boolean') catchGame.hideWord = savedCatch.hideWord;
+    /* 속도는 저장값을 되살리지 않고 늘 첫 칸 ‘느리게’부터 */
+    catchGame.speed = 'slow';
     catchSetup(true);
 
     /* 앱을 열면 늘 첫 번째 탭(연습 단어 & 워크시트)과 첫 번째 게임(🃏 카드 뒤집기)부터 보여 줍니다 */
