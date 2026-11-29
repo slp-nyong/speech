@@ -1105,9 +1105,11 @@ html.ticket-ok #lockOverlay{display:none}
   padding:1px 9px;font-size:14px;font-weight:900;letter-spacing:-.4px;white-space:nowrap;
   box-shadow:0 2px 0 rgba(58,42,33,.12);
 }
+.bk-item .bk-word.bk-w-long{font-size:12px;padding:1px 7px;letter-spacing:-.5px}
+.bk-item .bk-word.bk-w-xl{font-size:10.5px;padding:1px 6px;letter-spacing:-.6px}
 .bk-stage.hide-word .bk-item .bk-word{display:none}
 .bk-kid{
-  position:absolute;left:0;bottom:16px;height:var(--bk-kid-h,168px);
+  position:absolute;left:0;bottom:16px;height:var(--bk-kid-h,clamp(152px,20vw,196px));
   will-change:transform;z-index:3;
   filter:drop-shadow(0 6px 8px rgba(58,42,33,.18));
 }
@@ -1144,13 +1146,20 @@ html.ticket-ok #lockOverlay{display:none}
 .bk-overlay{
   position:absolute;inset:0;z-index:7;display:flex;flex-direction:column;align-items:center;
   justify-content:center;gap:9px;text-align:center;padding:16px 18px;
-  background:radial-gradient(circle at 50% 45%,rgba(255,252,246,.74),rgba(255,246,232,.38));
-  -webkit-backdrop-filter:blur(.5px);backdrop-filter:blur(.5px);
+}
+.bk-overlay#catchStartLayer{
+  justify-content:flex-start;padding-top:clamp(16px,10%,52px);
+  background:linear-gradient(180deg,rgba(255,252,246,.85),rgba(255,252,246,.42) 24%,rgba(255,252,246,0) 36%);
+}
+.bk-win{
+  background:radial-gradient(circle at 50% 45%,rgba(255,252,246,.86),rgba(255,246,232,.6));
+  -webkit-backdrop-filter:blur(.6px);backdrop-filter:blur(.6px);
 }
 .bk-overlay[hidden]{display:none}
 .bk-start-btn{font-size:16px;padding:12px 26px}
 .bk-start-tip{font-size:12.5px;font-weight:800;color:var(--ink-2)}
 .bk-win-emoji{font-size:40px;line-height:1;animation:bkPop .6s cubic-bezier(.2,1.4,.4,1)}
+.bk-win{justify-content:center;padding-top:16px}
 .bk-win b{font-size:clamp(17px,2.5vw,22px);font-weight:900;letter-spacing:-.4px}
 .bk-win-more{font-size:12.5px;font-weight:800;color:var(--ink-2)}
 .bk-win-more[hidden]{display:none}
@@ -1194,7 +1203,7 @@ html.ticket-ok #lockOverlay{display:none}
 .bk-star.on{color:#F6B100}
 @media (max-width:820px){
   .bk-stage{height:clamp(290px,42vh,380px)}
-  .bk-kid{--bk-kid-h:150px}
+  .bk-kid{--bk-kid-h:clamp(140px,20vw,168px)}
 }
 @media (max-width:560px){
   .game-switch > .game-pill:last-child{grid-column:1/-1}
@@ -5107,8 +5116,10 @@ var NYONG_CHAR = {
     var pic = (it && it.img && ART[it.img])
       ? '<img src="' + ART[it.img] + '" alt="" draggable="false">'
       : '<span class="bk-letter">' + esc(firstHitSyllable(word, state.jamo, state.mode)) + '</span>';
+    var show = baseWord(word);
+    var cls = show.length >= 7 ? ' bk-w-xl' : show.length >= 5 ? ' bk-w-long' : '';
     return '<div class="bk-tile">' + pic + '</div>' +
-      '<span class="bk-word">' + esc(baseWord(word)) + '</span>';
+      '<span class="bk-word' + cls + '">' + esc(show) + '</span>';
   }
 
   function catchPaint(it) {
@@ -5120,7 +5131,7 @@ var NYONG_CHAR = {
     if (!box || !catchGame.pool.length) return;
     var word = catchNextWord();
     if (!word) return;
-    var w = Math.max(54, Math.min(88, m.w * 0.155));
+    var w = Math.max(54, Math.min(80, m.w * 0.15));
     var el = document.createElement('div');
     el.className = 'bk-item';
     el.style.setProperty('--bk-w', w + 'px');
