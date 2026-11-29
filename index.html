@@ -5200,7 +5200,7 @@ var NYONG_CHAR = {
     var sp = CATCH_SPEED[g.speed] || CATCH_SPEED.normal;
     var vy = (m.h + 140) / sp.dur;
     g.spawnIn -= dt * 1000;
-    if (g.spawnIn <= 0 && g.items.length < 3) {
+    if (g.spawnIn <= 0 && g.items.length < 2) {   /* 한 번에 1~2개만 — 아이가 여유 있게 */
       catchSpawn(m);
       g.spawnIn = sp.gap;
     }
