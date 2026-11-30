@@ -4919,6 +4919,7 @@ var NYONG_CHAR = {
     turn: 0,
     stars: 0,
     landed: -1,
+    wait: false,         /* 2인 모드에서 턴을 넘길 차례 — 주사위를 잠급니다 */
     rolling: false,
     moving: false,
     done: false,
@@ -5004,6 +5005,7 @@ var NYONG_CHAR = {
     dice.stars = 0;
     dice.landed = -1;
     dice.done = false;
+    dice.wait = false;
     dice.rolling = false;
     dice.moving = false;
     if (!keepWords && dice.words.length) {
@@ -5161,6 +5163,10 @@ var NYONG_CHAR = {
       return;
     }
     if (dice.rolling || dice.moving || dice.done) return;
+    if (dice.wait) {
+      toast('‘다음 사람 차례’ 버튼을 눌러 턴을 넘겨 주세요.');
+      return;
+    }
     dice.rolling = true;
     dice.stars = 0;
     hideDiceResult();
@@ -5266,6 +5272,7 @@ var NYONG_CHAR = {
     var ph = $('dicePlaceholder'); if (ph) ph.hidden = true;
     /* 한 번 더는 같은 사람이 그대로 굴리고, 혼자 하기의 쉬어 가기도 바로 다음 판을 굴릴 수 있어요.
        2인 쉬어 가기는 ‘다음 사람 차례’를 눌러 턴을 넘길 때까지 주사위를 잠깁니다. */
+    dice.wait = kind === 'rest' && duo;
     setDiceRollEnabled(kind === 'again' || solo);
     toast(data.icon + ' ' + data.title + ' ' + data.text);
     box.classList.remove('pop');
@@ -5294,6 +5301,7 @@ var NYONG_CHAR = {
   function showDiceResult(pos) {
     var res = $('diceResult');
     if (!res) return;
+    dice.wait = dice.mode === 'duo';   /* 2인은 ‘다음 사람 차례’로 턴을 넘겨요 */
     hideDiceEvent();
     paintDiceCard(pos);
     res.hidden = false;
@@ -5360,6 +5368,7 @@ var NYONG_CHAR = {
   function nextDiceTurn() {
     if (dice.mode !== 'duo' || dice.done) return;
     dice.turn = 1 - dice.turn;
+    dice.wait = false;
     hideDiceResult();
     hideDiceEvent();
     updateDiceMeta();
