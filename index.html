@@ -1107,10 +1107,21 @@ html.ticket-ok #lockOverlay{display:none}
 }
 .dc-board.hide-word .dc-tile .dc-word{visibility:hidden}
 .dc-tile.dc-free{background:#FFF2DF;border-style:dashed}
+.dc-tile.dc-back{background:#FDECEF;border-color:#E29AA6}
 .dc-tile.dc-back2{background:#E9F2FA}
 .dc-tile.dc-rest{background:#E9F2FA}
-.dc-tile.dc-free .dc-emoji{font-size:clamp(19px,3.1vw,27px)}
-.dc-tile.dc-free .dc-tag{font-size:clamp(10px,1.45vw,13px);color:var(--ink);white-space:nowrap;letter-spacing:-.5px}
+.dc-tile.dc-free .dc-face{gap:3px}
+/* −1 · −2 숫자 배지 (화살표 대신) */
+.dc-minus{
+  display:inline-flex;align-items:center;justify-content:center;
+  min-width:34px;height:34px;padding:0 7px;border-radius:999px;
+  background:#fff;border:2.5px solid var(--ink);
+  font-size:19px;font-weight:900;letter-spacing:-.8px;line-height:1;
+  box-shadow:0 2px 0 rgba(58,42,33,.12);
+}
+.dc-back .dc-minus{color:#C94A5A}
+.dc-back2 .dc-minus{color:#37698F}
+.dc-tile.dc-free .dc-tag{font-size:10.5px;color:var(--ink);white-space:nowrap;letter-spacing:-.1px}
 @media (max-width:430px){.dc-tile.dc-free .dc-tag{font-size:10px;letter-spacing:-.7px}}
 .dc-start,.dc-goal{align-items:center;justify-content:center}
 .dc-start{background:#E6F1D9 !important}
@@ -1118,16 +1129,16 @@ html.ticket-ok #lockOverlay{display:none}
 .dc-emoji{font-size:clamp(20px,3.4vw,30px);line-height:1.1}
 .dc-tag{display:block;font-size:clamp(9px,1.3vw,12.5px);font-weight:900;letter-spacing:-.3px;color:var(--ink-2)}
 .dc-piece{
-  display:none;position:absolute;right:-7px;top:50%;margin-top:-0.81em;z-index:4;
-  width:1.62em;height:1.62em;border-radius:50%;background:#FFFBF4;border:2px solid var(--ink);
+  display:none;position:absolute;right:-9px;top:50%;margin-top:-17px;z-index:4;
+  width:34px;height:34px;border-radius:50%;background:#FFFBF4;border:3px solid var(--ink);
   align-items:center;justify-content:center;line-height:1;
-  font-size:clamp(15px,2.2vw,19px);box-shadow:0 2px 0 rgba(58,42,33,.20);
+  font-size:21px;box-shadow:0 3px 0 rgba(58,42,33,.20);
 }
 .dc-tile.has-p0,.dc-tile.has-p1{z-index:3}
 .dc-tile.has-p0 .dc-piece.p0{display:flex}
 .dc-tile.has-p1 .dc-piece.p1{display:flex}
-.dc-board.dc-duo .dc-tile.has-p0 .dc-piece.p0{right:auto;left:-7px}
-.dc-board.dc-duo .dc-tile.has-p1 .dc-piece.p1{right:-7px}
+.dc-board.dc-duo .dc-tile.has-p0 .dc-piece.p0{right:auto;left:-9px}
+.dc-board.dc-duo .dc-tile.has-p1 .dc-piece.p1{right:-9px}
 .dc-tile.dc-hop .dc-piece{animation:dcHop .32s cubic-bezier(.2,1.3,.5,1)}
 .dc-empty{grid-column:1/-1;text-align:center;padding:30px 16px;color:var(--ink-2);font-size:13px;font-weight:700;line-height:1.6}
 
@@ -1162,10 +1173,21 @@ html.ticket-ok #lockOverlay{display:none}
 }
 .dc-event[hidden]{display:none}
 .dc-event .dc-event-emoji{font-size:clamp(34px,5vw,44px);line-height:1}
+/* 안내 카드도 화살표 대신 −1 · −2 숫자 배지로 */
+.dc-event .dc-event-emoji.is-minus{
+  display:inline-flex;align-items:center;justify-content:center;
+  min-width:46px;height:46px;padding:0 9px;border-radius:999px;
+  background:#fff;border:2.5px solid var(--ink);
+  font-size:25px;font-weight:900;letter-spacing:-1px;line-height:1;
+  box-shadow:0 2px 0 rgba(58,42,33,.12);
+}
+.dc-event.dc-back .dc-event-emoji.is-minus{color:#C94A5A}
+.dc-event.dc-back2 .dc-event-emoji.is-minus{color:#37698F}
 .dc-event b{font-size:clamp(15px,2vw,18px);font-weight:900;letter-spacing:-.3px;color:var(--ink)}
 .dc-event p{margin:0;font-size:clamp(12px,1.6vw,13.5px);font-weight:800;line-height:1.55;color:var(--ink-2)}
 .dc-event .btn{flex:none;margin-top:2px}
 .dc-event.dc-rest{background:linear-gradient(180deg,#F4FAFF,#E4F0FA)}
+.dc-event.dc-back{background:linear-gradient(180deg,#FFF6F8,#FCE3E9)}
 .dc-event.dc-back2{background:linear-gradient(180deg,#F4FAFF,#E4F0FA)}
 .dc-event.pop{animation:rlPop .5s cubic-bezier(.2,1.3,.4,1)}
 
@@ -4983,11 +5005,13 @@ var NYONG_CHAR = {
   var DICE_WORD_MAX = 12;              /* 단어 칸 최대 수 — 12개면 출발·도착까지 4×4 16칸 */
   var DICE_COLS = 4;
   /* 출발과 도착 사이에 랜덤으로 끼워 넣는 칸 — 둘 다 뒤로 가는 칸입니다.
-     ⬅️ 뒤로 한 칸 · ⏪ 뒤로 두 칸 */
+     화살표 대신 ‘마이너스’ 숫자 배지로 보여 줍니다 — −1 뒤로 한 칸 · −2 뒤로 두 칸 */
   var DICE_FREE = [
-    { t: 'back', icon: '⬅️', label: '뒤로 한 칸' },
-    { t: 'back2', icon: '⏪', label: '뒤로 두 칸' }
+    { t: 'back', icon: '−1', label: '뒤로 한 칸' },
+    { t: 'back2', icon: '−2', label: '뒤로 두 칸' }
   ];
+  /* 말이 한 칸 옮겨 가는 사이 — 아이들이 ‘하나, 둘, 셋’ 세며 눈으로 따라갈 수 있게 천천히 */
+  var DICE_STEP_MS = 520;
   /* 칸 종류(back·back2)에 맞는 이모지·라벨을 찾아 줍니다 */
   function diceFree(t) {
     for (var i = 0; i < DICE_FREE.length; i++) {
@@ -5140,8 +5164,8 @@ var NYONG_CHAR = {
     } else if (diceIsFree(cell.t)) {
       var fr = diceFree(cell.t);
       cls += ' dc-free dc-' + cell.t;
-      /* 글자 숨기기를 켜도 뒤로 한 칸·뒤로 두 칸은 늘 보이도록 dc-tag를 씁니다 */
-      inner = '<span class="dc-emoji" aria-hidden="true">' + fr.icon + '</span>' +
+      /* 글자 숨기기를 켜도 −1·−2 배지와 ‘뒤로 한 칸·뒤로 두 칸’ 라벨은 늘 보이도록 dc-tag를 씁니다 */
+      inner = '<span class="dc-minus" aria-hidden="true">' + fr.icon + '</span>' +
         '<span class="dc-tag dc-tag-free">' + fr.label + '</span>';
       label = fr.label + ' 칸';
     } else {
@@ -5302,7 +5326,7 @@ var NYONG_CHAR = {
       }
       sfx.step();
       updateDiceMeta();
-      if (cur < target) { dice.timer = setTimeout(step, 290); return; }
+      if (cur < target) { dice.timer = setTimeout(step, DICE_STEP_MS); return; }
       dice.timer = 0;
       dice.moving = false;
       done();
@@ -5347,13 +5371,14 @@ var NYONG_CHAR = {
   }
 
   /* ⬅️ 뒤로 한 칸 · ⏪ 뒤로 두 칸 — 나온 칸에서 한 칸씩 되돌아 걸어갑니다.
+     첫 걸음도 한 박자(DICE_STEP_MS) 쉬었다가 내딛어서, 앞으로 갈 때와 같은 템포로 보입니다.
      최소한 출발 칸(0)에서 멈춥니다. */
   function diceStepBack(from, steps) {
     var back = Math.max(1, Number(steps) || 1);
     var target = Math.max(0, from - back);
     if (target >= from) { dicePlacePieces(); return; }
     dice.moving = true;
-    (function step() {
+    function step() {
       var cur = dice.pos[dice.turn];
       if (cur <= target) {
         dice.moving = false;
@@ -5370,12 +5395,13 @@ var NYONG_CHAR = {
         setTimeout(function () { t.classList.remove('dc-hop'); }, 300);
       }
       sfx.step();
-      if (cur - 1 > target) { dice.timer = setTimeout(step, 290); return; }
+      if (cur - 1 > target) { dice.timer = setTimeout(step, DICE_STEP_MS); return; }
       dice.timer = 0;
       dice.moving = false;
       dice.landed = target;
       updateDiceMeta();
-    })();
+    }
+    dice.timer = setTimeout(step, DICE_STEP_MS);
   }
 
   /* ⬅️ 뒤로 한 칸 · ⏪ 뒤로 두 칸 칸에 멈추었을 때의 안내 카드 */
@@ -5388,11 +5414,12 @@ var NYONG_CHAR = {
     var solo = !duo;
     var two = kind === 'back2';
     var nk = two ? '두' : '한';
-    var data = { icon: two ? '⏪' : '⬅️', title: '뒤로 ' + nk + ' 칸!',
+    var data = { icon: two ? '−2' : '−1', title: '뒤로 ' + nk + ' 칸!',
           text: solo ? '아쉽지만 ' + nk + ' 칸 뒤로 가요.'
                      : pl.emoji + ' ' + pl.name + '가 ' + nk + ' 칸 뒤로 가요. 다음 차례예요!',
           btn: duo ? '다음 사람 차례 →' : '' };
-    var em = $('diceEventEmoji'); if (em) em.textContent = data.icon;
+    var em = $('diceEventEmoji');
+    if (em) { em.textContent = data.icon; em.classList.add('is-minus'); }
     var ti = $('diceEventTitle'); if (ti) ti.textContent = data.title;
     var tx = $('diceEventText'); if (tx) tx.textContent = data.text;
     var bt = $('diceEventBtn');
