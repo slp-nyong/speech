@@ -1090,6 +1090,11 @@ html.ticket-ok #lockOverlay{display:none}
   color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.25;
 }
 .dc-board.hide-word .dc-tile .dc-word{visibility:hidden}
+.dc-tile.dc-free{background:#FFF2DF;border-style:dashed}
+.dc-tile.dc-rest{background:#E9F2FA}
+.dc-tile.dc-free .dc-emoji{font-size:clamp(19px,3.1vw,27px)}
+.dc-tile.dc-free .dc-tag{font-size:clamp(10px,1.45vw,13px);color:var(--ink);white-space:nowrap;letter-spacing:-.5px}
+@media (max-width:430px){.dc-tile.dc-free .dc-tag{font-size:10px;letter-spacing:-.7px}}
 .dc-start,.dc-goal{align-items:center;justify-content:center}
 .dc-start{background:#E6F1D9 !important}
 .dc-goal{background:#FCE9C6 !important}
@@ -1131,6 +1136,20 @@ html.ticket-ok #lockOverlay{display:none}
 .dc-tip{font-size:11px;font-weight:700;color:var(--ink-3);text-align:center;line-height:1.5}
 .dc-right .btn{margin-top:0}
 .dc-right .rl-result{margin-top:14px}
+
+/* 🎉 한 번 더 · ☕ 쉬어 가기 안내 카드 */
+.dc-event{
+  margin-top:14px;display:flex;flex-direction:column;align-items:center;gap:7px;text-align:center;
+  border:2.5px solid var(--ink);border-radius:var(--r);padding:clamp(14px,2vw,20px) 16px;
+  background:linear-gradient(180deg,#FFFBF1,#FFF0DA);box-shadow:var(--shadow);
+}
+.dc-event[hidden]{display:none}
+.dc-event .dc-event-emoji{font-size:clamp(34px,5vw,44px);line-height:1}
+.dc-event b{font-size:clamp(15px,2vw,18px);font-weight:900;letter-spacing:-.3px;color:var(--ink)}
+.dc-event p{margin:0;font-size:clamp(12px,1.6vw,13.5px);font-weight:800;line-height:1.55;color:var(--ink-2)}
+.dc-event .btn{flex:none;margin-top:2px}
+.dc-event.dc-rest{background:linear-gradient(180deg,#F4FAFF,#E4F0FA)}
+.dc-event.pop{animation:rlPop .5s cubic-bezier(.2,1.3,.4,1)}
 
 .dc-win{
   display:flex;align-items:center;gap:10px;border:2.5px solid var(--sage);background:#F1F7E9;
@@ -2125,6 +2144,13 @@ try { if (localStorage.getItem('nyong_ticket_code')) document.documentElement.cl
           </button>
           <button class="btn btn-primary dc-roll" type="button" id="diceRoll">🎲 주사위 굴리기</button>
           <p class="dc-tip">주사위를 콕 누르거나 아래 버튼을 눌러요</p>
+        </div>
+
+        <div class="dc-event" id="diceEvent" aria-live="polite" hidden>
+          <span class="dc-event-emoji" id="diceEventEmoji" aria-hidden="true">🎉</span>
+          <b id="diceEventTitle">한 번 더!</b>
+          <p id="diceEventText">주사위를 한 번 더 굴려 보세요.</p>
+          <button class="btn btn-primary" type="button" id="diceEventBtn" hidden>다음 사람 차례 →</button>
         </div>
 
         <div class="rl-result" id="diceResult" aria-live="polite" hidden>
@@ -3434,28 +3460,77 @@ var NYONG_CHAR = {
       '</div></div>';
   }
 
+  /* ---------- 놀이판 ‘중간 랜덤 배치’ ----------
+     워크시트 놀이판과 🎲 주사위 보드게임이 같은 규칙을 씁니다.
+     출발(0)과 도착(total-1) 사이의 칸에 free 칸(한 번 더·쉬어 가기 등)을 흩어 놓되,
+     출발 바로 다음 칸(1)과 도착 바로 앞 칸(total-2)은 피하고
+     free 칸끼리 바로 붙지 않게(기본 gap 1칸) 고릅니다. */
+  function placeFreeCells(total, count, gap) {
+    count = Math.max(0, Math.min(count, total - 3));
+    if (!count) return [];
+    var g0 = (gap === undefined) ? 1 : gap;
+    for (var g = g0; g >= 0; g--) {
+      for (var attempt = 0; attempt < 400; attempt++) {
+        var cand = [], p;
+        for (p = 2; p <= total - 3; p++) cand.push(p);
+        if (cand.length < count) {          /* 칸이 아주 적으면 출발·도착 옆까지 허용 */
+          cand = [];
+          for (p = 1; p <= total - 2; p++) cand.push(p);
+        }
+        var pick = shuffleList(cand), chosen = [];
+        for (var i = 0; i < pick.length && chosen.length < count; i++) {
+          var ok = true;
+          for (var c = 0; c < chosen.length; c++) {
+            if (Math.abs(pick[i] - chosen[c]) <= g) { ok = false; break; }
+          }
+          if (ok) chosen.push(pick[i]);
+        }
+        if (chosen.length === count) return chosen.sort(function (a, b) { return a - b; });
+      }
+    }
+    var out = [];
+    for (var k = 0; k < count; k++) out.push(2 + k * 2);
+    return out;
+  }
+
+  var boardLayout = { key: '', pos: [] };
+
   function boardHTML(items) {
     var cells = items.slice(0, 12);
     var freeLabels = ['한 번 더', '쉬어 가기', '친구와 함께', '칭찬 스티커'];
-    /* 출발·단어·도착 칸이 모두 똑같이 1칸 너비가 되도록, 마지막 줄에 남는 칸은
-       쉬어 가기 칸으로 채워 줄을 꽉 맞춥니다. (도착 칸이 남은 칸을 다 차지해
-       가로로 길게 늘어지던 문제를 고칩니다) */
+    /* 출발·단어·도착 칸이 모두 똑같이 1칸 너비가 되도록, 남는 칸은 free 칸으로
+       채워 줄을 꽉 맞춥니다. (도착 칸이 남은 칸을 다 차지해 가로로 길게
+       늘어지던 문제를 고칩니다) */
     var need = Math.max(0, 8 - (cells.length + 2));
     var rows = Math.max(2, Math.ceil((cells.length + 2 + need) / 4));
     need += rows * 4 - (cells.length + 2 + need);
     var totalCells = cells.length + 2 + need;
     rows = Math.ceil(totalCells / 4);
     var rowH = rows <= 2 ? 70 : rows === 3 ? 46 : 34;
-    var free = [];
-    for (var i = 0; i < need; i++) free.push(freeLabels[i % freeLabels.length]);
-    var html = '<div class="bcell start"><span class="bpic">' + artHTML('flag', 'ic', '') + '</span><span class="bword">출발</span></div>';
-    cells.forEach(function (b, idx) {
-      html += '<div class="bcell"><span class="bnum">' + (idx + 1) + '</span><div class="bpic">' + sheetPic(b) + '</div><span class="bword' + lenClass(b.w) + '">' + esc(baseWord(b.w)) + '</span></div>';
-    });
-    free.forEach(function (label) {
-      html += '<div class="bcell free"><span class="bword">' + label + '</span></div>';
-    });
-    html += '<div class="bcell end"><span class="bpic">' + artHTML('flagcheck', 'ic', '') + '</span><span class="bword">도착</span></div>';
+    /* 한 번 더·쉬어 가기를 맨 끝에 몰지 않고 중간에 흩어 놓습니다.
+       이름·문구를 고쳐 미리보기를 다시 그릴 때마다 판이 바뀌지 않도록,
+       단어 구성이 그대로면 배치도 그대로 둡니다. */
+    var key = cells.map(function (b) { return b.w; }).join('|') + '#' + need;
+    if (boardLayout.key !== key) boardLayout = { key: key, pos: placeFreeCells(totalCells, need, 1) };
+    var freeByIndex = {};
+    for (var f = 0; f < boardLayout.pos.length; f++) {
+      freeByIndex[boardLayout.pos[f]] = freeLabels[f % freeLabels.length];
+    }
+    var html = '';
+    var wi = 0;
+    for (var p = 0; p < totalCells; p++) {
+      if (p === 0) {
+        html += '<div class="bcell start"><span class="bpic">' + artHTML('flag', 'ic', '') + '</span><span class="bword">출발</span></div>';
+      } else if (p === totalCells - 1) {
+        html += '<div class="bcell end"><span class="bpic">' + artHTML('flagcheck', 'ic', '') + '</span><span class="bword">도착</span></div>';
+      } else if (freeByIndex[p]) {
+        html += '<div class="bcell free"><span class="bword">' + freeByIndex[p] + '</span></div>';
+      } else {
+        var b = cells[wi]; wi += 1;
+        if (!b) continue;
+        html += '<div class="bcell"><span class="bnum">' + wi + '</span><div class="bpic">' + sheetPic(b) + '</div><span class="bword' + lenClass(b.w) + '">' + esc(baseWord(b.w)) + '</span></div>';
+      }
+    }
     return '<div class="sh-body">' +
       '<div><h3>오늘의 놀이판 <span class="cnt">단어 ' + cells.length + '개</span></h3>' +
       '<div class="board-rules">' +
@@ -3465,7 +3540,7 @@ var NYONG_CHAR = {
       '</div></div>' +
       '<div class="board" style="--brow:' + rowH + 'mm">' + html + '</div>' +
       '<div class="praise"><b>오늘의 칭찬 스티커</b><span>놀이를 마치면 하나씩 색칠해요</span><span class="praise-stars">' + (function () { var s2 = ''; for (var i = 0; i < 10; i++) s2 += starSVG(); return s2; })() + '</span></div>' +
-      '<div class="dice-row">' + artHTML('dice', 'dice-ic', '') + ' 주사위는 집에 있는 것을 쓰거나, 1~3만 세어도 좋아요.</div>' +
+      '<div class="dice-row">' + artHTML('dice', 'dice-ic', '') + ' 주사위는 집에 있는 것을 쓰거나, 없으면 가위바위보로 이긴 사람이 2칸씩 이동해도 좋아요.</div>' +
       '<div class="board-guide"><b>보호자와 함께해요</b><span>아이가 틀려도 바로 고쳐 주지 말고, 한 번 더 따라 말할 기회를 주세요. 놀이가 끝나면 칭찬 스티커를 함께 붙여 주세요.</span></div>' +
       '</div>';
   }
@@ -4819,9 +4894,13 @@ var NYONG_CHAR = {
   /* ==========================================================
      🎲 주사위 보드게임 — 주사위를 굴려 말을 옮기고, 멈춘 칸의 단어를 말해요
      ========================================================== */
-  var DICE_CELLS = 14;                 /* 단어 칸 수 — 출발·도착까지 16칸 */
-  var DICE_TOTAL = DICE_CELLS + 2;
+  var DICE_WORD_MAX = 12;              /* 단어 칸 최대 수 — 12개면 출발·도착까지 4×4 16칸 */
   var DICE_COLS = 4;
+  /* 출발과 도착 사이에 랜덤으로 끼워 넣는 칸 */
+  var DICE_FREE = [
+    { t: 'again', icon: '🎉', label: '한 번 더' },
+    { t: 'rest',  icon: '☕', label: '쉬어 가기' }
+  ];
   var DICE_PLAYERS = [
     { emoji: '🐰', name: '토끼' },
     { emoji: '🐥', name: '병아리' }
@@ -4832,6 +4911,7 @@ var NYONG_CHAR = {
   };
   var dice = {
     words: [],
+    cells: [],           /* 칸 구성 — 0=출발 · 마지막=도착, 사이는 단어/한 번 더/쉬어 가기 */
     src: 'auto',
     mode: 'solo',        /* 'solo' 혼자 하기 · 'duo' 2인 번갈아 하기 */
     hideWord: false,
@@ -4848,6 +4928,28 @@ var NYONG_CHAR = {
 
   function dicePlayer() { return DICE_PLAYERS[dice.turn] || DICE_PLAYERS[0]; }
   function dicePlayerCount() { return dice.mode === 'duo' ? 2 : 1; }
+  function diceTotal() { return dice.cells.length; }
+
+  /* 단어 사이에 ‘한 번 더’·‘쉬어 가기’를 흔어 놓은 판을 만듭니다.
+     단어 12개면 16칸(출발 + 단어 12 + 한 번 더 + 쉬어 가기 + 도착),
+     단어가 적으면 그만큼 줄어든 판에서 가능한 만큼만 끼워 넣습니다. */
+  function diceBuildCells(words) {
+    var total = words.length + DICE_FREE.length + 2;
+    var free = placeFreeCells(total, DICE_FREE.length, 1);
+    var out = [], wi = 0, fi = 0;
+    for (var p = 0; p < total; p++) {
+      if (p === 0) { out.push({ t: 'start' }); continue; }
+      if (p === total - 1) { out.push({ t: 'goal' }); continue; }
+      if (free.indexOf(p) >= 0 && fi < DICE_FREE.length) {
+        out.push({ t: DICE_FREE[fi].t });
+        fi += 1;
+        continue;
+      }
+      out.push({ t: 'word', w: words[wi] || '', n: wi + 1 });
+      wi += 1;
+    }
+    return out;
+  }
 
   function dicePickWords() {
     var fromBasket = cardBasketWords();
@@ -4861,11 +4963,11 @@ var NYONG_CHAR = {
     }
     return { words: out, src: 'auto' };
   }
-  /* 단어를 14칸에 골고루 폅니다 — 같은 단어가 이어지지 않게 섞어 가며 반복 */
+  /* 단어를 단어 칸에 골고루 폅니다 — 같은 단어가 이어지지 않게 섞어 가며 반복 */
   function diceFillBoard(pool) {
     var out = [], bag = [], guard = 0;
     if (!pool.length) return out;
-    while (out.length < DICE_CELLS && guard++ < 400) {
+    while (out.length < DICE_WORD_MAX && guard++ < 400) {
       if (!bag.length) bag = shuffleList(pool);
       var w = bag.shift();
       if (!w) break;
@@ -4909,6 +5011,9 @@ var NYONG_CHAR = {
       dice.words.forEach(function (w) { if (!seen[w]) { seen[w] = 1; uniq.push(w); } });
       dice.words = diceFillBoard(shuffleList(uniq).slice(0, 12));
     }
+    /* 보드를 새로 준비할 때마다 ‘한 번 더’·‘쉬어 가기’ 자리를 새로 뽑습니다 */
+    dice.cells = diceBuildCells(dice.words);
+    var ev = $('diceEvent'); if (ev) { ev.hidden = true; ev.classList.remove('pop'); }
     var win = $('diceWin'); if (win) win.hidden = true;
     var die = $('dieBtn'); if (die) die.classList.remove('rolling');
     setDieFace(1);
@@ -4924,24 +5029,32 @@ var NYONG_CHAR = {
   }
 
   function diceTileHTML(pos) {
+    var cell = dice.cells[pos] || { t: 'word', w: '', n: pos };
     var inner, label, cls = 'dc-tile';
-    if (pos === 0) {
+    if (cell.t === 'start') {
       cls += ' dc-start';
       inner = '<span class="dc-emoji" aria-hidden="true">🚩</span><span class="dc-tag">출발</span>';
       label = '출발 칸';
-    } else if (pos === DICE_TOTAL - 1) {
+    } else if (cell.t === 'goal') {
       cls += ' dc-goal';
       inner = '<span class="dc-emoji" aria-hidden="true">🏆</span><span class="dc-tag">도착!</span>';
       label = '도착 칸 — 여기까지 오면 이겨요';
+    } else if (cell.t === 'again' || cell.t === 'rest') {
+      var fr = DICE_FREE[cell.t === 'again' ? 0 : 1];
+      cls += ' dc-free dc-' + cell.t;
+      /* 글자 숨기기를 켜도 한 번 더·쉬어 가기는 늘 보이도록 dc-tag를 씁니다 */
+      inner = '<span class="dc-emoji" aria-hidden="true">' + fr.icon + '</span>' +
+        '<span class="dc-tag dc-tag-free">' + fr.label + '</span>';
+      label = fr.label + ' 칸';
     } else {
-      var w = dice.words[pos - 1];
+      var w = cell.w;
       var it = findByWord(w);
       var word = baseWord(w);
       var pic = (it && it.img && ART[it.img])
         ? artHTML(it.img, 'dc-img', word)
         : '<span class="dc-letter">' + esc(firstHitSyllable(w, state.jamo, state.mode)) + '</span>';
-      inner = '<span class="dc-num">' + pos + '</span>' + pic + '<span class="dc-word">' + esc(word) + '</span>';
-      label = pos + '번 칸 ' + word;
+      inner = '<span class="dc-num">' + cell.n + '</span>' + pic + '<span class="dc-word">' + esc(word) + '</span>';
+      label = cell.n + '번 칸 ' + word;
     }
     var pieces = '';
     for (var p = 0; p < dicePlayerCount(); p++) {
@@ -4961,13 +5074,13 @@ var NYONG_CHAR = {
       board.innerHTML = '<div class="dc-empty">지금은 보드에 놓을 그림 단어가 없어요.<br>2단계에서 단어를 담거나 다른 목표 소리를 골라 주세요.</div>';
       return;
     }
-    var rows = Math.ceil(DICE_TOTAL / DICE_COLS);
+    var rows = Math.ceil(diceTotal() / DICE_COLS);
     var html = '';
     for (var r = 0; r < rows; r++) {
       var idxs = [];
       for (var c = 0; c < DICE_COLS; c++) {
         var pos = r * DICE_COLS + c;
-        if (pos < DICE_TOTAL) idxs.push(pos);
+        if (pos < diceTotal()) idxs.push(pos);
       }
       if (r % 2 === 1) idxs.reverse();       /* 뱀처럼 지그재그로 이어지게 */
       for (var q = 0; q < idxs.length; q++) html += diceTileHTML(idxs[q]);
@@ -4994,7 +5107,7 @@ var NYONG_CHAR = {
     var pill = $('diceSourcePill');
     if (pill) pill.textContent = dice.src === 'basket' ? '2단계 단어로 놀이 중' : '/' + state.jamo + '/ 단어에서 골랐어요';
     var pos = $('dicePosLabel'); if (pos) pos.textContent = dice.pos[dice.turn];
-    var tot = $('diceCellTotal'); if (tot) tot.textContent = DICE_TOTAL - 1;
+    var tot = $('diceCellTotal'); if (tot) tot.textContent = Math.max(0, diceTotal() - 1);
     var turn = $('diceTurnPill');
     if (turn) {
       turn.hidden = dice.mode !== 'duo';
@@ -5051,6 +5164,7 @@ var NYONG_CHAR = {
     dice.rolling = true;
     dice.stars = 0;
     hideDiceResult();
+    hideDiceEvent();
     var die = $('dieBtn');
     if (die) die.classList.add('rolling');
     setDiceRollEnabled(false);
@@ -5066,7 +5180,7 @@ var NYONG_CHAR = {
       setDieFace(v);
       if (die) die.classList.remove('rolling');
       dice.rolling = false;
-      var target = Math.min(dice.pos[dice.turn] + v, DICE_TOTAL - 1);
+      var target = Math.min(dice.pos[dice.turn] + v, diceTotal() - 1);
       diceMove(target, function () { diceArrive(target); });
     })();
   }
@@ -5095,10 +5209,12 @@ var NYONG_CHAR = {
 
   function diceArrive(pos) {
     dice.landed = pos;
+    var cell = dice.cells[pos] || {};
     var win = $('diceWin');
-    if (pos >= DICE_TOTAL - 1) {
+    if (cell.t === 'goal' || pos >= diceTotal() - 1) {
       dice.done = true;
       hideDiceResult();
+      hideDiceEvent();
       if (win) {
         win.hidden = false;
         var wt = $('diceWinText');
@@ -5114,9 +5230,55 @@ var NYONG_CHAR = {
       if (rb) rb.textContent = '🎲 주사위 굴리기';
       return;
     }
+    if (cell.t === 'again' || cell.t === 'rest') {
+      showDiceEvent(cell.t);
+      sfx.ding();
+      return;
+    }
     showDiceResult(pos);
     setDiceRollEnabled(dice.mode !== 'duo');   /* 2인은 ‘다음 차례’를 눌러 넘겨요 */
     sfx.ding();
+  }
+
+  /* 🎉 한 번 더 · ☕ 쉬어 가기 칸에 멈추었을 때의 안내 카드 */
+  function showDiceEvent(kind) {
+    var box = $('diceEvent');
+    hideDiceResult();
+    if (!box) return;
+    var pl = dicePlayer();
+    var duo = dice.mode === 'duo';
+    var solo = !duo;
+    var data = kind === 'again'
+      ? { icon: '🎉', title: '한 번 더!',
+          text: solo ? '주사위를 한 번 더 굴려 보세요.' : pl.emoji + ' ' + pl.name + '가 한 번 더 굴려요!',
+          btn: '' }
+      : { icon: '☕', title: '쉬어 가기!',
+          text: solo ? '잠깐 숨 고르고 다음으로 가요.' : '한 턴 쉬고 다음 차례로 넘어가요.',
+          btn: duo ? '다음 사람 차례 →' : '' };
+    var em = $('diceEventEmoji'); if (em) em.textContent = data.icon;
+    var ti = $('diceEventTitle'); if (ti) ti.textContent = data.title;
+    var tx = $('diceEventText'); if (tx) tx.textContent = data.text;
+    var bt = $('diceEventBtn');
+    if (bt) { bt.hidden = !data.btn; bt.textContent = data.btn || '다음 사람 차례 →'; }
+    box.classList.remove('dc-rest');
+    if (kind === 'rest') box.classList.add('dc-rest');
+    box.hidden = false;
+    var ph = $('dicePlaceholder'); if (ph) ph.hidden = true;
+    /* 한 번 더는 같은 사람이 그대로 굴리고, 혼자 하기의 쉬어 가기도 바로 다음 판을 굴릴 수 있어요.
+       2인 쉬어 가기는 ‘다음 사람 차례’를 눌러 턴을 넘길 때까지 주사위를 잠깁니다. */
+    setDiceRollEnabled(kind === 'again' || solo);
+    toast(data.icon + ' ' + data.title + ' ' + data.text);
+    box.classList.remove('pop');
+    void box.offsetWidth;
+    box.classList.add('pop');
+    diceReveal(box);
+  }
+
+  function hideDiceEvent() {
+    var box = $('diceEvent');
+    if (box) { box.hidden = true; box.classList.remove('pop'); }
+    var ph = $('dicePlaceholder');
+    if (ph) ph.hidden = false;
   }
 
   /* 좁은 화면에서는 놓은 칸과 결과 카드가 화면 안에 들어오게 살쩍 옮겨 줍니다 */
@@ -5132,6 +5294,7 @@ var NYONG_CHAR = {
   function showDiceResult(pos) {
     var res = $('diceResult');
     if (!res) return;
+    hideDiceEvent();
     paintDiceCard(pos);
     res.hidden = false;
     var ph = $('dicePlaceholder');
@@ -5152,7 +5315,9 @@ var NYONG_CHAR = {
     if (!res) return;
     var at = (pos === undefined || pos === null) ? dice.landed : pos;
     if (at < 1) return;
-    var w = dice.words[at - 1];
+    var cell = dice.cells[at];
+    if (!cell || cell.t !== 'word') return;
+    var w = cell.w;
     if (!w) return;
     var it = findByWord(w);
     var word = baseWord(w);
@@ -5167,7 +5332,7 @@ var NYONG_CHAR = {
     var pEl = $('dicePron'); if (pEl) { pEl.textContent = pron; pEl.hidden = !pron; }
     var badge = $('diceBadge');
     if (badge) {
-      badge.textContent = (dice.mode === 'duo' ? dicePlayer().emoji + ' ' + dicePlayer().name + ' · ' : '') + at + '번 칸';
+      badge.textContent = (dice.mode === 'duo' ? dicePlayer().emoji + ' ' + dicePlayer().name + ' · ' : '') + cell.n + '번 칸';
     }
     var nt = $('diceNextTurn');
     if (nt) nt.hidden = dice.mode !== 'duo';
@@ -5196,6 +5361,7 @@ var NYONG_CHAR = {
     if (dice.mode !== 'duo' || dice.done) return;
     dice.turn = 1 - dice.turn;
     hideDiceResult();
+    hideDiceEvent();
     updateDiceMeta();
     dicePlacePieces();
     setDiceRollEnabled(true);
@@ -5259,6 +5425,8 @@ var NYONG_CHAR = {
     }
     var nt = $('diceNextTurn');
     if (nt) nt.addEventListener('click', nextDiceTurn);
+    var eb = $('diceEventBtn');
+    if (eb) eb.addEventListener('click', nextDiceTurn);
     var ag = $('diceAgain');
     if (ag) ag.addEventListener('click', function () { diceResetRound(false); toast('보드를 새로 준비했어요.'); });
     var ag2 = $('diceAgain2');
