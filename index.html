@@ -3485,33 +3485,69 @@ var NYONG_CHAR = {
      워크시트 놀이판과 🎲 주사위 보드게임이 같은 규칙을 씁니다.
      출발(0)과 도착(total-1) 사이의 칸에 free 칸(뒤로 한 칸·뒤로 두 칸 등)을 흩어 놓되,
      출발 바로 다음 칸(1)과 도착 바로 앞 칸(total-2)은 피하고
-     free 칸끼리 바로 붙지 않게(기본 gap 1칸) 고릅니다. */
+     free 칸끼리 판 크기에 맞춰 넓게(16칸 판은 5칸 이상) 떨어지게 고릅니다.
+     ‘뒤로 두 칸’으로 두 칸 물러난 자리가 ‘뒤로 한 칸’이 되는 일도 없게 잡습니다. */
   function placeFreeCells(total, count, gap) {
     count = Math.max(0, Math.min(count, total - 3));
     if (!count) return [];
-    var g0 = (gap === undefined) ? 1 : gap;
-    for (var g = g0; g >= 0; g--) {
-      for (var attempt = 0; attempt < 400; attempt++) {
-        var cand = [], p;
-        for (p = 2; p <= total - 3; p++) cand.push(p);
-        if (cand.length < count) {          /* 칸이 아주 적으면 출발·도착 옆까지 허용 */
-          cand = [];
-          for (p = 1; p <= total - 2; p++) cand.push(p);
+    var g0 = Math.max(0, gap === undefined ? 1 : gap);
+    var lo = 2, hi = total - 3;            /* 출발 다음 칸·도착 앞 칸은 비워 둡니다 */
+    if (hi - lo + 1 < count) { lo = 1; hi = total - 2; }   /* 칸이 아주 적으면 양옆까지 */
+    var pos = [], rest = count, i, a, b, c, g, attempt, take, cand;
+
+    /* ① ‘뒤로 한 칸’·‘뒤로 두 칸’ — 판 앞·뒤로 가장 멀리 떨어진 두 자리를 먼저.
+          두 칸 사이는 gap만큼(될 수 있으면 그보다 더) 벌리고,
+          ‘뒤로 두 칸’으로 물러난 자리가 ‘뒤로 한 칸’이 되는 자리는 피합니다. */
+    if (rest === 1) {
+      pos.push(Math.round((lo + hi) / 2));
+      rest = 0;
+    } else {
+      var want = Math.min(g0 + 1, hi - lo);
+      var pairs = [];
+      for (a = lo; a <= hi; a++) {
+        for (b = a + want; b <= hi; b++) {
+          if (b - 2 !== a) pairs.push([a, b]);
         }
-        var pick = shuffleList(cand), chosen = [];
-        for (var i = 0; i < pick.length && chosen.length < count; i++) {
-          var ok = true;
-          for (var c = 0; c < chosen.length; c++) {
-            if (Math.abs(pick[i] - chosen[c]) <= g) { ok = false; break; }
-          }
-          if (ok) chosen.push(pick[i]);
+      }
+      if (!pairs.length) {                 /* 자리가 모자라면 가장 먼 두 자리로라도 */
+        for (a = lo; a < hi; a++) pairs.push([a, hi]);
+        if (!pairs.length) pairs.push([lo, hi]);
+      }
+      var pr = pairs[Math.floor(Math.random() * pairs.length)];
+      pos.push(pr[0], pr[1]);
+      rest -= 2;
+    }
+
+    /* ② 나머지 자유칸 — 간격을 지켜 넣고, 자리가 모자라면 한 칸씩 줄여 다시 */
+    for (g = g0; g >= 0 && rest > 0; g--) {
+      for (attempt = 0; attempt < 400 && rest > 0; attempt++) {
+        cand = [];
+        for (i = lo; i <= hi; i++) { if (pos.indexOf(i) < 0) cand.push(i); }
+        cand = shuffleList(cand);
+        take = [];
+        for (i = 0; i < cand.length && take.length < rest; i++) {
+          var okPos = true;
+          for (c = 0; c < pos.length; c++) { if (Math.abs(cand[i] - pos[c]) <= g) { okPos = false; break; } }
+          for (c = 0; c < take.length; c++) { if (Math.abs(cand[i] - take[c]) <= g) { okPos = false; break; } }
+          if (okPos) take.push(cand[i]);
         }
-        if (chosen.length === count) return chosen.sort(function (a, b) { return a - b; });
+        if (take.length === rest) { pos = pos.concat(take); rest = 0; }
       }
     }
-    var out = [];
-    for (var k = 0; k < count; k++) out.push(2 + k * 2);
-    return out;
+    /* ③ 그래도 안 되면 남은 칸을 있는 대로 */
+    for (i = lo; i <= hi && rest > 0; i++) {
+      if (pos.indexOf(i) < 0) { pos.push(i); rest -= 1; }
+    }
+    return pos.sort(function (x, y) { return x - y; });
+  }
+
+  /* 놀이판·주사위 보드의 자유칸(‘뒤로 한 칸’·‘뒤로 두 칸’ 등) 간격.
+     판 크기와 자유칸 수에 맞춰 최대한 넓게 잡고, 실제로 배치가 안 되면
+     placeFreeCells가 한 칸씩 줄여 가며 다시 시도합니다. */
+  function freeGap(total, count) {
+    if (count <= 1) return 0;
+    if (count === 2) return total >= 12 ? 5 : Math.max(1, Math.floor((total - 4) / count));
+    return Math.max(1, Math.floor((total - 4) / count) - 1);
   }
 
   var boardLayout = { key: '', pos: [] };
@@ -3532,10 +3568,31 @@ var NYONG_CHAR = {
        이름·문구를 고쳐 미리보기를 다시 그릴 때마다 판이 바뀌지 않도록,
        단어 구성이 그대로면 배치도 그대로 둡니다. */
     var key = cells.map(function (b) { return b.w; }).join('|') + '#' + need;
-    if (boardLayout.key !== key) boardLayout = { key: key, pos: placeFreeCells(totalCells, need, 1) };
+    if (boardLayout.key !== key) boardLayout = { key: key, pos: placeFreeCells(totalCells, need, freeGap(totalCells, need)) };
+    /* ‘뒤로 한 칸’·‘뒤로 두 칸’은 판에서 가장 멀리 떨어진 두 자리에 붙입니다.
+       (자유칸이 3~4개인 작은 판에서도 두 칸이 붙어 나오지 않게) */
     var freeByIndex = {};
-    for (var f = 0; f < boardLayout.pos.length; f++) {
-      freeByIndex[boardLayout.pos[f]] = freeLabels[f % freeLabels.length];
+    var fpos = boardLayout.pos;
+    if (fpos.length >= 2) {
+      var bi = 0, bj = fpos.length - 1, bestD = -1;
+      for (var i1 = 0; i1 < fpos.length; i1++) {
+        for (var j1 = i1 + 1; j1 < fpos.length; j1++) {
+          var dd = fpos[j1] - fpos[i1];
+          /* ‘뒤로 두 칸’으로 물러난 자리가 ‘뒤로 한 칸’이 되는 자리는 뒤로 미룹니다 */
+          var sc = (fpos[j1] - 2 === fpos[i1]) ? dd - 1000 : dd;
+          if (sc > bestD) { bestD = sc; bi = i1; bj = j1; }
+        }
+      }
+      freeByIndex[fpos[bi]] = freeLabels[0];
+      freeByIndex[fpos[bj]] = freeLabels[1];
+      var lx = 0;
+      for (var f = 0; f < fpos.length; f++) {
+        if (f === bi || f === bj || freeByIndex[fpos[f]]) continue;
+        freeByIndex[fpos[f]] = freeLabels[(2 + lx) % freeLabels.length];
+        lx += 1;
+      }
+    } else if (fpos.length === 1) {
+      freeByIndex[fpos[0]] = freeLabels[0];
     }
     var html = '';
     var wi = 0;
@@ -4975,7 +5032,7 @@ var NYONG_CHAR = {
      단어가 적으면 그만큼 줄어든 판에서 가능한 만큼만 끼워 넣습니다. */
   function diceBuildCells(words) {
     var total = words.length + DICE_FREE.length + 2;
-    var free = placeFreeCells(total, DICE_FREE.length, 1);
+    var free = placeFreeCells(total, DICE_FREE.length, freeGap(total, DICE_FREE.length));
     var out = [], wi = 0, fi = 0;
     for (var p = 0; p < total; p++) {
       if (p === 0) { out.push({ t: 'start' }); continue; }
