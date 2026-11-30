@@ -106,13 +106,23 @@ input,textarea,select{font:inherit;color:inherit}
 #viewChart .chart-hero h2{font-size:clamp(21px,2.4vw,26px);font-weight:900;letter-spacing:-.6px}
 #viewChart .chart-hero .lede{margin-top:9px;font-size:13.2px;line-height:1.72;color:var(--ink-2);font-weight:500;
   max-width:820px;word-break:keep-all;}
-#viewChart .stage-legend{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px}
-#viewChart .stage-legend span{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;
-  background:#fff;border:1.5px solid var(--edge);font-size:11.8px;font-weight:800;color:var(--ink-2);}
-#viewChart .stage-legend i{width:9px;height:9px;border-radius:50%;display:block}
+#viewChart .stage-legend{display:grid;grid-template-columns:1fr;gap:7px;margin-top:15px;max-width:560px}
+#viewChart .stage-legend>span{display:flex;align-items:center;gap:8px;padding:11px 15px;border-radius:16px;
+  font-size:13.3px;font-weight:900;letter-spacing:-.2px;line-height:1.3;word-break:keep-all;
+  background:var(--early-bg);border:1.5px solid var(--early-edge);color:var(--early-ink);}
+#viewChart .stage-legend>span.sl-mid{background:var(--gold-bg);border-color:var(--gold-edge);color:var(--gold-ink);}
+#viewChart .stage-legend>span.sl-late{background:var(--terra-bg);border-color:var(--terra-edge);color:var(--terra-ink);}
+#viewChart .stage-legend>span b{font-weight:800;margin:0 -3px;opacity:.55}
+#viewChart .stage-legend i{width:9px;height:9px;border-radius:50%;display:block;flex:none}
+#viewChart .legend-note{margin-top:9px;font-size:11.7px;line-height:1.68;color:var(--ink-3);font-weight:600;
+  max-width:640px;word-break:keep-all}
 #viewChart .d-early{background:var(--early-line)}
 #viewChart .d-mid{background:var(--gold-line)}
 #viewChart .d-late{background:var(--terra-line)}
+@media (min-width:760px){
+  #viewChart .stage-legend{grid-template-columns:repeat(3,minmax(0,1fr));max-width:none;gap:10px}
+  #viewChart .stage-legend>span{padding:13px 16px;font-size:14px}
+}
 #viewChart .sec{margin-top:22px}
 #viewChart .sec-head h3{font-size:16.5px;font-weight:900;letter-spacing:-.3px;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
 #viewChart .sec-head h3 .tag{font-size:10.5px;font-weight:800;color:var(--ink-3);border:1.5px solid var(--edge);border-radius:999px;padding:2px 8px;}
@@ -1552,10 +1562,11 @@ try { if (localStorage.getItem('nyong_ticket_code')) document.documentElement.cl
     <h2>말소리 발달표</h2>
     <p class="lede">아이의 말소리는 한꺼번에 완성되지 않고 점진적으로 발달해요. 아래 자료는 한국어를 사용하는 아동의 말소리 발달 관련 연구를 바탕으로 구성했어요. 말소리의 발달 순서와 시기는 아동마다 다를 수 있어요.</p>
     <div class="stage-legend">
-      <span><i class="d-early"></i>초기</span>
-      <span><i class="d-mid"></i>중기</span>
-      <span><i class="d-late"></i>후기</span>
+      <span><i class="d-early"></i>초기<b>·</b>만 2~3세</span>
+      <span class="sl-mid"><i class="d-mid"></i>중기<b>·</b>만 3~4세</span>
+      <span class="sl-late"><i class="d-late"></i>후기<b>·</b>만 4~6세</span>
     </div>
+    <p class="legend-note">모든 연령은 만 나이를 기준으로 하며, 선행연구에서 나타난 전반적인 발달 경향을 제시한 것입니다.</p>
   </div>
 
   <section class="sec">
@@ -1568,7 +1579,7 @@ try { if (localStorage.getItem('nyong_ticket_code')) document.documentElement.cl
     <!-- 초기 -->
     <div class="stage-card stage-early">
       <div class="sc-head">
-        <div class="stage-title">초기 <span>만 2세 후반까지</span></div>
+        <div class="stage-title">초기 <span>· 만 2~3세</span></div>
         <div class="swipe">← 옆으로 밀어 조음 설명 보기 →</div>
       </div>
       <div class="tbl-scroll">
@@ -1586,7 +1597,7 @@ try { if (localStorage.getItem('nyong_ticket_code')) document.documentElement.cl
               <div class="sound-pill"><button type="button" data-jamo="ㅁ">ㅁ</button><span class="sep">,</span><button type="button" data-jamo="ㄴ">ㄴ</button></div>
               <span class="pos">(초성)</span>
             </div>
-            <div class="c-mid"><b>양순·치경 비음</b><span>모자 · 나비</span></div>
+            <div class="c-mid"><b>양순·치조 비음</b><span>모자 · 나비</span></div>
             <div class="c-explain">
               <p><b>ㅁ</b>두 입술을 다물고 코로 공기를 내보내는 소리예요.</p>
               <p><b>ㄴ</b>혀끝을 윗잇몸에 대고 코로 공기를 내보내는 소리예요.</p>
@@ -1598,7 +1609,7 @@ try { if (localStorage.getItem('nyong_ticket_code')) document.documentElement.cl
               <div class="sound-pill"><button type="button" data-jamo="ㅁ" data-jamo-pos="coda">ㅁ</button><span class="sep">,</span><button type="button" data-jamo="ㄴ" data-jamo-pos="coda">ㄴ</button></div>
               <span class="pos">(종성)</span>
             </div>
-            <div class="c-mid"><b>양순·치경 비음</b><span>밤 · 곰 · 손 · 문</span></div>
+            <div class="c-mid"><b>양순·치조 비음</b><span>밤 · 곰 · 손 · 문</span></div>
             <div class="c-explain">
               <p><b>ㅁ</b>두 입술을 다물고 코로 공기를 내보내는 소리예요.</p>
               <p><b>ㄴ</b>혀끝을 윗잇몸에 대고 코로 공기를 내보내는 소리예요.</p>
@@ -1632,7 +1643,7 @@ try { if (localStorage.getItem('nyong_ticket_code')) document.documentElement.cl
               <div class="sound-pill"><button type="button" data-jamo="ㄷ">ㄷ</button><span class="sep">,</span><button type="button" data-jamo="ㄸ">ㄸ</button><span class="sep">,</span><button type="button" data-jamo="ㅌ">ㅌ</button></div>
               <span class="pos">(초성)</span>
             </div>
-            <div class="c-mid"><b>치경 파열음</b><span>달 · 떡 · 토끼</span></div>
+            <div class="c-mid"><b>치조 파열음</b><span>달 · 떡 · 토끼</span></div>
             <div class="c-explain">
               <p>혀끝을 윗잇몸에 붙였다가 떼면서 내는 소리예요.</p>
             </div>
@@ -1665,7 +1676,7 @@ try { if (localStorage.getItem('nyong_ticket_code')) document.documentElement.cl
               <div class="sound-pill"><button type="button" data-jamo="ㄷ" data-jamo-pos="coda">ㄷ</button></div>
               <span class="pos">(종성)</span>
             </div>
-            <div class="c-mid"><b>치경 파열음</b><span>곧 · 옷 · 꽃</span></div>
+            <div class="c-mid"><b>치조 파열음</b><span>곧 · 옷 · 꽃</span></div>
             <div class="c-explain">
               <p>혀끝을 윗잇몸에 대어 공기의 흐름을 막으며 끝나는 소리예요.</p>
             </div>
@@ -1696,7 +1707,7 @@ try { if (localStorage.getItem('nyong_ticket_code')) document.documentElement.cl
             <div class="c-sound">
               <div class="sound-pill"><button type="button" data-jamo="ㅈ">ㅈ</button></div>
             </div>
-            <div class="c-mid"><b>치경경구개 파찰음</b><span>집 · 지우개 · 바지</span></div>
+            <div class="c-mid"><b>치조경구개 파찰음</b><span>집 · 지우개 · 바지</span></div>
             <div class="c-explain">
               <p>혀의 앞부분으로 공기의 흐름을 막았다가 좁은 틈으로 내보내는 소리예요.</p>
             </div>
@@ -1705,10 +1716,10 @@ try { if (localStorage.getItem('nyong_ticket_code')) document.documentElement.cl
       </div>
     </div>
 
-    <!-- 중기 3세 전반 -->
+    <!-- 중기 -->
     <div class="stage-card stage-mid">
       <div class="sc-head">
-        <div class="stage-title">중기 <span>만 3세 전반</span></div>
+        <div class="stage-title">중기 <span>· 만 3~4세</span></div>
         <div class="swipe">← 옆으로 밀어 조음 설명 보기 →</div>
       </div>
       <div class="tbl-scroll">
@@ -1731,31 +1742,12 @@ try { if (localStorage.getItem('nyong_ticket_code')) document.documentElement.cl
               <p>혀의 뒤쪽을 입천장 뒤쪽에 대어 공기의 흐름을 막으며 끝나는 소리예요.</p>
             </div>
           </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- 중기 4세 전반 -->
-    <div class="stage-card stage-mid">
-      <div class="sc-head">
-        <div class="stage-title">중기 <span>만 4세 전반</span></div>
-        <div class="swipe">← 옆으로 밀어 조음 설명 보기 →</div>
-      </div>
-      <div class="tbl-scroll">
-        <div class="tbl">
-          <div class="thead">
-            <span class="h1">소리</span>
-            <span class="hm">조음 분류 · 대표 단어</span>
-            <span class="hc">조음 분류</span>
-            <span class="hw">대표 단어</span>
-            <span class="hx">보호자에게 이렇게 설명해요</span>
-          </div>
 
           <div class="trow">
             <div class="c-sound">
               <div class="sound-pill"><button type="button" data-jamo="ㅉ">ㅉ</button><span class="sep">,</span><button type="button" data-jamo="ㅊ">ㅊ</button></div>
             </div>
-            <div class="c-mid"><b>치경경구개 파찰음</b><span>찌개 · 짜장면 · 치마</span></div>
+            <div class="c-mid"><b>치조경구개 파찰음</b><span>찌개 · 짜장면 · 치마</span></div>
             <div class="c-explain">
               <p>혀의 앞부분으로 공기의 흐름을 막았다가 좁은 틈으로 내보내는 소리예요.</p>
             </div>
@@ -1764,10 +1756,10 @@ try { if (localStorage.getItem('nyong_ticket_code')) document.documentElement.cl
       </div>
     </div>
 
-    <!-- 후기 5세 전반 -->
+    <!-- 후기 -->
     <div class="stage-card stage-late">
       <div class="sc-head">
-        <div class="stage-title">후기 <span>만 5세 전반</span></div>
+        <div class="stage-title">후기 <span>· 만 4~6세</span></div>
         <div class="swipe">← 옆으로 밀어 조음 설명 보기 →</div>
       </div>
       <div class="tbl-scroll">
@@ -1785,7 +1777,7 @@ try { if (localStorage.getItem('nyong_ticket_code')) document.documentElement.cl
               <div class="sound-pill"><button type="button" data-jamo="ㄹ">ㄹ</button></div>
               <span class="pos">(초성)</span>
             </div>
-            <div class="c-mid"><b>주로 탄설음</b><span>오리 · 다리 · 머리</span></div>
+            <div class="c-mid"><b>탄설음</b><span>오리 · 다리 · 머리</span></div>
             <div class="c-explain">
               <p>주로 혀끝이 윗잇몸에 가볍고 빠르게 닿으면서 나는 소리예요.</p>
             </div>
@@ -1795,7 +1787,7 @@ try { if (localStorage.getItem('nyong_ticket_code')) document.documentElement.cl
             <div class="c-sound">
               <div class="sound-pill"><button type="button" data-jamo="ㅅ">ㅅ</button><span class="sep">,</span><button type="button" data-jamo="ㅆ">ㅆ</button></div>
             </div>
-            <div class="c-mid"><b>치경 마찰음</b><span>손 · 사과 · 쌀</span></div>
+            <div class="c-mid"><b>치조 마찰음</b><span>손 · 사과 · 쌀</span></div>
             <div class="c-explain">
               <p>혀와 윗잇몸 부근의 좁은 틈으로 공기를 내보내는 소리예요.</p>
             </div>
