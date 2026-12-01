@@ -3802,21 +3802,34 @@ var NYONG_CHAR = {
      🔊 게임 효과음 — Web Audio API 합성음 (오디오 파일 0 · 용량 증가 없음)
      ========================================================== */
   var soundOn = true;
-  var audio = { ctx: null, master: null };
+  var audio = { ctx: null, master: null, unlocked: false };
   var TONE = {
     C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99, A5: 880.00, B5: 987.77,
     C6: 1046.50, D6: 1174.66, E6: 1318.51, G6: 1567.98, C7: 2093.00
   };
+
+  /* iOS/iPadOS 17+ 사파리 — 벨소리·무음 스위치와 상관없이 ‘미디어 재생’ 채널로 소리를 냅니다.
+     (지원하지 않는 브라우저에서는 navigator.audioSession이 없어 조용히 넘어갑니다) */
+  function soundSession() {
+    try {
+      if (navigator.audioSession) navigator.audioSession.type = 'playback';
+    } catch (e) {}
+  }
 
   function soundCtx() {
     if (audio.ctx) return audio.ctx;
     var AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return null;
     try {
+      soundSession();
       audio.ctx = new AC();
       audio.master = audio.ctx.createGain();
       audio.master.gain.value = 0.22;   /* 아이들이 깜짝 놀라지 않을 만큼 작고 따뜻하게 */
       audio.master.connect(audio.ctx.destination);
+      /* 아이패드에서 홈으로 나갔다 오거나 화면을 껐다 켜면 suspended로 돌아갑니다 */
+      audio.ctx.onstatechange = function () {
+        if (audio.ctx && audio.ctx.state === 'running') audio.unlocked = true;
+      };
     } catch (e) {
       audio.ctx = null;
       audio.master = null;
@@ -3827,9 +3840,34 @@ var NYONG_CHAR = {
   function soundResume() {
     var ctx = audio.ctx;
     if (!ctx) return;
-    if (ctx.state === 'suspended' && typeof ctx.resume === 'function') {
+    if (ctx.state !== 'running' && typeof ctx.resume === 'function') {
       try { ctx.resume(); } catch (e) {}
     }
+  }
+  /* 1샘플 무음 재생 — iOS/iPadOS 사파리의 WebAudio 하드웨어 잠금을 확실히 푸는 방법입니다.
+     resume()만으로는 잠금이 안 풀리는 기기가 있어, 첫 터치 때 조용한 버퍼를 한 번 흘려보냅니다. */
+  function soundSilentTick(ctx) {
+    try {
+      var src = ctx.createBufferSource();
+      src.buffer = ctx.createBuffer(1, 1, ctx.sampleRate || 22050);
+      src.connect(audio.master || ctx.destination);
+      src.start(0);
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+  /* 첫 터치에서 한 번만 — 이미 풀려 있으면 반복해서 만들지 않습니다 */
+  function soundUnlock() {
+    if (!soundOn) return;
+    var ctx = soundCtx();
+    if (!ctx) return;
+    soundSession();
+    soundResume();
+    if (!audio.unlocked || ctx.state !== 'running') {
+      if (soundSilentTick(ctx)) audio.unlocked = true;
+    }
+    if (ctx.state === 'running') audio.unlocked = true;
   }
   /* 소리가 켜져 있을 때만 AudioContext를 준비해 돌려 줍니다 */
   function soundStart() {
@@ -3959,20 +3997,25 @@ var NYONG_CHAR = {
     store.set('sound', { on: soundOn });
     syncSoundBtn();
     if (soundOn) {
-      soundStart();
-      sfx.flip();   /* 켰다는 걸 귀로 바로 알 수 있게 작게 한 번 */
+      soundUnlock();   /* 버튼을 누른 그 손가락 안에서 잠금을 풉니다 */
+      sfx.flip();      /* 켰다는 걸 귀로 바로 알 수 있게 작게 한 번 */
     }
     if (say) toast(soundOn ? '게임 소리를 켰어요.' : '게임 소리를 껐어요.');
   }
   function wireSound() {
     var b = $('gameSoundBtn');
     if (b) b.addEventListener('click', function () { setSound(!soundOn, true); });
-    /* 첫 터치에서 AudioContext를 깨워 두면 iOS 사파리에서도 첫 소리가 늦지 않아요 */
-    document.addEventListener('pointerdown', function () {
-      if (!soundOn) return;
-      soundCtx();
-      soundResume();
-    }, { passive: true });
+    /* 첫 터치에서 AudioContext를 깨워 두면 iOS 사파리에서도 첫 소리가 늦지 않아요.
+       아이패드 사파리는 pointerdown만으로는 잠금이 안 풀리는 경우가 있어
+       touchstart·touchend·click에도 함께 걸어 둡니다. */
+    ['pointerdown', 'touchstart', 'touchend', 'click'].forEach(function (type) {
+      document.addEventListener(type, soundUnlock, { passive: true, capture: true });
+    });
+    /* 다른 앱에 다녀오거나 화면을 다시 켰을 때 — 이미 만든 소리만 이어서 깨웁니다 */
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState === 'visible' && audio.ctx) soundUnlock();
+    });
+    window.addEventListener('pageshow', function () { if (audio.ctx) soundResume(); });
   }
 
   /* ==========================================================
