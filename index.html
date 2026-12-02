@@ -1385,10 +1385,8 @@ html.ticket-ok #lockOverlay{display:none}
 @media (max-width:760px){
   .game-switch{display:grid;grid-template-columns:1fr 1fr;width:100%;gap:6px;justify-content:stretch;border-radius:22px}
   .game-pill{width:100%;padding:8px 6px;font-size:12.5px;letter-spacing:-.4px}
-  .game-switch > .game-pill:last-child{grid-column:1/-1}
 }
 @media (max-width:560px){
-  .game-switch > .game-pill:last-child{grid-column:1/-1}
   .bk-stage{height:330px}
   .bk-kid{--bk-kid-h:140px}
   .bk-c1{width:66px;height:24px}
@@ -1405,6 +1403,219 @@ html.ticket-ok #lockOverlay{display:none}
    하늘 무대를 넉넉하게 — 모바일(767px 이하)은 그대로 둡니다. */
 @media (min-width:768px){
   .bk-stage{height:clamp(380px,50vh,420px)}
+}
+
+/* ---------- 🕹️ 단어 뽑기 (집게 뽑기 기계) ---------- */
+.claw-view{display:flex;flex-direction:column;gap:12px}
+.claw-hero{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center}
+.claw-ribbon{
+  display:inline-flex;align-items:center;gap:6px;background:#F9DE9A;border:2.5px solid var(--ink);
+  border-radius:999px;padding:4px 18px;font-size:12.5px;font-weight:900;letter-spacing:-.2px;
+  box-shadow:0 3px 0 rgba(58,42,33,.14);
+}
+.claw-title{position:relative;display:inline-block;font-size:clamp(30px,7.6vw,44px);font-weight:900;letter-spacing:-2.2px;line-height:1.08}
+.claw-title .t1{color:#F2705C}
+.claw-title .t2{color:var(--ink)}
+.claw-title-star{position:absolute;right:-16px;top:-10px;font-size:clamp(16px,3.4vw,22px);color:#F9DE9A;-webkit-text-stroke:1.5px var(--ink);line-height:1}
+.claw-sub{font-size:12.5px;font-weight:800;color:var(--ink-2)}
+.claw-view .rl-status{justify-content:center;margin-top:6px}
+.claw-view .rl-notice{max-width:720px;width:100%;margin-left:auto;margin-right:auto}
+
+.claw-machine{
+  position:relative;width:100%;max-width:720px;margin:0 auto;background:#F8B8A6;
+  border:3px solid var(--ink);border-radius:28px;overflow:hidden;
+  box-shadow:0 8px 0 rgba(58,42,33,.16),var(--shadow);
+}
+.claw-top{position:relative;display:flex;align-items:center;justify-content:center;gap:clamp(16px,7vw,44px);padding:7px 14px 5px;border-bottom:2.5px solid var(--ink)}
+.claw-top .claw-star{font-size:clamp(17px,3.2vw,24px);line-height:1;color:#F9DE9A;-webkit-text-stroke:1.6px var(--ink);text-shadow:0 2px 0 rgba(58,42,33,.12)}
+.claw-bear{width:clamp(44px,8.6vw,56px);height:auto;display:block}
+.claw-awning{display:flex;height:clamp(14px,3vw,20px);position:relative;z-index:2}
+.claw-awning i{flex:1 1 0;min-width:0;border:2.5px solid var(--ink);border-top:0;border-radius:0 0 999px 999px;margin-left:-2.5px}
+.claw-awning i:first-child{margin-left:0}
+.claw-awning i.c{background:#F8B8A6}
+.claw-awning i.y{background:#F9DE9A}
+
+.claw-window{
+  position:relative;margin:7px 11px 0;height:clamp(290px,44vw,400px);
+  border:3px solid var(--ink);border-radius:16px;overflow:hidden;
+  background:linear-gradient(180deg,#FFFDF9 0%,#FFF7EC 62%,#FFF1E0 100%);
+  touch-action:pan-y;cursor:ew-resize;
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
+}
+.claw-rail{
+  position:absolute;left:9px;right:9px;top:9px;height:10px;border:2.5px solid var(--ink);border-radius:6px;
+  background:linear-gradient(180deg,#F7CEC0,#E7A594);box-shadow:inset 0 -2px 0 rgba(58,42,33,.18);
+}
+.claw-caps{position:absolute;inset:0;z-index:2}
+.claw-trolley{position:absolute;left:50%;top:8px;width:0;height:0;z-index:3;transition:left .2s linear}
+.claw-trolley.moving{transition:left .42s cubic-bezier(.4,.1,.3,1)}
+.claw-trolley::after{
+  content:"";position:absolute;left:-16px;top:-4px;width:32px;height:16px;
+  background:#F8B8A6;border:2.5px solid var(--ink);border-radius:8px;
+}
+.claw-rope{
+  position:absolute;left:-3px;top:2px;width:6px;height:22px;border-radius:4px;
+  background:repeating-linear-gradient(180deg,#5A4636 0 4px,#8B7360 4px 7px);
+  transition:height .45s cubic-bezier(.4,.1,.3,1);
+}
+.claw-grab-wrap{
+  position:absolute;left:0;top:0;width:84px;height:76px;margin-left:-42px;
+  transition:transform .45s cubic-bezier(.4,.1,.3,1);will-change:transform;
+}
+.claw-grab{display:block;width:84px;height:76px;transform-origin:42px 8px}
+.claw-grab .arm{fill:none;stroke:#A7AFBF;stroke-width:8;stroke-linecap:round;transition:transform .18s ease}
+.claw-grab .arm-l{transform-origin:32px 30px}
+.claw-grab .arm-r{transform-origin:52px 30px}
+.claw-grab.closed .arm-l{transform:rotate(-18deg)}
+.claw-grab.closed .arm-r{transform:rotate(18deg)}
+.claw-grab-wrap.shake .claw-grab{animation:clawShake .38s ease-in-out 2}
+@keyframes clawShake{0%,100%{transform:rotate(0)}22%{transform:rotate(-7deg)}55%{transform:rotate(6deg)}80%{transform:rotate(-3deg)}}
+.claw-tip{position:absolute;left:41px;top:68px;width:2px;height:2px}
+
+.claw-cap{
+  position:absolute;border-radius:50%;background:#fff;border:2.5px solid var(--ink);overflow:hidden;
+  transform:translate(-50%,-50%);z-index:2;pointer-events:none;
+  box-shadow:0 6px 10px -7px rgba(58,42,33,.55),inset 0 -2px 0 rgba(58,42,33,.08);
+}
+.claw-cap::after{
+  content:"";position:absolute;left:0;right:0;bottom:0;height:44%;
+  background:var(--cap,#F8B8A6);border-top:0;border-radius:0 0 999px 999px;z-index:1;
+}
+.claw-cap img{position:relative;z-index:2;display:block;width:88%;height:88%;margin:5% auto 0;object-fit:contain;mix-blend-mode:multiply}
+.claw-cap .claw-letter{position:relative;z-index:2;display:block;text-align:center;margin-top:14%;font-size:calc(var(--d,60px) * .44);font-weight:900;color:var(--ink-2);line-height:1}
+.claw-cap.held{border-width:2px;box-shadow:0 4px 8px -6px rgba(58,42,33,.5)}
+.claw-cap.pop{animation:clawPopOut .34s ease-in forwards}
+@keyframes clawPopOut{
+  0%{transform:translate(-50%,-50%) scale(1)}
+  45%{transform:translate(-50%,-50%) scale(1.2)}
+  100%{transform:translate(-50%,-50%) scale(.18);opacity:0}
+}
+.claw-cap.falling{animation:clawFall .52s cubic-bezier(.35,.9,.4,1)}
+@keyframes clawFall{
+  0%{transform:translate(-50%,calc(-50% - 150px)) rotate(9deg)}
+  70%{transform:translate(-50%,calc(-50% + 7px)) rotate(-3deg)}
+  100%{transform:translate(-50%,-50%) rotate(0)}
+}
+
+.claw-panel{
+  display:flex;align-items:center;justify-content:space-between;gap:clamp(4px,1.6vw,12px);
+  padding:10px clamp(7px,2.2vw,16px) 12px;background:#FFF5E3;border-top:2.5px solid var(--ink);margin-top:9px;
+}
+.claw-chute{
+  width:clamp(28px,6.6vw,40px);height:clamp(28px,6.6vw,40px);border:3px solid var(--ink);border-radius:8px;
+  background:linear-gradient(180deg,#4A382A,#7E6551);box-shadow:inset 0 7px 9px rgba(0,0,0,.42);flex:none;
+}
+.claw-arrow{
+  flex:none;width:clamp(42px,10.4vw,56px);height:clamp(42px,10.4vw,56px);border-radius:50%;
+  border:3px solid var(--ink);background:#F9DE9A;color:var(--ink);display:grid;place-items:center;
+  font-size:clamp(16px,4vw,21px);font-weight:900;line-height:1;
+  box-shadow:0 4px 0 rgba(58,42,33,.24);transition:transform .08s,box-shadow .08s,background .12s;
+  -webkit-tap-highlight-color:transparent;
+}
+.claw-arrow:hover{background:#FBEFC4}
+.claw-arrow:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(58,42,33,.24)}
+.claw-go{
+  flex:none;width:clamp(68px,17vw,96px);height:clamp(68px,17vw,96px);border-radius:50%;
+  border:3px solid var(--ink);color:#fff;font-size:clamp(16px,4vw,21px);font-weight:900;letter-spacing:-1px;
+  background:radial-gradient(circle at 38% 30%,#FF9078,#F2705C 62%,#E1584A);
+  display:grid;place-items:center;box-shadow:0 5px 0 #C64B3F,0 10px 18px -10px rgba(58,42,33,.5);
+  transition:transform .08s,box-shadow .08s;
+}
+.claw-go:active:not(:disabled){transform:translateY(3px);box-shadow:0 2px 0 #C64B3F}
+.claw-go:disabled{filter:grayscale(.4);opacity:.8;cursor:default}
+.claw-speaker{
+  flex:none;width:clamp(24px,5.6vw,34px);height:clamp(24px,5.6vw,34px);border-radius:6px;
+  background:radial-gradient(circle,#3A2A21 1.5px,transparent 1.7px) 0 0/8px 8px;opacity:.8;
+}
+
+.claw-float{
+  position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);z-index:6;max-width:88%;
+  padding:8px 14px;border-radius:999px;background:#FFFDF8;border:2.5px solid var(--ink);
+  font-size:clamp(12px,2.9vw,14px);font-weight:900;color:var(--ink);text-align:center;line-height:1.35;
+  box-shadow:0 6px 14px -8px rgba(58,42,33,.5);opacity:0;pointer-events:none;
+}
+.claw-float.show{animation:clawFloatIn 2s ease-out}
+.claw-float.warn{border-color:#E7A27F;background:#FFF3EC;color:#AE4E2C}
+@keyframes clawFloatIn{
+  0%{opacity:0;transform:translate(-50%,-40%) scale(.9)}
+  14%{opacity:1;transform:translate(-50%,-50%) scale(1)}
+  80%{opacity:1}
+  100%{opacity:0;transform:translate(-50%,-58%) scale(.98)}
+}
+.claw-sr{position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden}
+
+.claw-done{
+  position:absolute;inset:0;z-index:8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
+  text-align:center;padding:18px;
+  background:radial-gradient(circle at 50% 45%,rgba(255,252,246,.93),rgba(255,244,228,.72));
+}
+.claw-done[hidden]{display:none !important}
+.claw-done .big{font-size:40px;line-height:1;animation:bkPop .6s cubic-bezier(.2,1.4,.4,1)}
+.claw-done b{font-size:clamp(17px,4.4vw,22px);font-weight:900;letter-spacing:-.5px}
+.claw-done p{font-size:12.5px;font-weight:800;color:var(--ink-2)}
+
+.claw-options{justify-content:center}
+.claw-tip-txt{font-size:12px;font-weight:800;color:var(--ink-3);text-align:center}
+
+.claw-shelf{
+  position:relative;width:100%;max-width:720px;margin:14px auto 0;border:2.5px solid var(--edge);
+  border-radius:20px;background:#fff;padding:8px clamp(8px,2vw,14px) 12px;
+}
+.claw-shelf-head{display:flex;justify-content:center;margin:-27px 0 9px}
+.claw-shelf-title{
+  background:#FFFBF4;border:2.5px solid var(--edge);border-radius:999px;padding:4px 16px;
+  font-size:12.5px;font-weight:900;color:var(--ink);letter-spacing:-.3px;white-space:nowrap;
+}
+.claw-shelf-title b{color:var(--primary-d)}
+.claw-slots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.claw-slot{
+  border:2.5px dashed #E3D0BC;border-radius:13px;background:#FFFDF8;aspect-ratio:1/1.12;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px 3px;overflow:hidden;
+}
+.claw-slot.filled{border-style:solid;border-color:var(--edge);background:#fff;box-shadow:0 2px 0 rgba(58,42,33,.05)}
+.claw-slot-img{width:84%;height:auto;max-height:62%;object-fit:contain;mix-blend-mode:multiply}
+.claw-slot-word{font-size:clamp(10.5px,2.5vw,13.5px);font-weight:900;letter-spacing:-.4px;line-height:1.15;text-align:center;margin-top:2px;word-break:keep-all}
+@media (min-width:768px){
+  .claw-slots{grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+}
+/* 태블릿 폭 — 게임 알약 6개가 3×2로 반듯이 */
+@media (min-width:761px) and (max-width:1024px){
+  .game-switch{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;gap:6px;justify-content:stretch;border-radius:22px}
+  .game-pill{width:100%;text-align:center}
+}
+
+.claw-modal{
+  position:fixed;inset:0;z-index:900;display:flex;align-items:center;justify-content:center;padding:18px;
+  background:rgba(58,42,33,.45);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);
+}
+.claw-modal[hidden]{display:none !important}
+.claw-modal-card{
+  width:min(92vw,420px);max-height:88vh;overflow:auto;text-align:center;
+  background:linear-gradient(180deg,#FFFDF8,#FFF2E1);border:3px solid var(--ink);border-radius:24px;
+  padding:14px 16px 18px;box-shadow:0 18px 44px -18px rgba(0,0,0,.55);
+}
+@keyframes clawPop{0%{opacity:0;transform:scale(.86) rotate(-1.5deg)}62%{opacity:1;transform:scale(1.03) rotate(.6deg)}100%{transform:scale(1) rotate(0)}}
+.claw-modal-card.show{animation:clawPop .42s cubic-bezier(.2,1.3,.4,1)}
+.claw-modal-badge{display:inline-block;background:#F9DE9A;border:2.5px solid var(--ink);border-radius:999px;padding:3px 14px;font-size:12px;font-weight:900;color:var(--ink)}
+.claw-modal-pic{width:min(54vw,192px);aspect-ratio:1/1;margin:8px auto 4px;display:flex;align-items:center;justify-content:center}
+.claw-modal-pic img{width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply}
+.claw-modal-pic .claw-letter{font-size:72px;font-weight:900;color:var(--ink-2);line-height:1}
+.claw-modal-word{font-size:clamp(28px,7.4vw,38px);font-weight:900;letter-spacing:-1.2px;line-height:1.15}
+.claw-modal-pron{font-size:15px;font-weight:800;color:var(--primary-d);min-height:21px;margin-top:2px}
+.claw-modal-tip{font-size:12px;font-weight:700;color:var(--ink-2);margin-top:6px}
+.claw-modal-actions{display:flex;justify-content:center;gap:8px;margin-top:12px}
+.claw-modal-actions .btn{flex:none}
+
+.claw-view.hide-word .claw-slot-word,
+.claw-view.hide-word .claw-modal-word,
+.claw-view.hide-word .claw-modal-pron,
+.claw-view.hide-word .bk-card-word,
+.claw-view.hide-word .bk-card-pron{visibility:hidden}
+@media (max-width:430px){
+  .claw-window{margin:6px 8px 0;height:clamp(268px,72vw,320px)}
+  .claw-panel{padding:8px 6px 10px}
+  .claw-shelf{padding:6px 7px 10px}
+  .claw-title{letter-spacing:-1.6px}
 }
 
 @media print{
@@ -1968,6 +2179,7 @@ try { if (localStorage.getItem('nyong_ticket_code')) document.documentElement.cl
       <button class="game-pill" type="button" role="tab" data-game="lucky" aria-selected="false">🎁 럭키박스</button>
       <button class="game-pill" type="button" role="tab" data-game="dice" aria-selected="false">🎲 주사위 보드</button>
     <button class="game-pill" type="button" role="tab" data-game="catch" aria-selected="false">🧺 단어 받기</button>
+    <button class="game-pill" type="button" role="tab" data-game="claw" aria-selected="false">🕹️ 단어 뽑기</button>
     </div>
     <button class="sound-btn" type="button" id="gameSoundBtn" aria-pressed="true" aria-label="게임 소리 끄기">🔊 소리 켜기</button>
   </div>
@@ -2303,6 +2515,100 @@ try { if (localStorage.getItem('nyong_ticket_code')) document.documentElement.cl
       <h3 id="catchMissedTitle">😅 못 받은 단어 (0개)</h3>
       <p>아쉽게 놓친 단어예요. 함께 따라 말해 보고, <b>🔁 다시 하기</b>로 한 번 더 도전해 보세요.</p>
       <div class="bk-review-list" id="catchMissedList"></div>
+    </div>
+  </section>
+
+  <!-- ····· 🕹️ 단어 뽑기 ····· -->
+  <section id="gameClaw" class="claw-view no-print" role="tabpanel" data-game-panel="claw" aria-label="단어 뽑기" hidden>
+    <div class="claw-hero">
+      <span class="claw-ribbon">✦ 발음이 쑥쑥! ✦</span>
+      <h2 class="claw-title"><span class="t1">단어</span> <span class="t2">뽑기</span><span class="claw-title-star" aria-hidden="true">★</span></h2>
+      <p class="claw-sub">집게로 단어를 뽑아 말해보세요!</p>
+      <div class="rl-status">
+        <span class="rl-pill" id="clawSourcePill">/ㅁ/ 단어에서 골랐어요</span>
+        <span class="rl-pill">뽑은 단어 <b id="clawScore">0</b> / <b id="clawGoal">6</b>개</span>
+      </div>
+      <div class="rl-notice" id="clawNotice" hidden>
+        <span class="ico" aria-hidden="true">💡</span>
+        <span id="clawNoticeText">2단계에서 담은 단어가 없어 목표 소리 단어로 준비했어요.</span>
+      </div>
+    </div>
+
+    <div class="claw-machine" id="clawMachine">
+      <div class="claw-top">
+        <span class="claw-star" aria-hidden="true">★</span>
+        <svg class="claw-bear" viewBox="0 0 60 54" aria-hidden="true">
+          <circle cx="13" cy="13" r="8.5" fill="#FFF6E8" stroke="#3A2A21" stroke-width="3"/>
+          <circle cx="47" cy="13" r="8.5" fill="#FFF6E8" stroke="#3A2A21" stroke-width="3"/>
+          <circle cx="30" cy="30" r="19" fill="#FFF6E8" stroke="#3A2A21" stroke-width="3"/>
+          <circle cx="23.5" cy="27" r="2.6" fill="#3A2A21"/>
+          <circle cx="36.5" cy="27" r="2.6" fill="#3A2A21"/>
+          <circle cx="30" cy="33" r="2.2" fill="#F8B8A6" stroke="#3A2A21" stroke-width="1.4"/>
+          <path d="M25.5 37.5q4.5 4 9 0" fill="none" stroke="#3A2A21" stroke-width="2.4" stroke-linecap="round"/>
+        </svg>
+        <span class="claw-star" aria-hidden="true">★</span>
+      </div>
+      <div class="claw-awning" aria-hidden="true"><i class="c"></i><i class="y"></i><i class="c"></i><i class="y"></i><i class="c"></i><i class="y"></i><i class="c"></i><i class="y"></i><i class="c"></i><i class="y"></i><i class="c"></i><i class="y"></i><i class="c"></i><i class="y"></i><i class="c"></i><i class="y"></i></div>
+
+      <div class="claw-window" id="clawWindow" role="group" aria-label="단어 뽑기 기계" aria-describedby="clawHowto">
+        <div class="claw-rail" aria-hidden="true"></div>
+        <div class="claw-caps" id="clawCaps" aria-hidden="true"></div>
+        <div class="claw-trolley" id="clawTrolley" aria-hidden="true">
+          <div class="claw-rope" id="clawRope"></div>
+          <div class="claw-grab-wrap" id="clawGrabWrap">
+            <svg class="claw-grab" id="clawGrab" viewBox="0 0 84 76" aria-hidden="true">
+              <path class="arm arm-l" d="M32 32C19 38 14 50 20 64"/>
+              <path class="arm arm-r" d="M52 32C65 38 70 50 64 64"/>
+              <circle cx="42" cy="24" r="15" fill="#F8B8A6" stroke="#3A2A21" stroke-width="3"/>
+              <circle cx="36" cy="21" r="2" fill="#FFF6E8"/>
+              <circle cx="42" cy="19.5" r="2.4" fill="#FFF6E8"/>
+              <circle cx="48" cy="21" r="2" fill="#FFF6E8"/>
+              <circle cx="39" cy="27" r="1.7" fill="#FFF6E8"/>
+              <circle cx="45.5" cy="27" r="1.7" fill="#FFF6E8"/>
+            </svg>
+            <span class="claw-tip" id="clawTip"></span>
+          </div>
+        </div>
+        <div class="claw-float" id="clawFloat" aria-hidden="true"></div>
+        <div class="claw-done" id="clawDone" hidden>
+          <span class="big" aria-hidden="true">🎉</span>
+          <b>캡슐을 다 뽑았어요!</b>
+          <p>아래에서 뽑은 단어를 모두 함께 말해 봐요.</p>
+          <button class="btn btn-primary" type="button" id="clawDoneAgain">🔁 다시 하기</button>
+        </div>
+        <p class="claw-sr" id="clawHowto">왼쪽·오른쪽 화살표로 집게를 옮기고 뽑기 버튼을 누르면 캡슐을 집어 올립니다. 가끔 캡슐이 툭 떨어질 수 있어요.</p>
+      </div>
+
+      <div class="claw-panel">
+        <span class="claw-chute" aria-hidden="true"></span>
+        <button class="claw-arrow" type="button" id="clawLeft" aria-label="집게를 왼쪽으로">◀</button>
+        <button class="claw-go" type="button" id="clawGo">뽑기!</button>
+        <button class="claw-arrow" type="button" id="clawRight" aria-label="집게를 오른쪽으로">▶</button>
+        <span class="claw-speaker" aria-hidden="true"></span>
+      </div>
+    </div>
+
+    <div class="rl-options claw-options">
+      <button class="btn btn-ghost" type="button" id="clawToggleWord" aria-pressed="false">글자 숨기기</button>
+      <button class="btn btn-ghost" type="button" id="clawAgain">🔁 다시 하기</button>
+      <span class="claw-tip-txt">집게를 옮긴 뒤 <b>뽑기!</b>를 눌러요</span>
+    </div>
+
+    <div class="claw-shelf">
+      <div class="claw-shelf-head">
+        <span class="claw-shelf-title" id="clawShelfTitle">내가 뽑은 단어 (<b>0</b> / 6)</span>
+      </div>
+      <div class="claw-slots" id="clawSlots"></div>
+    </div>
+
+    <div class="bk-review" id="clawReview" hidden>
+      <h3 id="clawReviewTitle">🕹️ 뽑은 단어 (0개) 전체 복습</h3>
+      <p>뽑은 단어를 하나씩 크게 보고 따라 말해요.</p>
+      <div class="bk-review-list" id="clawReviewList"></div>
+    </div>
+
+    <div class="claw-modal" id="clawModal" hidden>
+      <div class="claw-modal-card" id="clawModalCard" role="dialog" aria-modal="true" aria-label="뽑은 단어"></div>
     </div>
   </section>
 </section>
@@ -6254,9 +6560,588 @@ var NYONG_CHAR = {
     });
   }
 
-  /* ---------- 게임 전환 (카드 뒤집기 ↔ 행운의 룰렛 ↔ 럭키박스 ↔ 주사위 보드 ↔ 단어 받기) ----------
+  /* ==========================================================
+     🕹️ 단어 뽑기 — 집게로 그림 단어 캡슐을 뽑아요
+     ========================================================== */
+  var CLAW_COLORS = ['#F8B8A6', '#F9DE9A', '#A9D9E8', '#C6E4B6', '#D8C8EF', '#FBC8BF'];
+  var CLAW_DROP_CHANCE = 0.22;   /* 들어 올리다 캡슐이 툭 떨어질 확률 */
+  var clawGame = {
+    pool: [],
+    src: 'auto',        /* 'basket' 2단계 단어 · 'auto' 목표 소리 단어 */
+    basketCount: 0,
+    hideWord: false,
+    caps: [],           /* {w, el, x, y, d, taken} */
+    picked: [],         /* 뽑은 단어 (뽑은 순서) */
+    x: 0.5,             /* 집게 위치 0~1 */
+    busy: false,
+    failStreak: 0,      /* 연속으로 툭 떨어진 횟수 — 2회면 다음은 무조건 성공 */
+    done: false,
+    sig: '',
+    token: 0,
+    timers: [],
+    cardWord: '',
+    floatTimer: 0
+  };
+
+  /* 집게·캡슐·떨어짐 효과음 — 기존 Web Audio(soundStart·tone)를 그대로 씁니다 */
+  sfx.clawMove = function () {
+    var c = soundStart(); if (!c) return;
+    tone(c, 880, 0, 0.05, 0.16, 'triangle');
+  };
+  sfx.clawDown = function () {
+    var c = soundStart(); if (!c) return;
+    tone(c, 540, 0, 0.36, 0.16, 'sine', 300);
+  };
+  sfx.clawGrab = function () {
+    var c = soundStart(); if (!c) return;
+    tone(c, 300, 0, 0.08, 0.30, 'triangle', 430);
+  };
+  sfx.clawSlip = function () {
+    var c = soundStart(); if (!c) return;
+    tone(c, 720, 0, 0.18, 0.22, 'sine', 190);
+    tone(c, 210, 0.20, 0.20, 0.24, 'triangle', 140);
+  };
+
+  function clawImgHTML(word, cls) {
+    var it = findByWord(word);
+    return (it && it.img && ART[it.img]) ? artHTML(it.img, cls || 'claw-slot-img', baseWord(word)) : '';
+  }
+  function clawPron(word) {
+    var it = findByWord(word);
+    return (it && it.p) ? '[' + it.p + ']' : '';
+  }
+  function clawLeft() {
+    return Math.max(0, clawGame.pool.length - clawGame.picked.length);
+  }
+  function clawWinMetrics() {
+    var win = $('clawWindow');
+    if (!win) return { w: 0, h: 0 };
+    var r = win.getBoundingClientRect();
+    return { w: r.width, h: r.height };
+  }
+
+  /* 창 안에 캡슐을 쌓을 자리 — 폰 50px 안팎의 작은 캡슐이 바닥에 자연스럽게 수북이 쌓입니다.
+     · 아래 줄부터 채우고, 윗줄은 반 칸씩 어긋나게
+     · 줄끼리 살짝 겹치고 자리·기울기에 작은 우연을 줘서 진짜 뽑기통처럼
+     · 위쪽 빈 공간은 넉넉히 남겨 집게가 길게 내려갑니다 */
+  function clawLayout(words) {
+    var m = clawWinMetrics();
+    var n = words.length, out = [];
+    if (!n || !m.w || !m.h) return out;
+    var top = 32, bottom = 10;
+    var availH = Math.max(40, m.h - top - bottom);
+    var d = Math.max(38, Math.min(84, m.w * 0.15));   /* 폰 ~50px · 패드/PC ~84px */
+    var per = Math.max(2, Math.floor((m.w - 8) / d));
+    var rows = Math.ceil(n / per);
+    var guard = 0;
+    while (guard++ < 10) {
+      var pileH = d * (1 + (rows - 1) * 0.8);
+      if (pileH <= availH) break;
+      d = Math.max(26, d * 0.9);
+      per = Math.max(2, Math.floor((m.w - 8) / d));
+      rows = Math.ceil(n / per);
+    }
+    var step = Math.min(d * 1.02, (m.w - 8) / per);
+    for (var i = 0; i < n; i++) {
+      var row = Math.floor(i / per);
+      var col = i % per;
+      var inRow = Math.min(per, n - row * per);
+      var rowStep = (row === 0) ? step : step * 0.94;        /* 윗줄은 조금 좁게 */
+      var rowW = rowStep * (inRow - 1);
+      var startX = (m.w - rowW) / 2;
+      if (row % 2 === 1 && inRow === per) startX += step * 0.5;   /* 반 칸씩 어긋나게 (가득 찬 줄만) */
+      if (startX + rowW > m.w - 4) startX = m.w - 4 - rowW;
+      if (startX < 4) startX = 4;
+      var h1 = ((i * 37) % 7) / 6 - 0.5;                      /* -0.5 ~ 0.5 */
+      var h2 = ((i * 53) % 7) / 6 - 0.5;
+      var h3 = ((i * 17) % 5) / 4;                            /* 0 ~ 1 */
+      var x = startX + col * rowStep + h1 * d * 0.22;
+      x = Math.max(d / 2 + 3, Math.min(m.w - d / 2 - 3, x));
+      var y = m.h - bottom - d / 2 - row * (d * 0.74) + h2 * d * 0.16 - h3 * 2;
+      out.push({
+        w: words[i], x: x, y: y, d: d, tilt: ((i * 29) % 15) - 7,
+        scale: 0.96 + h3 * 0.07
+      });
+    }
+    return out;
+  }
+
+  function clawRenderCaps() {
+    var g = clawGame, box = $('clawCaps');
+    if (!box) return;
+    box.innerHTML = '';
+    g.caps = [];
+    var live = g.pool.filter(function (w) { return g.picked.indexOf(w) < 0; });
+    clawLayout(live).forEach(function (s, i) {
+      var el = document.createElement('div');
+      el.className = 'claw-cap';
+      var dd = Math.round(s.d * (s.scale || 1));
+      el.style.width = dd + 'px';
+      el.style.height = dd + 'px';
+      el.style.left = s.x + 'px';
+      el.style.top = s.y + 'px';
+      el.style.setProperty('--cap', CLAW_COLORS[i % CLAW_COLORS.length]);
+      el.style.setProperty('--d', dd + 'px');
+      el.innerHTML = clawImgHTML(s.w, 'claw-cap-img') ||
+        '<span class="claw-letter">' + esc(baseWord(s.w).charAt(0)) + '</span>';
+      var pic = el.firstChild;
+      if (pic && pic.style) pic.style.transform = 'rotate(' + (s.tilt || 0) + 'deg)';
+      box.appendChild(el);
+      g.caps.push({ w: s.w, el: el, x: s.x, y: s.y, d: dd, taken: false });
+    });
+  }
+
+  function clawRenderSlots() {
+    var g = clawGame, box = $('clawSlots');
+    if (box) {
+      var html = '';
+      for (var i = 0; i < g.pool.length; i++) {
+        if (g.picked[i]) {
+          html += '<div class="claw-slot filled">' + clawImgHTML(g.picked[i], 'claw-slot-img') +
+            '<span class="claw-slot-word">' + esc(baseWord(g.picked[i])) + '</span></div>';
+        } else {
+          html += '<div class="claw-slot" aria-hidden="true"></div>';
+        }
+      }
+      box.innerHTML = html;
+    }
+    var t = $('clawShelfTitle');
+    if (t) t.innerHTML = '내가 뽑은 단어 (<b>' + g.picked.length + '</b> / ' + g.pool.length + ')';
+  }
+
+  function clawSyncGo() {
+    var b = $('clawGo');
+    if (!b) return;
+    b.disabled = clawGame.busy || clawLeft() <= 0;
+    b.textContent = clawGame.busy ? '뽑는 중' : (clawLeft() > 0 ? '뽑기!' : '끝!');
+  }
+
+  function clawUpdateMeta() {
+    var g = clawGame;
+    var pill = $('clawSourcePill');
+    if (pill) {
+      pill.textContent = g.src === 'basket'
+        ? '2단계 단어 ' + g.pool.length + '개로 놀이 중'
+        : '/' + state.jamo + '/ 단어 ' + g.pool.length + '개로 준비했어요';
+    }
+    var sc = $('clawScore'); if (sc) sc.textContent = String(g.picked.length);
+    var go = $('clawGoal'); if (go) go.textContent = String(g.pool.length);
+    var tw = $('clawToggleWord');
+    if (tw) {
+      tw.setAttribute('aria-pressed', String(g.hideWord));
+      tw.textContent = g.hideWord ? '글자 보기' : '글자 숨기기';
+    }
+    var root = $('gameClaw');
+    if (root) root.classList.toggle('hide-word', g.hideWord);
+    var notice = $('clawNotice');
+    if (notice) {
+      var auto = g.src !== 'basket' && !g.basketCount;
+      notice.hidden = !auto;
+      var nt = $('clawNoticeText');
+      if (nt && auto) {
+        nt.textContent = '2단계에서 담은 단어가 없어 /' + state.jamo + '/ 단어 ' + g.pool.length +
+          '개로 준비했어요. 단어를 담으면 그 단어로 놀이해요.';
+      }
+    }
+    clawSyncGo();
+  }
+
+  function clawCancel() {
+    clawGame.token++;
+    clawGame.timers.forEach(function (id) { clearTimeout(id); });
+    clawGame.timers = [];
+  }
+  function clawStep(fn, ms) {
+    var tok = clawGame.token;
+    var id = setTimeout(function () {
+      if (tok !== clawGame.token) return;
+      fn();
+    }, ms);
+    clawGame.timers.push(id);
+  }
+
+  function clawSetX(ratio, instant) {
+    var g = clawGame;
+    g.x = Math.max(0.05, Math.min(0.95, ratio));
+    var t = $('clawTrolley');
+    if (!t) return;
+    t.classList.toggle('moving', !instant);
+    t.style.left = (g.x * 100).toFixed(2) + '%';
+  }
+  function clawMoveStep(dir) {
+    var m = clawWinMetrics();
+    if (!m.w) return;
+    clawSetX(clawGame.x + dir * (52 / m.w), false);
+    sfx.clawMove();
+  }
+  function clawMoveTo(clientX) {
+    var win = $('clawWindow');
+    if (!win) return;
+    var r = win.getBoundingClientRect();
+    clawSetX((clientX - r.left) / (r.width || 1), false);
+  }
+  function clawSetDrop(px, ms) {
+    var rope = $('clawRope'), gw = $('clawGrabWrap');
+    var sec = ((ms || 0) / 1000) + 's';
+    var v = Math.max(0, Math.round(px));
+    if (rope) { rope.style.transitionDuration = sec; rope.style.height = (v + 22) + 'px'; }
+    if (gw) { gw.style.transitionDuration = sec; gw.style.transform = 'translateY(' + v + 'px)'; }
+  }
+  function clawGrabTip() {
+    var tip = $('clawTip'), win = $('clawWindow');
+    if (!tip || !win) return null;
+    var t = tip.getBoundingClientRect(), w = win.getBoundingClientRect();
+    return { x: t.left - w.left + t.width / 2, y: t.top - w.top + t.height / 2 };
+  }
+  function clawFloat(text, warn) {
+    var el = $('clawFloat');
+    if (!el) return;
+    el.textContent = text;
+    el.classList.remove('show');
+    void el.offsetWidth;
+    el.classList.add('show');
+    el.classList.toggle('warn', !!warn);
+    if (clawGame.floatTimer) clearTimeout(clawGame.floatTimer);
+    clawGame.floatTimer = setTimeout(function () { el.classList.remove('show'); }, 2000);
+  }
+
+  function clawShowCard(word) {
+    clawGame.cardWord = word;
+    var card = $('clawModalCard');
+    if (card) {
+      card.innerHTML =
+        '<span class="claw-modal-badge">🕹️ 뽑았다!</span>' +
+        '<div class="claw-modal-pic">' + (clawImgHTML(word, 'claw-modal-img') ||
+          '<span class="claw-letter">' + esc(baseWord(word).charAt(0)) + '</span>') + '</div>' +
+        '<div class="claw-modal-word" id="clawModalWord">' + esc(baseWord(word)) + '</div>' +
+        '<div class="claw-modal-pron">' + esc(clawPron(word)) + '</div>' +
+        '<p class="claw-modal-tip">그림을 보며 크게 따라 말해 보세요!</p>' +
+        '<div class="claw-modal-actions"><button class="btn btn-primary" type="button" id="clawNext">계속하기 →</button></div>';
+      card.classList.remove('show');
+      void card.offsetWidth;
+      card.classList.add('show');
+      var nb = $('clawNext');
+      if (nb) nb.addEventListener('click', clawNext);
+    }
+    var modal = $('clawModal');
+    if (modal) modal.hidden = false;
+  }
+  function clawHideModal() {
+    var modal = $('clawModal');
+    if (modal) modal.hidden = true;
+  }
+  function clawNext() {
+    clawHideModal();
+    clawGame.cardWord = '';
+    if (clawLeft() <= 0) clawFinish();
+  }
+  function clawRenderReview() {
+    var g = clawGame, list = $('clawReviewList');
+    if (list) {
+      list.innerHTML = g.picked.map(function (w) {
+        return '<div class="bk-card"><div class="bk-card-pic">' + clawImgHTML(w, 'claw-rev-img') + '</div>' +
+          '<div class="bk-card-word">' + esc(baseWord(w)) + '</div>' +
+          '<div class="bk-card-pron">' + esc(clawPron(w)) + '</div></div>';
+      }).join('');
+    }
+    var t = $('clawReviewTitle');
+    if (t) t.textContent = '🕹️ 뽑은 단어 (' + g.picked.length + '개) 전체 복습';
+  }
+  function clawFinish() {
+    var g = clawGame;
+    g.done = true;
+    var done = $('clawDone'); if (done) done.hidden = false;
+    var rev = $('clawReview'); if (rev) rev.hidden = false;
+    clawRenderReview();
+    sfx.win();
+    clawSyncGo();
+  }
+
+  function clawTry() {
+    var g = clawGame;
+    if (g.busy || g.done || !g.pool.length) return;
+    var live = g.caps.filter(function (c) { return !c.taken && c.el; });
+    if (!live.length) return;
+    var m = clawWinMetrics();
+    if (!m.w) return;
+    soundUnlock();
+    g.busy = true;
+    clawSyncGo();
+    /* 집게 X에서 닿는 캡슐 중 가장 위(수북이 쌓인 윗줄)에 있는 것을 집고,
+       닿는 게 없으면 가장 가까운 캡슐을 집습니다 */
+    var clawX = g.x * m.w;
+    var reach = 16;
+    var near = live.filter(function (c) { return Math.abs(c.x - clawX) <= c.d / 2 + reach; });
+    var target;
+    if (near.length) {
+      near.sort(function (a, b) {
+        if (Math.abs(a.y - b.y) > 6) return a.y - b.y;
+        return Math.abs(a.x - clawX) - Math.abs(b.x - clawX);
+      });
+      target = near[0];
+    } else {
+      target = live[0];
+      var best = 1e9;
+      live.forEach(function (c) {
+        var dd = Math.abs(c.x - clawX);
+        if (dd < best) { best = dd; target = c; }
+      });
+    }
+    clawSetX(target.x / m.w, false);
+    sfx.clawMove();
+    clawStep(function () { clawDescend(target, m); }, 440);
+  }
+
+  function clawDescend(target, m) {
+    var drop = Math.max(6, Math.min(m.h - 132, target.y - 78));
+    clawSetDrop(drop, 470);
+    sfx.clawDown();
+    clawStep(function () {
+      var grab = $('clawGrab');
+      if (grab) grab.classList.add('closed');
+      sfx.clawGrab();
+      clawStep(function () { clawAttach(target); }, 200);
+    }, 480);
+  }
+
+  function clawAttach(cap) {
+    var wrap = $('clawGrabWrap');
+    if (!wrap || !cap.el) return;
+    var el = cap.el;
+    wrap.appendChild(el);
+    el.style.transition = 'none';
+    el.style.left = '41px';
+    el.style.top = '66px';
+    el.style.transform = 'translate(-50%,-50%)';
+    el.classList.add('held');
+    var g = clawGame;
+    var fail = g.failStreak >= 2 ? false : Math.random() < CLAW_DROP_CHANCE;
+    clawStep(function () { clawLift(cap, fail); }, 110);
+  }
+
+  function clawLift(cap, fail) {
+    clawSetDrop(10, 560);
+    if (!fail) {
+      clawStep(function () { clawPullUp(cap); }, 580);
+      return;
+    }
+    /* 아깝게 툭 떨어지는 연출 */
+    clawStep(function () {
+      var gw = $('clawGrabWrap');
+      if (gw) gw.classList.add('shake');
+      sfx.clawSlip();
+    }, 270);
+    clawStep(function () {
+      var gw = $('clawGrabWrap');
+      if (gw) gw.classList.remove('shake');
+      clawDropBack(cap);
+    }, 580);
+  }
+
+  function clawDropBack(cap) {
+    var g = clawGame, box = $('clawCaps');
+    var grab = $('clawGrab');
+    if (grab) grab.classList.remove('closed');
+    clawSetDrop(0, 260);
+    if (box && cap.el) {
+      var el = cap.el;
+      box.appendChild(el);
+      el.style.transition = 'none';
+      el.style.left = cap.x + 'px';
+      el.style.top = cap.y + 'px';
+      el.style.transform = 'translate(-50%,-50%)';
+      el.classList.remove('held');
+      el.classList.add('falling');
+      setTimeout(function () { el.classList.remove('falling'); }, 560);
+    }
+    g.failStreak++;
+    g.busy = false;
+    clawSyncGo();
+    clawFloat('아깝다! 툭 떨어졌어요. 다시 뽑아봐요!', true);
+  }
+
+  function clawPullUp(cap) {
+    var g = clawGame;
+    var grab = $('clawGrab');
+    if (grab) grab.classList.remove('closed');
+    sfx.open();
+    clawStep(function () {
+      if (cap.el) cap.el.classList.add('pop');
+    }, 40);
+    clawStep(function () {
+      if (cap.el && cap.el.parentNode) cap.el.parentNode.removeChild(cap.el);
+      cap.taken = true;
+      cap.el = null;
+      g.failStreak = 0;
+      g.picked.push(cap.w);
+      clawSetDrop(0, 240);
+      clawRenderSlots();
+      clawUpdateMeta();
+      g.busy = false;
+      clawSyncGo();
+      clawShowCard(cap.w);
+    }, 360);
+  }
+
+  function clawReset() {
+    var g = clawGame;
+    clawCancel();
+    g.picked = [];
+    g.failStreak = 0;
+    g.done = false;
+    g.busy = false;
+    g.cardWord = '';
+    clawHideModal();
+    var done = $('clawDone'); if (done) done.hidden = true;
+    var rev = $('clawReview'); if (rev) rev.hidden = true;
+    var grab = $('clawGrab'); if (grab) grab.classList.remove('closed');
+    var gw = $('clawGrabWrap'); if (gw) gw.classList.remove('shake');
+    clawSetDrop(0, 0);
+    clawSetX(0.5, true);
+    clawRenderCaps();
+    clawRenderSlots();
+    clawUpdateMeta();
+  }
+
+  function clawSetup(force) {
+    if (!$('gameClaw')) return;
+    var sig = cardSig();
+    if (!force && clawGame.sig === sig && clawGame.pool.length) {
+      clawUpdateMeta();
+      return;
+    }
+    var pick = catchPickPool();   /* 담은 단어가 있으면 개수 상한 없이 그대로, 없으면 목표 소리 6개 */
+    clawGame.sig = sig;
+    clawGame.pool = pick.words;
+    clawGame.src = pick.src;
+    clawGame.basketCount = pick.basketCount;
+    clawReset();
+  }
+
+  /* 탭을 열 때 — 창 크기가 바뀌었을 수 있으니 남은 캡슐을 다시 쌓습니다 */
+  function clawOpen() {
+    clawSetup(false);
+    if (!clawGame.pool.length) clawSetup(true);
+    clawCancel();
+    clawGame.busy = false;
+    clawRenderCaps();
+    clawRenderSlots();
+    clawSetDrop(0, 0);
+    var grab = $('clawGrab'); if (grab) grab.classList.remove('closed');
+    clawUpdateMeta();
+    var done = $('clawDone'); if (done) done.hidden = !clawGame.done;
+  }
+
+  /* 다른 게임으로 넘어갈 때 — 진행 중이던 집게를 안전하게 되돌립니다 */
+  function clawPause() {
+    var g = clawGame;
+    clawCancel();
+    g.busy = false;
+    if (g.cardWord) { clawHideModal(); g.cardWord = ''; }
+    var grab = $('clawGrab'); if (grab) grab.classList.remove('closed');
+    var gw = $('clawGrabWrap'); if (gw) gw.classList.remove('shake');
+    clawSetDrop(0, 0);
+    if (!g.done) {
+      clawRenderCaps();
+      clawRenderSlots();
+    }
+    clawSyncGo();
+  }
+
+  function wireClaw() {
+    var go = $('clawGo');
+    if (go) go.addEventListener('click', function () { clawTry(); });
+
+    /* ◀ ▶ — 누르고 있으면 계속 움직여요 */
+    function holdBtn(btn, dir) {
+      if (!btn) return;
+      var timer = 0;
+      function stop() { if (timer) { clearInterval(timer); timer = 0; } }
+      btn.addEventListener('pointerdown', function (e) {
+        e.preventDefault();
+        clawMoveStep(dir);
+        stop();
+        timer = setInterval(function () { clawMoveStep(dir); }, 110);
+      });
+      ['pointerup', 'pointerleave', 'pointercancel', 'blur'].forEach(function (ev) {
+        btn.addEventListener(ev, stop);
+      });
+      btn.addEventListener('click', function (e) {
+        if (e.detail === 0) clawMoveStep(dir);   /* 키보드로 눌렀을 때 */
+      });
+    }
+    holdBtn($('clawLeft'), -1);
+    holdBtn($('clawRight'), 1);
+
+    /* 유리창 안 터치·드래그로 집게 옮기기 */
+    var win = $('clawWindow');
+    if (win) {
+      var dragging = false;
+      win.addEventListener('pointerdown', function (e) {
+        if (clawGame.busy) return;
+        dragging = true;
+        if (win.setPointerCapture) { try { win.setPointerCapture(e.pointerId); } catch (err) {} }
+        clawMoveTo(e.clientX);
+      });
+      win.addEventListener('pointermove', function (e) {
+        if (!dragging || clawGame.busy) return;
+        clawMoveTo(e.clientX);
+      });
+      ['pointerup', 'pointercancel'].forEach(function (ev) {
+        win.addEventListener(ev, function () { dragging = false; });
+      });
+    }
+
+    /* 글자 숨기기/보기 — 아이폰 사파리는 다시 그려야 즉시 반영됩니다 */
+    var tw = $('clawToggleWord');
+    if (tw) {
+      tw.addEventListener('click', function () {
+        clawGame.hideWord = !clawGame.hideWord;
+        store.set('claw', { hideWord: clawGame.hideWord });
+        clawUpdateMeta();
+        clawRenderSlots();
+        if (clawGame.cardWord) clawShowCard(clawGame.cardWord);
+        if (clawGame.done) clawRenderReview();
+      });
+    }
+
+    [$('clawAgain'), $('clawDoneAgain')].forEach(function (b) {
+      if (b) b.addEventListener('click', function () { clawReset(); });
+    });
+
+    /* PC 키보드 — ←/→ 집게, Space·Enter 뽑기 */
+    document.addEventListener('keydown', function (e) {
+      if (gameTab !== 'claw') return;
+      var tag = (e.target && e.target.tagName || '').toLowerCase();
+      if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+      if (e.key === 'ArrowLeft') { e.preventDefault(); clawMoveStep(-1); return; }
+      if (e.key === 'ArrowRight') { e.preventDefault(); clawMoveStep(1); return; }
+      if (e.key === 'Enter' && e.target && e.target.tagName === 'BUTTON') return;
+      if (e.key === ' ' || e.key === 'Spacebar' || e.key === 'Enter') {
+        var modal = $('clawModal');
+        e.preventDefault();
+        if (modal && !modal.hidden) clawNext();
+        else clawTry();
+      }
+    });
+
+    /* 화면 크기가 바뀌면 캡슐을 다시 쌓습니다 */
+    var rt = 0;
+    window.addEventListener('resize', function () {
+      if (gameTab !== 'claw' || clawGame.busy) return;
+      if (rt) clearTimeout(rt);
+      rt = setTimeout(function () {
+        if (gameTab !== 'claw' || clawGame.busy) return;
+        clawRenderCaps();
+        clawRenderSlots();
+        clawSetX(clawGame.x, true);
+      }, 180);
+    });
+  }
+
+  /* ---------- 게임 전환 (카드 뒤집기 ↔ 행운의 룰렛 ↔ 럭키박스 ↔ 주사위 보드 ↔ 단어 받기 ↔ 단어 뽑기) ----------
      게임을 더하려면 ① 알약 버튼(data-game) ② 패널(data-game-panel) ③ 아래 GAME_INIT 항목만 더하면 됩니다. */
-  var GAME_PANELS = { card: 'viewCard', roulette: 'gameRoulette', lucky: 'gameLucky', dice: 'gameDice', catch: 'gameCatch' };
+  var GAME_PANELS = { card: 'viewCard', roulette: 'gameRoulette', lucky: 'gameLucky', dice: 'gameDice', catch: 'gameCatch', claw: 'gameClaw' };
   var GAME_INIT = {
     card: function () {
       /* 담은 단어·목표 소리가 바뀌었으면 새 판을 준비합니다 */
@@ -6267,12 +7152,14 @@ var NYONG_CHAR = {
     roulette: function () { rouletteSetup(false); },
     lucky: function () { luckySetup(false); },
     dice: function () { diceSetup(false); },
-    catch: function () { catchSetup(false); }
+    catch: function () { catchSetup(false); },
+    claw: function () { clawOpen(); }
   };
 
   function showGame(name, scroll) {
     var next = GAME_PANELS[name] ? name : 'card';
     if (next !== 'catch' && catchGame.running) catchPause();
+    if (next !== 'claw' && gameTab === 'claw') clawPause();
     gameTab = next;
     Array.prototype.forEach.call(document.querySelectorAll('[data-game]'), function (b) {
       b.setAttribute('aria-selected', String(b.getAttribute('data-game') === gameTab));
@@ -6540,6 +7427,7 @@ var NYONG_CHAR = {
     wireLucky();
     wireDice();
     wireCatch();
+    wireClaw();
   }
 
   /* ---------- 시작 ---------- */
@@ -6614,6 +7502,11 @@ var NYONG_CHAR = {
     /* 속도는 저장값을 되살리지 않고 늘 첫 칸 ‘느리게’부터 */
     catchGame.speed = 'slow';
     catchSetup(true);
+
+    /* 🕹️ 단어 뽑기 — 글자 숨기기 설정만 이어받습니다 */
+    var savedClaw = store.get('claw', {});
+    if (typeof savedClaw.hideWord === 'boolean') clawGame.hideWord = savedClaw.hideWord;
+    clawSetup(true);
 
     /* 앱을 열면 늘 첫 번째 탭(연습 단어 & 워크시트)과 첫 번째 게임(🃏 카드 뒤집기)부터 보여 줍니다 */
     gameTab = 'card';
