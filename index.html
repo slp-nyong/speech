@@ -1409,9 +1409,13 @@ html.ticket-ok #lockOverlay{display:none}
 .claw-view{display:flex;flex-direction:column;gap:12px}
 .claw-hero{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center}
 .claw-ribbon{
-  display:inline-flex;align-items:center;gap:6px;background:#F9DE9A;border:2.5px solid var(--ink);
-  border-radius:999px;padding:4px 18px;font-size:12.5px;font-weight:900;letter-spacing:-.2px;
-  box-shadow:0 3px 0 rgba(58,42,33,.14);
+  display:inline-flex;align-items:center;gap:4px;background:#F9DE9A;border:1.5px solid #3A2A21;
+  border-radius:999px;padding:3px 10px;font-size:10.5px;font-weight:900;letter-spacing:-.1px;
+  line-height:1.3;box-shadow:0 2px 0 rgba(58,42,33,.10);margin-bottom:3px;
+}
+/* 넓은 화면(패드·PC)은 제목이 더 크므로 배지도 한 단계만 키워 균형을 맞춥니다 */
+@media (min-width:768px){
+  .claw-ribbon{font-size:11.5px;padding:3px 12px}
 }
 .claw-title{position:relative;display:inline-block;font-size:clamp(30px,7.6vw,44px);font-weight:900;letter-spacing:-2.2px;line-height:1.08}
 .claw-title .t1{color:#F2705C}
@@ -6628,23 +6632,26 @@ var NYONG_CHAR = {
     floatTimer: 0
   };
 
-  /* 집게·캡슐·떨어짐 효과음 — 기존 Web Audio(soundStart·tone)를 그대로 씁니다 */
+  /* 집게·캡슐·떨어짐 효과음 — 기존 Web Audio(soundStart·tone)를 그대로 씁니다.
+     아이폰 스피커에서도 들리도록 다른 게임 효과음과 같은 크기(0.35~0.42)·길이(0.07초 이상)로 맞췄습니다.
+     (2026-12-03: 0.16·0.05초라 아이폰에서 거의 안 들리던 것을 올렸습니다) */
   sfx.clawMove = function () {
     var c = soundStart(); if (!c) return;
-    tone(c, 880, 0, 0.05, 0.16, 'triangle');
+    tone(c, 880, 0, 0.09, 0.38, 'triangle');
   };
   sfx.clawDown = function () {
     var c = soundStart(); if (!c) return;
-    tone(c, 540, 0, 0.36, 0.16, 'sine', 300);
+    tone(c, 540, 0, 0.34, 0.40, 'sine', 300);
   };
   sfx.clawGrab = function () {
     var c = soundStart(); if (!c) return;
-    tone(c, 300, 0, 0.08, 0.30, 'triangle', 430);
+    tone(c, 300, 0, 0.10, 0.42, 'triangle', 470);
+    tone(c, TONE.E6, 0.09, 0.10, 0.30, 'sine');
   };
   sfx.clawSlip = function () {
     var c = soundStart(); if (!c) return;
-    tone(c, 720, 0, 0.18, 0.22, 'sine', 190);
-    tone(c, 210, 0.20, 0.20, 0.24, 'triangle', 140);
+    tone(c, 720, 0, 0.18, 0.36, 'sine', 190);
+    tone(c, 210, 0.20, 0.20, 0.38, 'triangle', 140);
   };
 
   function clawImgHTML(word, cls) {
@@ -6837,11 +6844,15 @@ var NYONG_CHAR = {
     clawSetX(clawGame.x + dir * (52 / m.w), false);
     sfx.clawMove();
   }
+  /* 드래그로 옮길 때도 이동 소리 — 손가락을 따라오는 느낌이 나도록 90ms에 한 번만 울립니다 */
+  var clawMoveSfxAt = 0;
   function clawMoveTo(clientX) {
     var win = $('clawWindow');
     if (!win) return;
     var r = win.getBoundingClientRect();
     clawSetX((clientX - r.left) / (r.width || 1), false);
+    var now = Date.now();
+    if (now - clawMoveSfxAt >= 90) { clawMoveSfxAt = now; sfx.clawMove(); }
   }
   function clawSetDrop(px, ms) {
     var rope = $('clawRope'), gw = $('clawGrabWrap');
@@ -7209,8 +7220,11 @@ var NYONG_CHAR = {
       if (!btn) return;
       var timer = 0;
       function stop() { if (timer) { clearInterval(timer); timer = 0; } }
+      /* 아이폰 사파리 — 이 버튼을 누른 손가락 안에서 오디오 잠금을 먼저 풉니다 */
+      btn.addEventListener('touchstart', function () { soundUnlock(); }, { passive: true });
       btn.addEventListener('pointerdown', function (e) {
         e.preventDefault();
+        soundUnlock();
         clawMoveStep(dir);
         stop();
         timer = setInterval(function () { clawMoveStep(dir); }, 110);
@@ -7229,7 +7243,10 @@ var NYONG_CHAR = {
     var win = $('clawWindow');
     if (win) {
       var dragging = false;
+      /* 유리창을 처음 만지는 순간에도 오디오 잠금을 풀어 둡니다 */
+      win.addEventListener('touchstart', function () { soundUnlock(); }, { passive: true });
       win.addEventListener('pointerdown', function (e) {
+        soundUnlock();
         if (clawGame.busy || clawGame.done) return;
         /* 완료 화면의 버튼은 그대로 눌리도록 — 포인터 캡처가 클릭을 가로채지 않게 합니다 */
         if (e.target && e.target.closest && e.target.closest('button')) return;
