@@ -427,8 +427,9 @@ main{display:flex;flex-direction:column;gap:18px;min-width:0}
 .basket-item .thumb svg,.basket-item .thumb img{width:100%;height:100%;object-fit:contain}
 .basket-item .thumb .lp{font-size:13px;font-weight:900;color:var(--ink-2)}
 .basket-item .txt{flex:1;min-width:0}
-.basket-item .txt b{display:block;font-size:13px;font-weight:900;letter-spacing:-.2px}
-.basket-item .txt span{font-size:10.5px;color:var(--ink-3);font-weight:700}
+.basket-item .txt{flex:1;min-width:0}
+.basket-item .txt b{display:block;font-size:13px;font-weight:900;letter-spacing:-.2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.basket-item .txt span{display:block;font-size:10.5px;color:var(--ink-3);font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .basket-item button{width:24px;height:24px;border-radius:50%;border:2px solid var(--edge);color:var(--ink-3);font-size:13px;font-weight:900;display:grid;place-items:center;line-height:1}
 .basket-item button:hover{border-color:var(--rose);color:var(--rose)}
 .basket-empty{font-size:12.5px;color:var(--ink-3);background:#FFFDF9;border:2px dashed var(--edge);border-radius:12px;padding:14px 12px;text-align:center;line-height:1.5}
@@ -631,6 +632,7 @@ main{display:flex;flex-direction:column;gap:18px;min-width:0}
   box-shadow:0 10px 30px -12px rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;z-index:80;max-width:88vw;text-align:center
 }
 .toast.on{opacity:1;transform:translate(-50%,0)}
+.toast.act{pointer-events:auto}
 .mobilebar{
   display:none;position:fixed;left:12px;right:12px;bottom:12px;z-index:60;
   background:var(--ink);color:#FFF6E9;border-radius:18px;padding:9px 10px 9px 16px;
@@ -692,6 +694,131 @@ main{display:flex;flex-direction:column;gap:18px;min-width:0}
 
 @media (max-width:420px){
   .word-grid{grid-template-columns:repeat(3,1fr)}
+}
+
+/* ==========================================================
+   2026-12-03 추가 기능 — 단어 묶음 저장 · ⭕/🔺 체크 · ❓ 사용법
+   ========================================================== */
+
+/* 상단 ❓ 사용법 버튼 */
+.help-btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;flex:none;
+  border:2px solid var(--edge);background:#fff;color:var(--ink-2);
+  border-radius:999px;padding:7px 13px;font-size:12.5px;font-weight:900;letter-spacing:-.2px;
+  box-shadow:2px 2px 0 rgba(58,42,33,.10);
+}
+.help-btn:hover{border-color:var(--ink);color:var(--ink);background:var(--cream)}
+.help-btn .hb-q{display:inline-flex;align-items:center;justify-content:center;font-size:13.5px;font-weight:900;line-height:1;letter-spacing:0}
+
+/* 바구니 — ⭕/🔺 요약과 ‘🔺만 보기’ */
+.bmark-row{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin:9px 0 0}
+.bm-pill{display:inline-flex;align-items:center;gap:4px;border:2px solid var(--edge-2);background:#FFFDFA;border-radius:999px;padding:3px 9px;font-size:11px;font-weight:800;color:var(--ink-2);white-space:nowrap}
+.bm-pill b{font-size:11.5px;font-weight:900;color:var(--ink)}
+.bm-pill.ok{border-color:#CFE0BE;background:#F8FBF4}
+.bm-pill.redo{border-color:#EBC48C;background:#FFF7EC}
+.bm-filter{margin-left:auto;border:2px solid var(--edge);background:#fff;border-radius:999px;padding:3px 9px;font-size:11px;font-weight:900;color:var(--ink-2);white-space:nowrap}
+.bm-filter[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#FFF6E9}
+
+.basket-item .marks{display:flex;gap:2px;flex:none}
+.basket-item .mk{width:26px;height:26px;padding:0;border-radius:50%;border:2px solid var(--edge-2);background:#fff;display:inline-flex;align-items:center;justify-content:center;line-height:0;color:var(--ink-3);opacity:.6;transition:opacity .12s,background .12s,border-color .12s,color .12s}
+.basket-item .mk .mk-ic{width:14px;height:14px;display:block;flex:none}
+.basket-item .mk:hover{opacity:1;border-color:var(--ink-3)}
+.basket-item .mk.mk-ok[aria-pressed="true"]{background:#EAF3E2;border-color:#7FA45C;color:#4E7A32;opacity:1;box-shadow:0 0 0 2px #DCEBD0}
+.basket-item .mk.mk-redo[aria-pressed="true"]{background:#FFF0DA;border-color:#D8912F;color:#C0731C;opacity:1;box-shadow:0 0 0 2px #F8E2BE}
+.basket-item.mark-ok{background:#F9FCF5;border-color:#D8E6CA}
+.basket-item.mark-redo{background:#FFF9F0;border-color:#EBC48C}
+
+/* 자주 쓰는 묶음 저장 */
+.set-tools{margin-top:2px;border-top:2px dashed var(--edge);padding-top:10px}
+.set-save{display:flex;flex-direction:column;gap:6px}
+.set-name{width:100%;box-sizing:border-box;border:2px solid var(--edge);border-radius:11px;padding:8px 10px;font-size:12.5px;font-weight:700;background:#fff}
+.set-name:focus{border-color:var(--ink);outline:none}
+.set-name::placeholder{color:#BBA795;font-weight:600}
+.set-save-btn{background:#FFF6E9;border-color:var(--ink);padding:8px 10px;font-size:12.5px}
+.set-save-btn:hover{background:var(--cream)}
+.set-list{display:flex;flex-direction:column;gap:5px;margin-top:8px;max-height:178px;overflow:auto}
+.set-empty{font-size:11px;color:var(--ink-3);font-weight:700;line-height:1.45;background:#FFFDF9;border:2px dashed var(--edge);border-radius:10px;padding:9px 10px}
+.set-chip{display:flex;align-items:center;gap:5px}
+.set-load{flex:1;min-width:0;display:flex;align-items:baseline;gap:6px;text-align:left;border:2px solid var(--edge-2);border-radius:11px;padding:7px 9px;background:#FFFDFA}
+.set-load:hover{border-color:var(--primary);background:#FFF7EF}
+.set-chip .sc-name{font-size:12px;font-weight:900;letter-spacing:-.2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.set-chip .sc-meta{font-size:10px;font-weight:800;color:var(--ink-3);flex:none;margin-left:auto}
+.set-del{width:26px;height:26px;flex:none;border-radius:50%;border:2px solid var(--edge);color:var(--ink-3);font-size:13px;font-weight:900;display:grid;place-items:center;line-height:1;background:#fff}
+.set-del:hover{border-color:var(--rose);color:var(--rose)}
+.set-del.armed{background:var(--rose);border-color:var(--rose);color:#fff}
+.set-note{margin-top:6px;font-size:10.5px;color:var(--ink-3);font-weight:700;line-height:1.4}
+
+/* 연습지 — 🔺 다시 연습 표시 (흑백 인쇄에서도 보이게) */
+.redo-tag{display:inline-flex;align-items:center;justify-content:center;gap:3px;border:1.1pt solid var(--ink);border-radius:999px;background:#fff;color:var(--ink);padding:.6mm 1.7mm;font-size:6.6pt;font-weight:900;letter-spacing:-.1pt;line-height:1;white-space:nowrap;box-sizing:border-box}
+.redo-tag .rt-ic{width:1.02em;height:auto;flex:0 0 auto;display:block;color:#B4571F}
+.sheet.mono .redo-tag .rt-ic{color:var(--ink)}
+.rcard{position:relative}
+.rcard .redo-tag{position:absolute;top:1.4mm;right:1.6mm;z-index:2;box-shadow:0 0 0 .8mm #fff}
+.rcard.is-redo{border-style:dashed;border-color:#B98A55}
+.wrow .redo-tag{font-size:6.8pt}
+.bcell.is-redo{border-color:#B98A55;border-style:dashed}
+.bcell .redo-tag{position:absolute;top:1mm;right:1.2mm;padding:.2mm 1.1mm;font-size:6pt;border-width:1pt}
+.bcell .redo-tag .rt-ic{width:.9em}
+.sh-redo-note{display:flex;align-items:center;gap:2mm;font-size:7.8pt;font-weight:800;color:#6B5546}
+.sh-redo-note .redo-tag{font-size:6.8pt}
+
+/* 모바일 — ‘오늘 연습한 단어’ 서랍 */
+.bdrawer{position:fixed;inset:0;z-index:860;display:flex;align-items:flex-end;justify-content:center}
+.bdrawer[hidden]{display:none !important}
+.bdrawer-bg{position:absolute;inset:0;background:rgba(58,42,33,.42)}
+.bdrawer-card{position:relative;width:100%;max-width:600px;max-height:86vh;overflow:auto;background:var(--paper);
+  border:2.5px solid var(--ink);border-bottom:0;border-radius:22px 22px 0 0;
+  padding:12px 16px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -16px 40px -18px rgba(0,0,0,.5)}
+.bdrawer-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+.bdrawer-top .bdt{font-size:11.5px;font-weight:800;color:var(--ink-3);letter-spacing:-.2px}
+.bdrawer-x{width:32px;height:32px;flex:none;border-radius:50%;border:2px solid var(--edge);background:#fff;color:var(--ink-3);font-size:18px;font-weight:900;display:grid;place-items:center;line-height:1}
+.bdrawer-x:hover{border-color:var(--ink);color:var(--ink)}
+.bdrawer .basket{display:block;position:static;border:0;border-radius:0;box-shadow:none;padding:0;background:none}
+.bdrawer .basket-list{max-height:min(46vh,360px);overflow:auto;display:flex;flex-direction:column;grid-template-columns:none}
+.bdrawer .set-list{max-height:none}
+body.drawer-open{overflow:hidden}
+/* 아이패드·넓은 화면 — 바구니 카드가 한 줄에 너무 좁게 들어가지 않게 */
+@media (min-width:721px) and (max-width:1080px){
+  .basket .basket-list{grid-template-columns:repeat(auto-fill,minmax(232px,1fr))}
+}
+.mobilebar button.mb-txt{background:none;color:#FFF6E9;padding:0;border-radius:0;text-align:left;display:flex;align-items:center;gap:5px;flex:1 1 auto;min-width:0;white-space:nowrap;font-size:12.5px;font-weight:800;line-height:1.3}
+.mobilebar button.mb-txt:active{opacity:.72}
+.mobilebar .mb-chev{font-size:10px;opacity:.75}
+
+/* ❓ 사용법 안내 */
+.help-modal{position:fixed;inset:0;z-index:880;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(58,42,33,.45);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+.help-modal[hidden]{display:none !important}
+.help-card{position:relative;width:min(94vw,560px);max-height:88vh;overflow:auto;background:linear-gradient(180deg,#FFFDF8,#FFF4E6);border:3px solid var(--ink);border-radius:24px;padding:20px 18px 18px;box-shadow:0 18px 44px -18px rgba(0,0,0,.55)}
+.help-x{position:absolute;top:10px;right:12px;width:34px;height:34px;border-radius:50%;border:2px solid var(--edge);background:#fff;color:var(--ink-3);font-size:19px;font-weight:900;display:grid;place-items:center;line-height:1}
+.help-x:hover{border-color:var(--ink);color:var(--ink)}
+.help-card h2{font-size:clamp(19px,4.6vw,23px);font-weight:900;letter-spacing:-.6px;text-align:center;padding:0 26px}
+.help-lede{text-align:center;font-size:12.5px;font-weight:800;color:var(--ink-2);margin-top:5px}
+.help-steps{list-style:none;display:flex;flex-direction:column;gap:10px;margin:15px 0 0}
+.help-steps li{display:flex;gap:10px;border:2px solid var(--edge);border-radius:16px;background:#fff;padding:11px 12px}
+.help-steps .hs-no{flex:none;width:26px;height:26px;border-radius:50%;background:var(--primary);color:#fff;font-size:13px;font-weight:900;display:grid;place-items:center;border:2px solid var(--ink)}
+.help-steps b{display:block;font-size:13.5px;font-weight:900;letter-spacing:-.3px;line-height:1.35}
+.help-steps p{margin-top:4px;font-size:12px;font-weight:600;line-height:1.55;color:var(--ink-2);word-break:keep-all}
+.help-note{display:flex;gap:8px;margin-top:12px;border:2px dashed #C9B6A2;border-radius:14px;background:#FFF9EF;padding:10px 12px;font-size:11.8px;font-weight:700;line-height:1.55;color:var(--ink-2);word-break:keep-all}
+.help-note b{color:var(--ink)}
+.help-ok{display:block;width:100%;margin-top:14px;padding:12px;font-size:14px;border-radius:14px}
+.help-foot{margin-top:8px;text-align:center;font-size:11px;font-weight:700;color:var(--ink-3)}
+.toast-act{margin-left:6px;padding:2px 9px;border-radius:999px;background:#FFF6E9;color:var(--ink);font-size:12px;font-weight:900}
+
+/* 좁은 휴대폰 — 제목·날짜·사용법 버튼이 겹치지 않게 */
+@media (max-width:430px){
+  .topbar{padding:11px 12px;gap:9px}
+  .brand{gap:9px}
+  .brand-mark{width:40px;height:40px;border-radius:12px}
+  .brand-text h1{font-size:15px;letter-spacing:-.6px}
+  .today{font-size:10.5px;padding:5px 8px}
+  .topbar-right{gap:6px}
+  .help-btn{width:34px;height:34px;padding:0;border-radius:50%;box-shadow:2px 2px 0 rgba(58,42,33,.10)}
+  .help-btn .hb-txt{display:none}
+  .help-btn .hb-q{font-size:17px;padding-bottom:2px}
+  .help-card{padding:16px 13px 14px}
+  .help-steps li{padding:9px 10px;gap:8px}
+  .help-steps b{font-size:12.8px}
+  .help-steps p{font-size:11.5px}
 }
 
 /* ---------- print ---------- */
@@ -1702,6 +1829,9 @@ try { if (localStorage.getItem('nyong_ticket_code')) document.documentElement.cl
   </div>
   <div class="topbar-right">
     <span class="today" id="todayLabel">오늘</span>
+    <button class="help-btn" id="helpBtn" type="button" aria-haspopup="dialog" aria-controls="helpModal" aria-label="사용법 보기">
+      <span class="hb-txt">사용법</span><span class="hb-q" aria-hidden="true">?</span>
+    </button>
   </div>
 </header>
 
@@ -1804,7 +1934,7 @@ try { if (localStorage.getItem('nyong_ticket_code')) document.documentElement.cl
       </div>
       <div class="field">
         <label for="teacherTip">선생님 한마디 <span style="color:#B5A090;font-weight:700">(가정 연습 팁)</span></label>
-        <textarea id="teacherTip" maxlength="120" placeholder="예: 오늘은 ‘사’ 소리를 연습했어요. 하루 3번, 천천히 따라 말해 주세요."></textarea>
+        <textarea id="teacherTip" maxlength="120" placeholder="예: 오늘은 /ㅅ/를 연습했어요. 하루 3번, 천천히 따라 말해 주세요."></textarea>
       </div>
       <div class="formats" role="group" aria-label="워크시트 양식">
         <button class="fmt" data-format="repeat" aria-pressed="true">
@@ -1860,7 +1990,18 @@ try { if (localStorage.getItem('nyong_ticket_code')) document.documentElement.cl
 <aside class="basket no-print" aria-labelledby="h-basket">
   <h2 id="h-basket">오늘 연습한 단어 <span class="num" id="basketCount">0</span></h2>
   <p class="sub">회기 끝나고 그대로 가정 연습지가 돼요.</p>
+  <div id="basketMarks"></div>
   <div class="basket-list" id="basketList"></div>
+
+  <div class="set-tools">
+    <div class="set-save">
+      <input id="setName" class="set-name" type="text" maxlength="24" autocomplete="off" placeholder="묶음 이름 (예: 민수 /ㄹ/ 종성)" aria-label="저장할 묶음 이름">
+      <button class="btn set-save-btn" id="setSaveBtn" type="button">💾 이 묶음 저장</button>
+    </div>
+    <div class="set-list" id="setList" aria-live="polite"></div>
+    <p class="set-note">※ 묶음은 이 기기 안에만 저장돼요.</p>
+  </div>
+
   <div class="basket-foot">
     <div class="row">
       <button class="btn btn-ghost" id="clearBasket">전체 비우기</button>
@@ -2681,10 +2822,55 @@ try { if (localStorage.getItem('nyong_ticket_code')) document.documentElement.cl
 
 <!-- ================= MOBILE BAR ================= -->
 <div class="mobilebar no-print" id="mobileBar">
-  <div class="mb-txt">오늘 연습한 단어 <b id="mobileCount">0</b>개</div>
+  <button class="mb-txt" id="mobileBasketBtn" type="button" aria-expanded="false" aria-controls="bDrawer">오늘 연습한 단어 <b id="mobileCount">0</b>개 <span class="mb-chev" aria-hidden="true">▾</span></button>
   <div class="mb-actions">
     <button id="mobileClear" type="button">비우기</button>
     <button id="mobileGo" type="button">연습지 만들기</button>
+  </div>
+</div>
+
+<div class="bdrawer no-print" id="bDrawer" hidden>
+  <div class="bdrawer-bg" data-bclose></div>
+  <div class="bdrawer-card" role="dialog" aria-modal="true" aria-label="오늘 연습한 단어 확인·체크">
+    <div class="bdrawer-top">
+      <span class="bdt">단어 확인 · ⭕/🔺 체크 · 묶음 저장</span>
+      <button class="bdrawer-x" type="button" data-bclose aria-label="닫기">×</button>
+    </div>
+    <div id="bDrawerHolder"></div>
+  </div>
+</div>
+
+<div class="help-modal no-print" id="helpModal" hidden>
+  <div class="help-card" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+    <button class="help-x" id="helpX" type="button" aria-label="사용법 닫기">×</button>
+    <h2 id="helpTitle">또박톡 사용법</h2>
+    <p class="help-lede">세 가지만 기억하면 돼요.</p>
+    <ol class="help-steps">
+      <li>
+        <span class="hs-no">1</span>
+        <div>
+          <b>목표 소리를 고르고 단어를 담아요</b>
+          <p>위에서 오늘 연습할 소리(예: /ㅅ/)를 누르고, 마음에 드는 단어 카드를 눌러 ‘오늘 연습한 단어’에 담아요. A4 한 장에 12개까지 담겨요.</p>
+        </div>
+      </li>
+      <li>
+        <span class="hs-no">2</span>
+        <div>
+          <b>게임으로 연습하거나 연습지를 인쇄해요</b>
+          <p>🎮 말놀이 게임으로 재미있게 연습하거나, 3단계에서 ‘가정 연습지’를 골라 인쇄·PDF로 저장해 아이와 집에서 다시 연습해요.</p>
+        </div>
+      </li>
+      <li>
+        <span class="hs-no">3</span>
+        <div>
+          <b>자주 쓰는 묶음은 아이 이름으로 저장하고, ⭕/🔺로 기록해요</b>
+          <p>담은 단어는 ‘💾 이 묶음 저장’으로 아이 이름을 붙여 저장해 두면 다음 회기에 그대로 불러올 수 있어요. 수업 중에는 ⭕(잘했어요)·🔺(다시 연습)을 눌러 기록하고, 🔺 단어는 연습지에도 표시돼요.</p>
+        </div>
+      </li>
+    </ol>
+    <div class="help-note"><span aria-hidden="true">🔒</span><span>💾 저장한 묶음과 ⭕/🔺 기록은 <b>이 기기(브라우저)에만</b> 남아요. 아이 이름을 포함해 어디에도 전송되지 않아요.</span></div>
+    <button class="btn btn-primary help-ok" id="helpOk" type="button">확인했어요</button>
+    <p class="help-foot">이 안내는 오른쪽 위 <b>사용법 ?</b> 버튼을 누르면 언제든 다시 볼 수 있어요.</p>
   </div>
 </div>
 
@@ -3523,6 +3709,17 @@ var NYONG_CHAR = {
     }
   };
 
+  /* ---------- 자주 쓰는 단어 묶음 (아이 이름별 · 이 기기에만 저장) ---------- */
+  var wordSets = (function () {
+    var v = store.get('wordSets', []);
+    if (!Array.isArray(v)) return [];
+    return v.filter(function (s) {
+      return s && s.id && s.name && Array.isArray(s.words) && s.words.length;
+    });
+  })();
+  var redoOnly = false;       /* 🔺 다시 연습으로 표시한 단어만 보기 */
+  var setArmTimer = null;
+
   /* ---------- 날짜 ---------- */
   function todayISO() {
     var d = new Date();
@@ -3773,15 +3970,60 @@ var NYONG_CHAR = {
     }).join('');
   }
 
+  /* ---------- ⭕/🔺 체크 · 자주 쓰는 단어 묶음 ---------- */
+  function okCount() {
+    var n = 0;
+    basket.forEach(function (b) { if (b.mark === 'ok') n++; });
+    return n;
+  }
+  function redoCount() {
+    var n = 0;
+    basket.forEach(function (b) { if (b.mark === 'redo') n++; });
+    return n;
+  }
+  function shortDate(iso) {
+    var p = String(iso || '').split('-');
+    return p.length === 3 ? (Number(p[1]) + '. ' + Number(p[2]) + '.') : String(iso || '');
+  }
+  /* 🔺 다시 연습 표시 — 연습지·장바구니에서 같이 씁니다
+     세모는 글자(▲)가 아니라 SVG로 그립니다 — 글자는 기기·글꼴마다 baseline이 달라
+     알약 안에서 위아래로 치우치기 때문입니다. viewBox 안에서 도형이 정확히 가운데라
+     아이콘 상자만 가운데에 두면 도형도 정중앙에 놓입니다. */
+  var REDO_ICON = '<svg class="rt-ic" viewBox="0 0 100 88" aria-hidden="true" focusable="false">' +
+    '<path d="M50 .6 99.4 87.4H.6z" fill="currentColor"/></svg>';
+  function redoTag(text) {
+    return '<span class="redo-tag">' + REDO_ICON + (text === false ? '' : esc(text || '다시 연습')) + '</span>';
+  }
+  function basketMarksHTML() {
+    if (!basket.length) return '';
+    var ok = okCount(), redo = redoCount();
+    return '<div class="bmark-row">' +
+      '<span class="bm-pill ok">⭕ 잘했어요 <b>' + ok + '</b></span>' +
+      '<span class="bm-pill redo">🔺 다시 연습 <b>' + redo + '</b></span>' +
+      (redo ? '<button type="button" class="bm-filter" data-set-filter aria-pressed="' + (redoOnly ? 'true' : 'false') + '">' +
+        (redoOnly ? '전체 보기' : '🔺만 보기') + '</button>' : '') +
+      '</div>';
+  }
+  /* ⭕/🔺 버튼 아이콘 — 이모지·문자는 기기마다 baseline이 달라 치우치므로 SVG로 그립니다 */
+  var MARK_ICON = {
+    ok: '<svg class="mk-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.6" fill="none" stroke="currentColor" stroke-width="2.6"/></svg>',
+    redo: '<svg class="mk-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4.7 20.4 19.3H3.6z" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/></svg>'
+  };
+  function markIcon(kind) { return MARK_ICON[kind] || ''; }
   function basketItemHTML(b, i) {
     var it = findByWord(b.w);
+    var mk = b.mark === 'ok' ? 'ok' : b.mark === 'redo' ? 'redo' : '';
     var thumb = it && it.img && ART[it.img]
       ? artHTML(it.img, 'ic', '')
       : '<span class="lp">' + firstHitSyllable(b.w, b.jamo, b.mode) + '</span>';
-    return '<div class="basket-item">' +
+    return '<div class="basket-item' + (mk ? ' mark-' + mk : '') + '">' +
       '<span class="thumb">' + thumb + '</span>' +
       '<span class="txt"><b>' + esc(baseWord(b.w)) + '</b><span>/' + b.jamo + '/ ' + posLabelFor(b.pos, b.mode) + '</span></span>' +
-      '<button type="button" data-remove="' + i + '" aria-label="' + esc(b.w) + ' 빼기">×</button>' +
+      '<span class="marks">' +
+      '<button type="button" class="mk mk-ok" data-mark="ok" data-i="' + i + '" aria-pressed="' + (mk === 'ok') + '" aria-label="' + esc(baseWord(b.w)) + ' 잘했어요 표시" title="잘했어요">' + markIcon('ok') + '</button>' +
+      '<button type="button" class="mk mk-redo" data-mark="redo" data-i="' + i + '" aria-pressed="' + (mk === 'redo') + '" aria-label="' + esc(baseWord(b.w)) + ' 다시 연습 표시" title="다시 연습">' + markIcon('redo') + '</button>' +
+      '</span>' +
+      '<button type="button" class="del" data-remove="' + i + '" aria-label="' + esc(b.w) + ' 빼기">×</button>' +
       '</div>';
   }
   function posLabelFor(pos, mode) {
@@ -3793,20 +4035,150 @@ var NYONG_CHAR = {
 
   function renderBasket() {
     $('basketCount').textContent = basket.length;
-    $('mobileCount').textContent = basket.length;
+    if ($('mobileCount')) $('mobileCount').textContent = basket.length;
     var list = $('basketList');
+    var rows = basket.map(function (b, i) { return { b: b, i: i }; });
+    if (redoOnly) rows = rows.filter(function (r) { return r.b.mark === 'redo'; });
     if (!basket.length) {
       list.innerHTML = '<div class="basket-empty">아직 담은 단어가 없어요.<br>2단계에서 카드를 눌러 담아 보세요.</div>';
+    } else if (!rows.length) {
+      list.innerHTML = '<div class="basket-empty">🔺 다시 연습으로 표시한 단어가 없어요.</div>';
     } else {
-      list.innerHTML = basket.map(basketItemHTML).join('');
+      list.innerHTML = rows.map(function (r) { return basketItemHTML(r.b, r.i); }).join('');
     }
+    var marks = $('basketMarks');
+    if (marks) marks.innerHTML = basketMarksHTML();
+    var redo = redoCount();
     $('sheetHint').textContent = basket.length
-      ? basket.length + '개 담음 · A4 한 장으로 인쇄돼요'
+      ? basket.length + '개 담음 · A4 한 장으로 인쇄돼요' + (redo ? ' · 🔺 다시 연습 ' + redo + '개' : '')
       : 'A4 1장 · 단어 12개까지 담을 수 있어요';
+    renderSets();
+  }
+
+  /* ---------- 저장한 묶음 목록 ---------- */
+  function renderSets() {
+    var el = $('setList');
+    if (!el) return;
+    if (!wordSets.length) {
+      el.innerHTML = '<p class="set-empty">저장한 묶음이 아직 없어요.<br>자주 쓰는 단어 구성을 아이 이름으로 저장해 두면 다음 회기에 바로 불러올 수 있어요.</p>';
+      return;
+    }
+    el.innerHTML = wordSets.map(function (s) {
+      return '<div class="set-chip">' +
+        '<button type="button" class="set-load" data-set-load="' + esc(s.id) + '">' +
+        '<span class="sc-name">' + esc(s.name) + '</span>' +
+        '<span class="sc-meta">' + s.words.length + '개 · ' + esc(shortDate(s.at)) + '</span></button>' +
+        '<button type="button" class="set-del" data-set-del="' + esc(s.id) + '" aria-label="' + esc(s.name) + ' 묶음 지우기">×</button>' +
+        '</div>';
+    }).join('');
+  }
+  function setById(id) {
+    var out = null;
+    wordSets.forEach(function (s) { if (s.id === id) out = s; });
+    return out;
+  }
+  function saveSet(raw) {
+    var name = String(raw || '').replace(/\s+/g, ' ').trim();
+    if (!basket.length) { toast('먼저 오늘 연습할 단어를 담아 주세요.'); return; }
+    if (!name) {
+      toast('묶음 이름을 먼저 적어 주세요. (예: 민수 /ㄹ/ 종성)');
+      var inp = $('setName');
+      if (inp) inp.focus();
+      return;
+    }
+    if (name.length > 24) name = name.slice(0, 24);
+    var words = basket.map(function (b) {
+      return { w: b.w, jamo: b.jamo, mode: b.mode, pos: b.pos, mark: b.mark || '' };
+    });
+    var found = -1;
+    wordSets.forEach(function (s, i) { if (s.name === name) found = i; });
+    var rec = {
+      id: found >= 0 ? wordSets[found].id : 'set' + Date.now().toString(36),
+      name: name, words: words, at: todayISO()
+    };
+    if (found >= 0) wordSets[found] = rec;
+    else wordSets.unshift(rec);
+    if (wordSets.length > 40) wordSets = wordSets.slice(0, 40);
+    store.set('wordSets', wordSets);
+    var inp2 = $('setName');
+    if (inp2) inp2.value = '';
+    renderSets();
+    toast(found >= 0
+      ? '‘' + name + '’ 묶음을 새로 저장했어요 (' + words.length + '개)'
+      : '‘' + name + '’ 묶음을 저장했어요 (' + words.length + '개)');
+  }
+  function loadSet(id) {
+    var s = setById(id);
+    if (!s) return;
+    var prev = basket.slice();
+    var next = [], seen = {};
+    s.words.forEach(function (w) {
+      if (!w || !w.w || seen[w.w] || !findByWord(w.w)) return;
+      seen[w.w] = true;
+      next.push({
+        w: w.w,
+        jamo: w.jamo || state.jamo,
+        mode: w.mode || state.mode,
+        pos: w.pos || 'all',
+        mark: (w.mark === 'ok' || w.mark === 'redo') ? w.mark : ''
+      });
+    });
+    if (!next.length) { toast('이 묶음의 단어를 지금 목록에서 찾을 수 없어요.'); return; }
+    basket = next.slice(0, 12);
+    redoOnly = false;
+    afterBasketChange();
+    toast('‘' + s.name + '’ 묶음을 불러왔어요 (' + basket.length + '개)', '되돌리기', function () {
+      basket = prev;
+      redoOnly = false;
+      afterBasketChange();
+      toast('이전 단어로 되돌렸어요.');
+    });
+  }
+  function deleteSet(id, btn) {
+    var s = setById(id);
+    if (!s) return;
+    if (!btn || btn.getAttribute('data-armed') !== '1') {
+      Array.prototype.forEach.call(document.querySelectorAll('.set-del'), function (x) {
+        x.removeAttribute('data-armed');
+        x.classList.remove('armed');
+      });
+      if (btn) { btn.setAttribute('data-armed', '1'); btn.classList.add('armed'); }
+      toast('‘' + s.name + '’ 한 번 더 누르면 지워져요.');
+      clearTimeout(setArmTimer);
+      setArmTimer = setTimeout(function () {
+        Array.prototype.forEach.call(document.querySelectorAll('.set-del.armed'), function (x) {
+          x.removeAttribute('data-armed');
+          x.classList.remove('armed');
+        });
+      }, 3500);
+      return;
+    }
+    wordSets = wordSets.filter(function (x) { return x.id !== id; });
+    store.set('wordSets', wordSets);
+    renderSets();
+    toast('‘' + s.name + '’ 묶음을 지웠어요.');
+  }
+  function toggleMark(i, kind) {
+    var b = basket[i];
+    if (!b) return;
+    b.mark = b.mark === kind ? '' : kind;
+    store.set('basket', basket);
+    if (redoOnly && redoCount() === 0) redoOnly = false;
+    renderBasket();
+    renderSheet();
   }
 
   /* ---------- 워크시트 ---------- */
-  var DEFAULT_TIP = '매일 조금씩 연습해 보세요. 틀려도 지적하기보다 입 모양을 보며 즐겁게 따라 말할 수 있도록 도와주세요!';
+  /* 선생님 한마디 기본 문구 — 단어의 목표 소리를 음소(/ㅅ/) 기준으로 적습니다 */
+  function defaultTip() {
+    var jamos = [];
+    basket.forEach(function (b) {
+      if (b.jamo && jamos.indexOf(b.jamo) < 0) jamos.push(b.jamo);
+    });
+    var sound = jamos.slice(0, 3).map(function (j) { return '/' + j + '/'; }).join('·');
+    var head = sound ? '오늘은 ' + sound + '를 연습했어요.' : '오늘의 목표 소리를 연습했어요.';
+    return head + (redoCount() ? ' ▲ 표시한 단어는 한 번 더 따라 말해 주세요.' : '');
+  }
 
   function starSVG() {
     return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.6 5.6 6.1.6-4.6 4.1 1.3 6-5.4-3.1-5.4 3.1 1.3-6L3.3 9.4l6.1-.6z" fill="none" stroke="#3A2A21" stroke-width="1.5" stroke-linejoin="round"/></svg>';
@@ -3853,7 +4225,9 @@ var NYONG_CHAR = {
       items.map(function (b) {
         var stars = '';
         for (var i = 0; i < 5; i++) stars += starSVG();
-        return '<div class="rcard"><div class="rpic">' + sheetPic(b) + '</div>' +
+        var redo = b.mark === 'redo';
+        return '<div class="rcard' + (redo ? ' is-redo' : '') + '">' + (redo ? redoTag() : '') +
+          '<div class="rpic">' + sheetPic(b) + '</div>' +
           '<div class="rword' + lenClass(b.w) + '">' + esc(baseWord(b.w)) + '</div><div class="rstars">' + stars + '</div></div>';
       }).join('') +
       '</div></div>';
@@ -3866,10 +4240,12 @@ var NYONG_CHAR = {
       '<p class="instruction">단어를 소리 내어 말한 뒤, 점선을 따라 쓰고 연습할 때마다 동그라미에 표시해요.</p></div>' +
       '<div class="wlist' + (two ? ' two' : '') + '">' +
       items.map(function (b) {
-        return '<div class="wrow"><div class="wpic">' + sheetPic(b) + '</div>' +
+        var redo = b.mark === 'redo';
+        return '<div class="wrow' + (redo ? ' is-redo' : '') + '"><div class="wpic">' + sheetPic(b) + '</div>' +
           '<div class="wwrap"><div class="trace" style="' + traceStyle(b.w) + '">' + esc(baseWord(b.w)) + '</div>' +
           '<div class="wline"></div>' +
-          '<div class="wmeta"><span>말하기 · 따라 쓰기</span><span class="checks"><i></i><i></i><i></i></span></div>' +
+          '<div class="wmeta">' + (redo ? redoTag() : '<span>말하기 · 따라 쓰기</span>') +
+          '<span class="checks"><i></i><i></i><i></i></span></div>' +
           '</div></div>';
       }).join('') +
       '</div></div>';
@@ -3998,9 +4374,12 @@ var NYONG_CHAR = {
       } else if (freeByIndex[p]) {
         html += '<div class="bcell free"><span class="bword">' + freeByIndex[p] + '</span></div>';
       } else {
-        var b = cells[wi]; wi += 1;
-        if (!b) continue;
-        html += '<div class="bcell"><span class="bnum">' + wi + '</span><div class="bpic">' + sheetPic(b) + '</div><span class="bword' + lenClass(b.w) + '">' + esc(baseWord(b.w)) + '</span></div>';
+        var b2 = cells[wi]; wi += 1;
+        if (!b2) continue;
+        var redo2 = b2.mark === 'redo';
+        html += '<div class="bcell' + (redo2 ? ' is-redo' : '') + '">' +
+          '<span class="bnum">' + wi + '</span>' + (redo2 ? redoTag(false) : '') +
+          '<div class="bpic">' + sheetPic(b2) + '</div><span class="bword' + lenClass(b2.w) + '">' + esc(baseWord(b2.w)) + '</span></div>';
       }
     }
     return '<div class="sh-body">' +
@@ -4027,7 +4406,8 @@ var NYONG_CHAR = {
     var nameHTML = state.name.trim()
       ? '<span class="v">' + esc(state.name.trim()) + '</span>'
       : '<span class="sh-blank" aria-label="이름 칸"></span>';
-    var tip = state.tip.trim() ? state.tip.trim() : DEFAULT_TIP;
+    var tip = state.tip.trim() ? state.tip.trim() : defaultTip();
+    var redoN = redoCount();
     var body = state.format === 'repeat' ? repeatHTML(basket)
       : state.format === 'write' ? writeHTML(basket) : boardHTML(basket);
     mount.innerHTML = '<article class="sheet' + (state.mono ? ' mono' : '') + '" id="sheet">' +
@@ -4043,6 +4423,8 @@ var NYONG_CHAR = {
       '<div class="item"><span class="k">연습 단어</span><span class="v">' + basket.length + '개</span></div>' +
       '</div>' +
       '<div class="sh-tip"><span class="k">선생님 한마디</span><span>' + esc(tip) + '</span></div>' +
+      (redoN ? '<div class="sh-redo-note">' + redoTag() +
+        '<span>' + redoN + '개 단어는 한 번 더 연습해요.</span></div>' : '') +
       body +
       '<footer class="sh-foot"><span>© 뇽이쌤과 함께하는 소통의 즐거움 • 무단배포 및 2차 재가공을 엄격히 금지합니다.</span><span class="sign">하루 3번, 천천히 따라 말해 보세요.</span></footer>' +
       '</article>';
@@ -4093,12 +4475,21 @@ var NYONG_CHAR = {
 
   /* ---------- 토스트 ---------- */
   var toastTimer = null;
-  function toast(msg) {
+  var toastAction = null;
+  /* 두 번째·세 번째 인자를 주면 토스트 안에 ‘되돌리기’ 같은 버튼이 함께 붙습니다 */
+  function toast(msg, actLabel, actFn) {
     var t = $('toast');
-    t.textContent = msg;
+    if (!t) return;
+    toastAction = actFn || null;
+    t.innerHTML = esc(msg) + (actLabel && actFn
+      ? ' <button type="button" class="toast-act" id="toastAct">' + esc(actLabel) + '</button>' : '');
+    t.classList.toggle('act', !!(actLabel && actFn));
     t.classList.add('on');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { t.classList.remove('on'); }, 2200);
+    toastTimer = setTimeout(function () {
+      t.classList.remove('on');
+      toastAction = null;
+    }, actFn ? 6500 : 2200);
   }
 
   /* ---------- 담기 / 빼기 ---------- */
@@ -7464,6 +7855,7 @@ var NYONG_CHAR = {
     /* 게임 놀이 중에는 아래 고정 바가 놀이판을 가리지 않게 숨깁니다 */
     var mb = $('mobileBar');
     if (mb) mb.style.display = view === 'practice' ? '' : 'none';
+    closeDrawer();
     if (view === 'game') showGame(gameTab, false);
     if (scroll !== false) window.scrollTo({ top: 0, behavior: 'smooth' });
   }
@@ -7487,6 +7879,65 @@ var NYONG_CHAR = {
   }
 
   /* ---------- 렌더 묶음 ---------- */
+  /* ---------- 모바일 ‘오늘 연습한 단어’ 서랍 ----------
+     폰(720px 이하)에서는 오른쪽 바구니 카드가 화면에서 사라지므로,
+     같은 카드를 서랍 안으로 옮겨 ⭕/🔺 체크와 묶음 저장을 그대로 쓸 수 있게 합니다. */
+  var basketPanel = document.querySelector('.basket');
+  var basketHome = basketPanel ? { parent: basketPanel.parentNode, next: basketPanel.nextSibling } : null;
+  function isNarrow() {
+    try { return window.matchMedia('(max-width:720px)').matches; } catch (e) { return window.innerWidth <= 720; }
+  }
+  function closeDrawer() {
+    var d = $('bDrawer');
+    if (d) d.hidden = true;
+    document.body.classList.remove('drawer-open');
+    var btn = $('mobileBasketBtn');
+    if (btn) btn.setAttribute('aria-expanded', 'false');
+  }
+  function openDrawer() {
+    /* 아이패드처럼 바구니 카드가 이미 보이는 화면에서는 그 카드로 데려다 줍니다 */
+    if (!isNarrow()) {
+      if (basketPanel && basketPanel.scrollIntoView) {
+        basketPanel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+      return;
+    }
+    var d = $('bDrawer');
+    if (!d) return;
+    d.hidden = false;
+    document.body.classList.add('drawer-open');
+    var btn = $('mobileBasketBtn');
+    if (btn) btn.setAttribute('aria-expanded', 'true');
+  }
+  function syncBasketPlacement() {
+    if (!basketPanel) return;
+    var holder = $('bDrawerHolder');
+    if (!holder) return;
+    if (isNarrow()) {
+      if (basketPanel.parentNode !== holder) holder.appendChild(basketPanel);
+      basketPanel.classList.add('in-drawer');
+    } else {
+      basketPanel.classList.remove('in-drawer');
+      closeDrawer();
+      if (basketHome && basketPanel.parentNode !== basketHome.parent) {
+        basketHome.parent.insertBefore(basketPanel, basketHome.next);
+      }
+    }
+  }
+
+  /* ---------- ❓ 사용법 안내 ---------- */
+  function openHelp() {
+    var m = $('helpModal');
+    if (!m) return;
+    m.hidden = false;
+    var ok = $('helpOk');
+    if (ok && ok.focus) ok.focus({ preventScroll: true });
+  }
+  function closeHelp() {
+    var m = $('helpModal');
+    if (m) m.hidden = true;
+  }
+
   function render() {
     renderGroups();
     renderJamo();
@@ -7603,10 +8054,65 @@ var NYONG_CHAR = {
       card.click();
     });
 
-    $('basketList').addEventListener('click', function (e) {
-      var btn = e.target.closest('[data-remove]');
-      if (!btn) return;
-      removeAt(Number(btn.getAttribute('data-remove')));
+    /* 바구니 — 빼기 · ⭕/🔺 체크 · 🔺만 보기 (목록이 다시 그려져도 한 곳에서 받습니다) */
+    function onBasketClick(e) {
+      var mk = e.target.closest('[data-mark]');
+      if (mk) {
+        toggleMark(Number(mk.getAttribute('data-i')), mk.getAttribute('data-mark'));
+        return;
+      }
+      var rm = e.target.closest('[data-remove]');
+      if (rm) { removeAt(Number(rm.getAttribute('data-remove'))); return; }
+      var flt = e.target.closest('[data-set-filter]');
+      if (flt) {
+        redoOnly = !redoOnly;
+        renderBasket();
+        toast(redoOnly ? '🔺 다시 연습 단어만 보여요.' : '담은 단어를 모두 보여요.');
+      }
+    }
+    $('basketList').addEventListener('click', onBasketClick);
+    $('basketMarks').addEventListener('click', onBasketClick);
+
+    /* 저장한 묶음 — 불러오기 · 지우기 · 저장 */
+    $('setList').addEventListener('click', function (e) {
+      var load = e.target.closest('[data-set-load]');
+      if (load) { loadSet(load.getAttribute('data-set-load')); return; }
+      var del = e.target.closest('[data-set-del]');
+      if (del) deleteSet(del.getAttribute('data-set-del'), del);
+    });
+    $('setSaveBtn').addEventListener('click', function () { saveSet($('setName').value); });
+    $('setName').addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { e.preventDefault(); saveSet(this.value); }
+    });
+
+    /* 모바일 단어 확인 서랍 */
+    if ($('mobileBasketBtn')) $('mobileBasketBtn').addEventListener('click', openDrawer);
+    Array.prototype.forEach.call(document.querySelectorAll('[data-bclose]'), function (b) {
+      b.addEventListener('click', closeDrawer);
+    });
+
+    /* ❓ 사용법 */
+    if ($('helpBtn')) $('helpBtn').addEventListener('click', openHelp);
+    if ($('helpX')) $('helpX').addEventListener('click', closeHelp);
+    if ($('helpOk')) $('helpOk').addEventListener('click', closeHelp);
+    if ($('helpModal')) {
+      $('helpModal').addEventListener('click', function (e) { if (e.target === this) closeHelp(); });
+    }
+
+    /* 토스트 안의 ‘되돌리기’ */
+    $('toast').addEventListener('click', function (e) {
+      if (!e.target.closest('#toastAct') || !toastAction) return;
+      var fn = toastAction;
+      toastAction = null;
+      this.classList.remove('on');
+      fn();
+    });
+
+    /* Esc — 열린 안내·서랍을 닫습니다 */
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape') return;
+      if ($('helpModal') && !$('helpModal').hidden) { closeHelp(); return; }
+      if ($('bDrawer') && !$('bDrawer').hidden) closeDrawer();
     });
 
     $('clearBasket').addEventListener('click', clearAllWords);
@@ -7663,6 +8169,7 @@ var NYONG_CHAR = {
     });
 
     $('gotoSheet').addEventListener('click', function () {
+      closeDrawer();
       $('stepSheet').scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
     $('mobileGo').addEventListener('click', function () {
@@ -7734,7 +8241,12 @@ var NYONG_CHAR = {
 
     var savedBasket = store.get('basket', []);
     savedBasket.forEach(function (b) {
-      if (b && b.w && findByWord(b.w) && b.jamo) basket.push(b);
+      if (b && b.w && findByWord(b.w) && b.jamo) {
+        basket.push({
+          w: b.w, jamo: b.jamo, mode: b.mode || state.mode, pos: b.pos || 'all',
+          mark: (b.mark === 'ok' || b.mark === 'redo') ? b.mark : ''
+        });
+      }
     });
 
     /* 첫 화면 기본값 — 놀이 모드는 저장값을 되살리지 않고 늘 첫 번째 ‘같은 그림 찾기’부터 */
@@ -7796,6 +8308,12 @@ var NYONG_CHAR = {
     render();
     renderSheet();
     wire();
+    syncBasketPlacement();
+    try {
+      var mq = window.matchMedia('(max-width:720px)');
+      if (mq.addEventListener) mq.addEventListener('change', function () { syncBasketPlacement(); fitPreview(); });
+      else if (mq.addListener) mq.addListener(function () { syncBasketPlacement(); fitPreview(); });
+    } catch (e) {}
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitPreview);
     setTimeout(fitPreview, 120);
   }
