@@ -2922,9 +2922,11 @@ var NYONG_CHAR = {
   function artHTML(key, cls, alt, lazy) {
     var src = key && ART[key];
     if (!src) return '';
+    /* loading은 늘 eager — iOS 사파리에서 loading="lazy"를 같이 붙이면 IMG_BLANK → src 교체 뒤에도
+       첫 줄을 그리지 않는 경우가 있어, 지연 로딩은 data-src + lazyQueue 하나로만 제어합니다. */
     return '<img class="' + (cls || 'ic') + '"' +
       (lazy ? ' src="' + IMG_BLANK + '" data-src="' + src + '"' : ' src="' + src + '"') +
-      ' alt="' + esc(alt || '') + '" draggable="false" loading="' + (lazy ? 'lazy' : 'eager') + '" decoding="async">';
+      ' alt="' + esc(alt || '') + '" draggable="false" loading="eager" decoding="async">';
   }
 
   /* ---------- 단어 목록 지연 로딩 — 화면 근처 그림만, 한꺼번에 6장까지만 ----------
@@ -2980,6 +2982,46 @@ var NYONG_CHAR = {
       if (lazyIO) lazyIO.observe(list[j]);
       else lazyEnqueue(list[j]);
     }
+    /* 화면에 이미 보이는 카드는 IO 콜백을 기다리지 않고 바로 큐에 넣습니다
+       (아이패드에서 첫 줄이 빈 칸으로 남는 문제) */
+    lazySweep();
+    lazyWatch();
+  }
+  /* ---------- 지연 로딩 안전망 (아이패드 사파리) ----------
+     IntersectionObserver는 빠르게 스크롤하거나 탭을 바꾸는 동안 콜백을 놓칠 수 있어
+     그림이 빈 칸으로 남습니다. 스크롤(180ms 디바운스)과 1.2초 안전망에서 아직 data-src가
+     남아 있고 화면 근처(위로 400px·아래로 900px)에 들어온 그림은 무조건 큐에 넣습니다. */
+  function lazySweep() {
+    var list = document.querySelectorAll('img[data-src]');
+    if (!list.length) return;
+    var vh = window.innerHeight || document.documentElement.clientHeight || 800;
+    var found = 0;
+    for (var i = 0; i < list.length; i++) {
+      var im = list[i];
+      if (!im.getAttribute('data-src')) continue;
+      if (lazyQueue.indexOf(im) >= 0 || lazyLoading.indexOf(im) >= 0) continue;
+      var r = im.getBoundingClientRect();
+      if (r.top < vh + 900 && r.bottom > -400) { lazyQueue.push(im); found++; }
+    }
+    if (found) lazyPump();
+  }
+  var lazyScrollTimer = null;
+  window.addEventListener('scroll', function () {
+    if (lazyScrollTimer) return;
+    lazyScrollTimer = setTimeout(function () { lazyScrollTimer = null; lazySweep(); }, 150);
+  }, { passive: true });
+  /* 아직 data-src가 남아 있는 동안만 1.2초마다 한 번 훑습니다(다 받으면 스스로 멈춤) */
+  var lazyWatchTimer = null;
+  function lazyWatch() {
+    if (lazyWatchTimer) return;
+    lazyWatchTimer = setInterval(function () {
+      if (!document.querySelector('img[data-src]')) {
+        clearInterval(lazyWatchTimer);
+        lazyWatchTimer = null;
+        return;
+      }
+      lazySweep();
+    }, 1200);
   }
   document.addEventListener('load', function (e) {
     var im = e.target;
@@ -4614,7 +4656,21 @@ var NYONG_CHAR = {
   function printSheet() {
     clearTimeout(printSyncTimer);
     syncPrintArea();
-    window.print();
+    /* 인쇄가 실제로 열렸는지 확인합니다 — 인앱 웹뷰(카카오톡·인스타그램 등)는 window.print()를
+       조용히 무시합니다. beforeprint가 오거나, 인쇄 창이 모달로 JS를 900ms 넘게 멈췄다면 열린 것으로
+       보고, 둘 다 아니면 600ms 뒤에 ‘Safari로 열기’ 안내를 띄웁니다. */
+    var printed = false;
+    function markPrinted() { printed = true; }
+    window.addEventListener('beforeprint', markPrinted);
+    var t0 = Date.now();
+    try { window.print(); } catch (err) {}
+    var elapsed = Date.now() - t0;
+    setTimeout(function () {
+      window.removeEventListener('beforeprint', markPrinted);
+      if (printed || elapsed >= 900) return;
+      toast('앱 안에서는 인쇄가 막혀 있어요. 화면 위(또는 아래) ⋯ 에서 ‘Safari로 열기’를 눌러 주세요!',
+        null, null, 6000);
+    }, 600);
   }
 
   /* ---------- 미리보기 크기 ---------- */
@@ -4635,8 +4691,9 @@ var NYONG_CHAR = {
   /* ---------- 토스트 ---------- */
   var toastTimer = null;
   var toastAction = null;
-  /* 두 번째·세 번째 인자를 주면 토스트 안에 ‘되돌리기’ 같은 버튼이 함께 붙습니다 */
-  function toast(msg, actLabel, actFn) {
+  /* 두 번째·세 번째 인자를 주면 토스트 안에 ‘되돌리기’ 같은 버튼이 함께 붙습니다.
+     네 번째 인자(ms)로 안내가 머무는 시간을 늘릴 수 있습니다. */
+  function toast(msg, actLabel, actFn, ms) {
     var t = $('toast');
     if (!t) return;
     toastAction = actFn || null;
@@ -4651,7 +4708,7 @@ var NYONG_CHAR = {
       t.classList.remove('on');
       t.classList.remove('act');
       toastAction = null;
-    }, actFn ? 6500 : 2200);
+    }, actFn ? 6500 : (ms || 2200));
   }
 
   /* ---------- 담기 / 빼기 ---------- */
@@ -4843,7 +4900,15 @@ var NYONG_CHAR = {
   }
   /* 첫 터치에서 한 번 — AudioContext가 실제로 running이 된 뒤에만 '풀렸다'고 기록합니다.
      (예전에는 1샘플 버퍼를 예약만 해도 unlocked로 저장해서, 잠긴 채로 효과음을 건너뛰었습니다) */
-  function soundUnlock() {
+  /* 입력창·인쇄 버튼인지 — 이 자리에서는 오디오 잠금 해제를 건너뜁니다 */
+  function isQuietTarget(el) {
+    return !!(el && el.closest && el.closest('input, textarea, select, [contenteditable], #printBtn'));
+  }
+  function soundUnlock(e) {
+    /* iPad·iPhone 사파리에서 <audio>.play()·AudioContext.resume()이 키보드가 뜨는 것을
+       방해하거나(검색창을 눌러도 키보드가 안 뜸) window.print()를 막는 일이 있어,
+       입력창과 인쇄 버튼을 누른 손가락에서는 오디오를 건드리지 않습니다. */
+    if (e && isQuietTarget(e.target)) return;
     if (!soundOn) return;
     soundSession();
     var ctx = soundCtx();
