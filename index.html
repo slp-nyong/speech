@@ -5490,7 +5490,6 @@ var NYONG_CHAR = {
         showPdfReady(res);
       }).catch(function (err) {
         pdfBusy = false;
-        window.__pdfErr = (err && (err.stack || err.message)) || String(err);
         showPdfError('앱 안에서 PDF를 만들지 못했어요. 화면 위(또는 아래) ⋯ 에서 ‘Safari로 열기’를 눌러 주세요.');
       });
     }, 60);
