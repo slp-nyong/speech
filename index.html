@@ -781,9 +781,17 @@ body.drawer-open{overflow:hidden}
 @media (min-width:721px) and (max-width:1080px){
   .basket .basket-list{grid-template-columns:repeat(auto-fill,minmax(232px,1fr))}
 }
-.mobilebar button.mb-txt{background:none;color:#FFF6E9;padding:0;border-radius:0;text-align:left;display:flex;align-items:center;gap:5px;flex:1 1 auto;min-width:0;white-space:nowrap;font-size:12.5px;font-weight:800;line-height:1.3}
+.mobilebar button.mb-txt{background:none;color:#FFF6E9;padding:0;border-radius:0;text-align:left;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;flex:1 1 auto;min-width:0;overflow:hidden;font-size:12.5px;font-weight:800;line-height:1.2}
+.mobilebar .mb-l1{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.mobilebar .mb-l1 b{font-size:15px;margin:0 1px}
+.mobilebar .mb-sub{display:inline-flex;align-items:center;gap:4px;max-width:100%;padding:1.5px 7px;border-radius:999px;background:rgba(255,217,174,.18);box-shadow:inset 0 0 0 1px rgba(255,217,174,.38);color:#FFE3C0;font-size:9.5px;font-weight:900;line-height:1.35;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mobilebar button.mb-txt:active{opacity:.72}
-.mobilebar .mb-chev{font-size:10px;opacity:.75}
+.mobilebar .mb-chev{font-size:10px;opacity:.75;font-style:normal}
+/* 360~400px 좁은 폰 — 두 줄 부제가 버튼과 겹치지 않게 조금 더 작게 */
+@media (max-width:400px){
+  .mobilebar .mb-l1 b{font-size:13px}
+  .mobilebar .mb-sub{font-size:9px;padding:1px 6px;gap:3px}
+}
 
 /* ❓ 사용법 안내 */
 .help-modal{position:fixed;inset:0;z-index:880;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(58,42,33,.45);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
@@ -2822,7 +2830,10 @@ try { if (localStorage.getItem('nyong_ticket_code')) document.documentElement.cl
 
 <!-- ================= MOBILE BAR ================= -->
 <div class="mobilebar no-print" id="mobileBar">
-  <button class="mb-txt" id="mobileBasketBtn" type="button" aria-expanded="false" aria-controls="bDrawer">오늘 연습한 단어 <b id="mobileCount">0</b>개 <span class="mb-chev" aria-hidden="true">▾</span></button>
+  <button class="mb-txt" id="mobileBasketBtn" type="button" aria-expanded="false" aria-controls="bDrawer" aria-label="오늘 연습한 단어 확인 · 체크 · 묶음 저장 열기">
+    <span class="mb-l1">오늘 연습한 단어 <b id="mobileCount">0</b>개</span>
+    <span class="mb-sub">누르면 체크 · 묶음 저장 <i class="mb-chev" aria-hidden="true">▴</i></span>
+  </button>
   <div class="mb-actions">
     <button id="mobileClear" type="button">비우기</button>
     <button id="mobileGo" type="button">연습지 만들기</button>
@@ -4429,33 +4440,42 @@ var NYONG_CHAR = {
       '<footer class="sh-foot"><span>© 뇽이쌤과 함께하는 소통의 즐거움 • 무단배포 및 2차 재가공을 엄격히 금지합니다.</span><span class="sign">하루 3번, 천천히 따라 말해 보세요.</span></footer>' +
       '</article>';
     fitPreview();
+    scheduleSyncPrint();
   }
 
+  /* 인쇄 영역(#printArea)을 화면 속 연습지와 같게 맞춥니다.
+     내용이 그대로면 다시 만들지 않습니다 — 새 <img>로 갈아 끼우면 iOS 사파리에서
+     인쇄 직전에 그림이 아직 안 그려져 빈칸으로 나오기 때문입니다. */
+  var printAreaHTML = null;
   function syncPrintArea() {
     var area = document.getElementById('printArea');
     if (!area) return;
     var sheet = document.querySelector('#sheetMount .sheet');
-    area.innerHTML = sheet ? sheet.outerHTML : '';
+    var html = sheet ? sheet.outerHTML : '';
+    if (printAreaHTML !== null && html === printAreaHTML && area.firstChild) return;
+    printAreaHTML = html;
+    area.innerHTML = html;
+    /* 인쇄 영역 그림은 바로 그리도록 — 화면 밖(display:none)에서도 미리 받아 둡니다 */
+    Array.prototype.forEach.call(area.querySelectorAll('img'), function (im) {
+      im.setAttribute('loading', 'eager');
+      im.setAttribute('decoding', 'sync');
+    });
+  }
+  /* 연습지를 다시 그릴 때마다 인쇄 영역도 조용히 채워 둡니다(타이핑 중 잦은 재생성을 피해 살짝 미룹니다).
+     이렇게 해 두면 인쇄 버튼을 누르는 순간에는 그림이 이미 받아져 있습니다. */
+  var printSyncTimer = null;
+  function scheduleSyncPrint() {
+    clearTimeout(printSyncTimer);
+    printSyncTimer = setTimeout(syncPrintArea, 250);
   }
 
-  /* 인쇄 전에 연습지 그림(art/*.webp)이 모두 로드될 때까지 기다렸다가 인쇄합니다 */
-  function printWithImages() {
-    var area = document.getElementById('printArea');
-    var imgs = area ? Array.prototype.slice.call(area.querySelectorAll('img')) : [];
-    var pending = imgs.filter(function (im) { return !(im.complete && im.naturalWidth); });
-    if (!pending.length) { window.print(); return; }
-    var printed = false;
-    var timer = setTimeout(printNow, 2500);
-    function printNow() {
-      if (printed) return;
-      printed = true;
-      clearTimeout(timer);
-      window.print();
-    }
-    pending.forEach(function (im) {
-      im.addEventListener('load', printNow);
-      im.addEventListener('error', printNow);
-    });
+  /* 인쇄 — iOS·iPadOS 사파리는 ‘클릭’ 처리 흐름 안에서 부른 window.print()만 엽니다.
+     예전처럼 그림 로드를 기다리려고 setTimeout이나 load 콜백으로 미루면 인쇄 창이 아예 뜨지 않습니다.
+     그래서 연습지를 그릴 때 인쇄 영역을 미리 채워 두고, 클릭 자리에서 곧바로 부릅니다. */
+  function printSheet() {
+    clearTimeout(printSyncTimer);
+    syncPrintArea();
+    window.print();
   }
 
   /* ---------- 미리보기 크기 ---------- */
@@ -4565,7 +4585,7 @@ var NYONG_CHAR = {
      🔊 게임 효과음 — Web Audio API 합성음 (오디오 파일 0 · 용량 증가 없음)
      ========================================================== */
   var soundOn = true;
-  var audio = { ctx: null, master: null, comp: null, unlocked: false, tag: null, tagPlaying: false };
+  var audio = { ctx: null, master: null, comp: null, unlocked: false, tag: null, tagPlaying: false, tagAt: 0 };
   /* iOS/iPadOS 사파리 — <audio>로 아주 짧은 무음 WAV를 한 번 재생하면 하드웨어 오디오 세션이
      '미디어 재생' 채널로 열려, 벨소리 무음 스위치가 켜져 있어도 효과음이 들립니다.
      (0.1초 · 8kHz · 8bit 무음 PCM WAV) */
@@ -4608,9 +4628,16 @@ var NYONG_CHAR = {
       } catch (e) {
         audio.master.connect(out);   /* 컴프레서를 못 만들면 마스터에서 바로 내보냅니다 */
       }
-      /* 아이패드에서 홈으로 나갔다 오거나 화면을 껐다 켜면 suspended로 돌아갑니다 */
+      /* 아이패드에서 홈으로 나갔다 오거나 화면을 껐다 켜면 suspended로 돌아갑니다.
+         잠기면 ‘풀렸다·이미 재생했다’ 표시를 지워, 다음 터치에서 무음 WAV와 resume를 다시 시도합니다. */
       audio.ctx.onstatechange = function () {
-        if (audio.ctx && audio.ctx.state === 'running') audio.unlocked = true;
+        if (!audio.ctx) return;
+        if (audio.ctx.state === 'running') {
+          audio.unlocked = true;
+        } else {
+          audio.unlocked = false;
+          audio.tagPlaying = false;
+        }
       };
     } catch (e) {
       audio.ctx = null;
@@ -4644,6 +4671,10 @@ var NYONG_CHAR = {
      재생에 성공했으면 다시 부르지 않고, 실패했을 때만 다음 터치에서 다시 시도합니다. */
   function soundPlayTag(reset) {
     try {
+      /* 같은 제스처에서 pointerdown·touchstart·touchend·click이 연달아 와도 0.4초 안에는 한 번만 */
+      var now = Date.now();
+      if (audio.tagAt && now - audio.tagAt < 400) return;
+      audio.tagAt = now;
       if (!audio.tag) {
         var el = document.createElement('audio');
         el.setAttribute('playsinline', '');
@@ -4663,6 +4694,12 @@ var NYONG_CHAR = {
       if (pr && typeof pr.catch === 'function') {
         pr.catch(function () { audio.tagPlaying = false; });
       }
+      /* 재생이 끝나거나 오류가 나면 다음 제스처에서 다시 시도할 수 있게 표시를 풉니다
+         (세션 연결은 유지되므로 running 중에는 다시 재생하지 않습니다) */
+      if (!audio.tag.__wired) {
+        audio.tag.__wired = true;
+        audio.tag.addEventListener('error', function () { audio.tagPlaying = false; audio.tagAt = 0; });
+      }
     } catch (e) {}
   }
   /* 첫 터치에서 한 번 — AudioContext가 실제로 running이 된 뒤에만 '풀렸다'고 기록합니다.
@@ -4672,11 +4709,21 @@ var NYONG_CHAR = {
     soundSession();
     var ctx = soundCtx();
     if (ctx) soundResume();
-    /* 첫 제스처에서는 ctx 상태와 상관없이 <audio> 무음 WAV를 한 번 재생해
-       iOS/iPadOS의 하드웨어 오디오 세션을 '미디어 재생' 채널로 열어 둡니다 */
-    if (!audio.tagPlaying) soundPlayTag();
-    if (!ctx) return;
-    if (ctx.state === 'running') { audio.unlocked = true; return; }
+    if (!ctx) {
+      /* AudioContext를 못 만드는 브라우저 — 무음 WAV만으로 미디어 세션을 열어 둡니다 */
+      if (!audio.tagPlaying) soundPlayTag(true);
+      return;
+    }
+    if (ctx.state === 'running') {
+      audio.unlocked = true;
+      /* 첫 제스처에서는 <audio> 무음 WAV를 한 번 재생해 iOS/iPadOS 하드웨어 세션을 열어 둡니다 */
+      if (!audio.tagPlaying) soundPlayTag();
+      return;
+    }
+    /* 잠겨 있으면 터치가 올 때마다 다시 시도합니다 — 한 번 실패했거나 백그라운드에서 돌아온 뒤에도
+       플래그 때문에 재시도를 건너뛰지 않도록, 상태가 running이 아닐 때는 무음 WAV를 처음부터 다시 재생합니다. */
+    audio.unlocked = false;
+    soundPlayTag(true);
     soundSilentTick(ctx);
     if (ctx.state === 'running') audio.unlocked = true;
   }
@@ -4689,7 +4736,8 @@ var NYONG_CHAR = {
     soundResume();
     if (ctx.state !== 'running') {
       soundSession();
-      if (!audio.tagPlaying) soundPlayTag();
+      /* 상태가 running이 아니면 <audio> 재생 여부와 상관관계 없이 다시 엽니다 */
+      soundPlayTag(true);
       soundSilentTick(ctx);
       try {
         var pr = ctx.resume();
@@ -4838,11 +4886,20 @@ var NYONG_CHAR = {
     ['pointerdown', 'touchstart', 'touchend', 'click'].forEach(function (type) {
       document.addEventListener(type, soundUnlock, { passive: true, capture: true });
     });
-    /* 다른 앱에 다녀오거나 화면을 다시 켰을 때 — 이미 만든 소리만 이어서 깨웁니다 */
+    /* 다른 앱에 다녀오거나 화면을 다시 켰을 때 — 이미 만든 소리만 이어서 깨웁니다.
+       백그라운드에서 오디오 세션이 끊겼을 수 있어 무음 WAV를 다시 재생할 수 있게 표시를 풀어 둡니다. */
     document.addEventListener('visibilitychange', function () {
-      if (document.visibilityState === 'visible' && audio.ctx) soundUnlock();
+      if (document.visibilityState === 'visible') {
+        audio.tagPlaying = false;
+        if (audio.ctx) soundUnlock();
+      } else {
+        audio.tagPlaying = false;
+      }
     });
-    window.addEventListener('pageshow', function () { if (audio.ctx) soundResume(); });
+    window.addEventListener('pageshow', function () {
+      audio.tagPlaying = false;
+      if (audio.ctx) soundUnlock(); else soundResume();
+    });
   }
 
   /* ==========================================================
@@ -8168,8 +8225,7 @@ var NYONG_CHAR = {
       if (!basket.length) { toast('먼저 2단계에서 오늘 연습한 단어를 담아 주세요.'); return; }
       if (!document.getElementById('viewChart').hidden || !document.getElementById('viewGame').hidden) setView('practice', false);
       fitPreview();
-      syncPrintArea();
-      printWithImages();
+      printSheet();
     });
 
     $('gotoSheet').addEventListener('click', function () {
