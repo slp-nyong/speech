@@ -358,7 +358,11 @@ main{display:flex;flex-direction:column;gap:18px;min-width:0}
 }
 .wcard:hover{border-color:var(--ink-3);transform:translateY(-1px)}
 .wcard .pic{width:100%;aspect-ratio:1/1;display:grid;place-items:center}
-.wcard .pic svg,.wcard .pic img{width:100%;height:100%;max-width:96px;max-height:96px;object-fit:contain}
+.wcard .pic svg,.wcard .pic img{width:100%;height:100%;max-width:96px;max-height:96px;object-fit:contain;border-radius:8px}
+/* 그림을 받는 동안 빈 칸 대신 옅은 바탕이 보입니다 — 그림이 오면 그림이 그대로 덮습니다 */
+.wcard .pic img[data-src],.wcard .pic img[data-next]{background:#FBF6F0;animation:imgWait 1.5s ease-in-out infinite}
+@keyframes imgWait{0%,100%{background-color:#FBF6F0}50%{background-color:#F4E7DA}}
+@media (prefers-reduced-motion:reduce){.wcard .pic img[data-src],.wcard .pic img[data-next]{animation:none}}
 .wcard .letter-pic, .wcard .pic .lp{
   width:100%;max-width:96px;aspect-ratio:1/1;border-radius:12px;background:var(--cream);
   border:2px dashed #E2C9AE;display:grid;place-items:center;
@@ -2909,21 +2913,143 @@ var NYONG_CHAR = {
   var ART = (typeof NYONG_ART !== 'undefined') ? NYONG_ART : {};
   /* 🧺 단어 받기 캐릭터 (char_data.js — 남아·여아) */
   var CHAR = (typeof NYONG_CHAR !== 'undefined') ? NYONG_CHAR : {};
-  function artHTML(key, cls, alt) {
+  /* 그림 태그 — lazy를 주면 화면에 가까운 그림부터 받습니다.
+     단어 목록처럼 수백 장을 한꺼번에 그리는 곳은 반드시 lazy로 두어야 GitHub Pages가
+     503(요청 과다)을 내지 않습니다. 인쇄 영역·게임 그림은 eager로 바로 받습니다.
+     기다리는 동안에는 투명한 1×1 그림을 넣어 둡니다 — 빈 src는 깨진 그림 아이콘과
+     alt 글자가 보이기 때문입니다. */
+  var IMG_BLANK = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+  function artHTML(key, cls, alt, lazy) {
     var src = key && ART[key];
     if (!src) return '';
-    return '<img class="' + (cls || 'ic') + '" src="' + src + '" alt="' + esc(alt || '') + '" draggable="false" decoding="async">';
+    return '<img class="' + (cls || 'ic') + '"' +
+      (lazy ? ' src="' + IMG_BLANK + '" data-src="' + src + '"' : ' src="' + src + '"') +
+      ' alt="' + esc(alt || '') + '" draggable="false" loading="' + (lazy ? 'lazy' : 'eager') + '" decoding="async">';
   }
+
+  /* ---------- 단어 목록 지연 로딩 — 화면 근처 그림만, 한꺼번에 6장까지만 ----------
+     /ㅅ/처럼 184장이 넘는 목록을 그릴 때 브라우저가 한꺼번에 다 받으면
+     GitHub Pages가 503(요청 과다)을 냅니다. 화면에서 600px 안쪽 그림부터
+     여섯 장씩 죽 받도록 큐를 둡니다. 받는 동안에는 카드에 옅은 바탕이 보입니다. */
+  var LAZY_MAX = 6;
+  var LAZY_MARGIN = '600px 0px';
+  var lazyQueue = [], lazyLoading = [], lazyIO = null;
+
+  function lazyPump() {
+    /* 목록을 다시 그려 화면에서 사라진 그림은 자리를 비워 줍니다
+       (사라진 <img>는 load 이벤트가 오지 않아 자리를 계속 잡고 있기 때문) */
+    for (var k = lazyLoading.length - 1; k >= 0; k--) {
+      if (!document.contains(lazyLoading[k])) lazyLoading.splice(k, 1);
+    }
+    while (lazyLoading.length < LAZY_MAX && lazyQueue.length) {
+      var im = lazyQueue.shift();
+      if (!im || !document.contains(im)) continue;
+      var src = im.getAttribute('data-next') || im.getAttribute('data-src');
+      if (!src) continue;
+      im.removeAttribute('data-next');
+      im.removeAttribute('data-src');
+      lazyLoading.push(im);
+      im.setAttribute('src', src);
+      /* 응답이 아예 오지 않는 경우에도 자리를 계속 붙잡지 않도록(8초) */
+      (function (el) { setTimeout(function () { lazyRelease(el); }, 8000); })(im);
+    }
+  }
+  function lazyRelease(im) {
+    var i = lazyLoading.indexOf(im);
+    if (i < 0) return;
+    lazyLoading.splice(i, 1);
+    lazyPump();
+  }
+  function lazyEnqueue(im) { lazyQueue.push(im); lazyPump(); }
+  function lazyObserve(root) {
+    var list = (root || document).querySelectorAll('img[data-src]');
+    if (!list.length) return;
+    if (lazyIO === null) {
+      if (typeof IntersectionObserver === 'undefined') lazyIO = false;
+      else lazyIO = new IntersectionObserver(function (entries) {
+        for (var i = 0; i < entries.length; i++) {
+          if (!entries[i].isIntersecting) continue;
+          lazyIO.unobserve(entries[i].target);
+          lazyEnqueue(entries[i].target);
+        }
+      }, { rootMargin: LAZY_MARGIN, threshold: 0 });
+    }
+    for (var j = 0; j < list.length; j++) {
+      if (list[j].__lz) continue;
+      list[j].__lz = true;
+      if (lazyIO) lazyIO.observe(list[j]);
+      else lazyEnqueue(list[j]);
+    }
+  }
+  document.addEventListener('load', function (e) {
+    var im = e.target;
+    if (im && im.tagName === 'IMG') lazyRelease(im);
+  }, true);
+
+  /* ---------- 그림 자동 재시도 (503·일시적 네트워크 오류) ----------
+     GitHub Pages가 잠깐 503을 내도 빈 칸으로 남지 않게 400ms → 1000ms → 2200ms 뒤
+     세 번까지 다시 받습니다. 받는 중에는 CSS가 옅은 바탕을 보여 주고,
+     세 번 다 실패했을 때만 기존 글자 카드(.lp)로 바꿉니다. */
+  var IMG_RETRY_DELAYS = [400, 1000, 2200];
+  var IMG_RETRY_MAX = 3;
+  function imgRetryLater(im, n) {
+    setTimeout(function () {
+      if (!im || !document.contains(im) || im.naturalWidth > 0) return;
+      var base = im.getAttribute('data-orig') || im.getAttribute('src') || '';
+      if (!base) return;
+      if (!im.getAttribute('data-orig')) im.setAttribute('data-orig', base);
+      /* 실패한 503 응답이 캐시에 남아 있으면 그대로 다시 실패하므로 쿼리를 붙여 새로 받습니다.
+         재시도도 다른 그림과 같은 큐를 거쳐 동시 요청 수를 넘기지 않습니다. */
+      im.setAttribute('data-retry', String(n));
+      im.setAttribute('data-next', base + (base.indexOf('?') >= 0 ? '&' : '?') + 'r=' + n);
+      im.setAttribute('src', IMG_BLANK);
+      lazyEnqueue(im);
+    }, IMG_RETRY_DELAYS[n - 1]);
+  }
+  function imgGiveUp(im) {
+    im.setAttribute('data-retry-failed', '1');
+    /* 단어 카드 안의 그림만 글자 카드로 바꿉니다 — 다른 곳은 레이아웃을 건드리지 않습니다 */
+    var card = im.closest ? im.closest('.wcard .pic') : null;
+    var pic = im.parentNode;
+    if (!card || !pic) return;
+    var sp = document.createElement('span');
+    sp.className = 'lp';
+    sp.textContent = (im.getAttribute('alt') || '?').charAt(0);
+    pic.insertBefore(sp, im);
+    if (im.parentNode) im.parentNode.removeChild(im);
+  }
+  /* 캡처 단계로 문서 전체의 그림 오류를 한 곳에서 받습니다 */
+  document.addEventListener('error', function (e) {
+    var im = e.target;
+    if (!im || im.tagName !== 'IMG') return;
+    lazyRelease(im);
+    var src = im.getAttribute('data-orig') || im.getAttribute('src') || '';
+    if (!src || src.indexOf('art/') !== 0) return;   /* 앱 그림(art/*.webp)만 */
+    if (im.naturalWidth > 0) return;
+    var n = parseInt(im.getAttribute('data-retry') || '0', 10) || 0;
+    if (n >= IMG_RETRY_MAX) { imgGiveUp(im); return; }
+    imgRetryLater(im, n + 1);
+  }, true);
+
   /* Canvas에 그릴 그림 — 한 번만 읽어 두고, 다 읽히면 원판을 다시 그립니다 */
   var ART_IMG = {};
   function artImage(key) {
     if (!key || !ART[key]) return null;
     var rec = ART_IMG[key];
     if (rec) return rec.ok ? rec.img : null;
-    rec = ART_IMG[key] = { img: new Image(), ok: false };
+    rec = ART_IMG[key] = { img: new Image(), ok: false, src: ART[key], tries: 0 };
     rec.img.onload = function () {
       rec.ok = true;
       if (gameTab === 'roulette') rouletteDraw();
+    };
+    rec.img.onerror = function () {
+      if (rec.ok || rec.tries >= IMG_RETRY_MAX) return;
+      rec.tries++;
+      var t = rec.tries;
+      setTimeout(function () {
+        if (rec.ok) return;
+        rec.img.src = rec.src + (rec.src.indexOf('?') >= 0 ? '&' : '?') + 'r=' + t;
+      }, IMG_RETRY_DELAYS[t - 1]);
     };
     rec.img.src = ART[key];
     return null;
@@ -3915,9 +4041,9 @@ var NYONG_CHAR = {
     }
     return word.charAt(0);
   }
-  function picHTML(item, jamo, mode, cls) {
+  function picHTML(item, jamo, mode, cls, lazy) {
     if (item.img && ART[item.img]) {
-      return artHTML(item.img, cls || 'ic', item.w);
+      return artHTML(item.img, cls || 'ic', item.w, lazy);
     }
     return '<span class="lp">' + firstHitSyllable(item.w, jamo, mode) + '</span>';
   }
@@ -3974,11 +4100,24 @@ var NYONG_CHAR = {
       return '<div class="wcard" role="button" tabindex="0" aria-pressed="' + on + '" data-word="' + esc(it.w) + '">' +
         (it.custom ? '<button class="del-custom" type="button" data-del="' + esc(it.w) + '" aria-label="' + esc(it.w) + ' 삭제">×</button>' : '') +
         '<span class="tick" aria-hidden="true">✓</span>' +
-        '<span class="pic">' + picHTML(it, state.jamo, state.mode) + '</span>' +
+        '<span class="pic">' + picHTML(it, state.jamo, state.mode, null, true) + '</span>' +
         '<span class="word' + lenClass(it.w) + '">' + (q ? plainWord(it.w) : markedWord(it.w)) + '</span>' +
         '<span class="dots" aria-hidden="true">' + dots + '</span>' +
         '</div>';
     }).join('');
+    /* 화면 근처 그림부터 여섯 장씩 받습니다 */
+    lazyObserve(grid);
+  }
+
+  /* 담기·빼기만 바뀌었을 때는 목록을 다시 그리지 않고 선택 표시만 바꿉니다.
+     카드를 누를 때마다 목록의 그림을 새로 받지 않도록(503 예방). */
+  function syncWordCards() {
+    var grid = $('wordGrid');
+    if (!grid) return;
+    var cards = grid.querySelectorAll('.wcard');
+    for (var i = 0; i < cards.length; i++) {
+      cards[i].setAttribute('aria-pressed', String(inBasket(cards[i].getAttribute('data-word'))));
+    }
   }
 
   /* ---------- ⭕/🔺 체크 · 자주 쓰는 단어 묶음 ---------- */
@@ -4547,7 +4686,7 @@ var NYONG_CHAR = {
   }
   function afterBasketChange() {
     store.set('basket', basket);
-    renderWords();
+    syncWordCards();
     renderBasket();
     renderSheet();
   }
