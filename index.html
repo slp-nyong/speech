@@ -632,7 +632,7 @@ main{display:flex;flex-direction:column;gap:18px;min-width:0}
   box-shadow:0 10px 30px -12px rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;z-index:80;max-width:88vw;text-align:center
 }
 .toast.on{opacity:1;transform:translate(-50%,0)}
-.toast.act{pointer-events:auto}
+.toast.act{pointer-events:auto;z-index:900}   /* ‘되돌리기’ 토스트는 서랍(860)·사용법(880) 위로 — 폰 서랍 안에서 묶음을 불러올 때 눌러야 하므로 */
 .mobilebar{
   display:none;position:fixed;left:12px;right:12px;bottom:12px;z-index:60;
   background:var(--ink);color:#FFF6E9;border-radius:18px;padding:9px 10px 9px 16px;
