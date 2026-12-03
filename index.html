@@ -1732,11 +1732,6 @@ try { if (localStorage.getItem('nyong_ticket_code')) document.documentElement.cl
         <button role="tab" id="tabConsonant" aria-selected="true" data-mode="consonant">자음 19</button>
         <button role="tab" id="tabVowel" aria-selected="false" data-mode="vowel">모음 15</button>
       </div>
-      <div class="legend stage-legend" id="soundLegend" style="margin:0">
-        <span><i class="dot-early"></i>초기 <small>2~3세</small></span>
-        <span><i class="dot-mid"></i>중기 <small>3~4세</small></span>
-        <span><i class="dot-late"></i>후기 <small>4~6세+</small></span>
-      </div>
     </div>
 
     <div class="groups" id="groupChips" role="group" aria-label="소리 분류"></div>
@@ -2227,7 +2222,7 @@ try { if (localStorage.getItem('nyong_ticket_code')) document.documentElement.cl
     <button class="game-pill" type="button" role="tab" data-game="catch" aria-selected="false">🧺 단어 받기</button>
     <button class="game-pill" type="button" role="tab" data-game="claw" aria-selected="false">🕹️ 단어 뽑기</button>
     </div>
-    <button class="sound-btn" type="button" id="gameSoundBtn" aria-pressed="true" aria-label="게임 소리 끄기">🔊 소리 켜기</button>
+    <button class="sound-btn" type="button" id="gameSoundBtn" aria-pressed="true" aria-label="게임 소리 켜짐 · 누르면 끄기">🔊 소리 켜짐</button>
   </div>
 
   <!-- ····· 🃏 카드 뒤집기 (기존 구현 그대로) ····· -->
@@ -4176,7 +4171,11 @@ var NYONG_CHAR = {
      🔊 게임 효과음 — Web Audio API 합성음 (오디오 파일 0 · 용량 증가 없음)
      ========================================================== */
   var soundOn = true;
-  var audio = { ctx: null, master: null, unlocked: false };
+  var audio = { ctx: null, master: null, comp: null, unlocked: false, tag: null, tagPlaying: false };
+  /* iOS/iPadOS 사파리 — <audio>로 아주 짧은 무음 WAV를 한 번 재생하면 하드웨어 오디오 세션이
+     '미디어 재생' 채널로 열려, 벨소리 무음 스위치가 켜져 있어도 효과음이 들립니다.
+     (0.1초 · 8kHz · 8bit 무음 PCM WAV) */
+  var SILENT_WAV = 'data:audio/wav;base64,UklGRkQDAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YSADAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==';
   var TONE = {
     C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99, A5: 880.00, B5: 987.77,
     C6: 1046.50, D6: 1174.66, E6: 1318.51, G6: 1567.98, C7: 2093.00
@@ -4198,8 +4197,23 @@ var NYONG_CHAR = {
       soundSession();
       audio.ctx = new AC();
       audio.master = audio.ctx.createGain();
-      audio.master.gain.value = 0.22;   /* 아이들이 깜짝 놀라지 않을 만큼 작고 따뜻하게 */
-      audio.master.connect(audio.ctx.destination);
+      /* 0.22는 아이폰·아이패드 스피커에서 거의 안 들렸습니다(실효 진폭 0.05~0.09).
+         마스터를 0.55로 올리고, 음이 여러 개 겹칠 때 찢어지지 않게 컴프레서를 거쳐 내보냅니다. */
+      audio.master.gain.value = 0.55;
+      var out = audio.ctx.destination;
+      try {
+        var comp = audio.ctx.createDynamicsCompressor();
+        comp.threshold.value = -14;
+        comp.knee.value = 10;
+        comp.ratio.value = 6;
+        comp.attack.value = 0.003;
+        comp.release.value = 0.18;
+        audio.master.connect(comp);
+        comp.connect(out);
+        audio.comp = comp;
+      } catch (e) {
+        audio.master.connect(out);   /* 컴프레서를 못 만들면 마스터에서 바로 내보냅니다 */
+      }
       /* 아이패드에서 홈으로 나갔다 오거나 화면을 껐다 켜면 suspended로 돌아갑니다 */
       audio.ctx.onstatechange = function () {
         if (audio.ctx && audio.ctx.state === 'running') audio.unlocked = true;
@@ -4207,6 +4221,7 @@ var NYONG_CHAR = {
     } catch (e) {
       audio.ctx = null;
       audio.master = null;
+      audio.comp = null;
     }
     return audio.ctx;
   }
@@ -4231,24 +4246,68 @@ var NYONG_CHAR = {
       return false;
     }
   }
-  /* 첫 터치에서 한 번만 — 이미 풀려 있으면 반복해서 만들지 않습니다 */
+  /* <audio> 무음 WAV — 사용자 제스처 안에서 한 번만 재생합니다.
+     재생에 성공했으면 다시 부르지 않고, 실패했을 때만 다음 터치에서 다시 시도합니다. */
+  function soundPlayTag(reset) {
+    try {
+      if (!audio.tag) {
+        var el = document.createElement('audio');
+        el.setAttribute('playsinline', '');
+        el.setAttribute('webkit-playsinline', '');
+        el.preload = 'auto';
+        el.loop = false;
+        el.src = SILENT_WAV;
+        el.style.display = 'none';
+        (document.body || document.documentElement).appendChild(el);
+        audio.tag = el;
+      }
+      if (reset) { try { audio.tag.currentTime = 0; } catch (e) {} }
+      var pr = audio.tag.play();
+      /* 같은 제스처에서 pointerdown·touchstart·touchend·click이 연달아 와도 한 번만 재생되게
+         바로 플래그를 세우고, 재생이 거부됐을 때만 다음 터치에서 다시 시도합니다. */
+      audio.tagPlaying = true;
+      if (pr && typeof pr.catch === 'function') {
+        pr.catch(function () { audio.tagPlaying = false; });
+      }
+    } catch (e) {}
+  }
+  /* 첫 터치에서 한 번 — AudioContext가 실제로 running이 된 뒤에만 '풀렸다'고 기록합니다.
+     (예전에는 1샘플 버퍼를 예약만 해도 unlocked로 저장해서, 잠긴 채로 효과음을 건너뛰었습니다) */
   function soundUnlock() {
     if (!soundOn) return;
-    var ctx = soundCtx();
-    if (!ctx) return;
     soundSession();
-    soundResume();
-    if (!audio.unlocked || ctx.state !== 'running') {
-      if (soundSilentTick(ctx)) audio.unlocked = true;
-    }
+    var ctx = soundCtx();
+    if (ctx) soundResume();
+    /* 첫 제스처에서는 ctx 상태와 상관없이 <audio> 무음 WAV를 한 번 재생해
+       iOS/iPadOS의 하드웨어 오디오 세션을 '미디어 재생' 채널로 열어 둡니다 */
+    if (!audio.tagPlaying) soundPlayTag();
+    if (!ctx) return;
+    if (ctx.state === 'running') { audio.unlocked = true; return; }
+    soundSilentTick(ctx);
     if (ctx.state === 'running') audio.unlocked = true;
   }
-  /* 소리가 켜져 있을 때만 AudioContext를 준비해 돌려 줍니다 */
+  /* 소리가 켜져 있을 때만 AudioContext를 준비해 돌려 줍니다.
+     잠겨 있으면 이 자리에서 한 번 더 깨우고, 그래도 안 되면 다음 틱에 재시도합니다. */
   function soundStart() {
     if (!soundOn) return null;
     var ctx = soundCtx();
     if (!ctx) return null;
     soundResume();
+    if (ctx.state !== 'running') {
+      soundSession();
+      if (!audio.tagPlaying) soundPlayTag();
+      soundSilentTick(ctx);
+      try {
+        var pr = ctx.resume();
+        if (pr && typeof pr.then === 'function') {
+          pr.then(function () {
+            if (ctx.state === 'running') { audio.unlocked = true; soundSilentTick(ctx); }
+          }).catch(function () {});
+        }
+      } catch (e) {}
+    } else {
+      audio.unlocked = true;
+    }
     return ctx;
   }
   /* 부드러운 한 음 — sine/triangle만 써서 맑고 따뜻한 톤으로 만듭니다 */
@@ -4362,9 +4421,9 @@ var NYONG_CHAR = {
     var b = $('gameSoundBtn');
     if (!b) return;
     b.setAttribute('aria-pressed', String(soundOn));
-    b.textContent = soundOn ? '🔊 소리 켜기' : '🔇 소리 끄기';
+    b.textContent = soundOn ? '🔊 소리 켜짐' : '🔇 소리 꺼짐';
     b.classList.toggle('off', !soundOn);
-    b.setAttribute('aria-label', soundOn ? '게임 소리 끄기' : '게임 소리 켜기');
+    b.setAttribute('aria-label', soundOn ? '게임 소리 켜짐 · 누르면 끄기' : '게임 소리 꺼짐 · 누르면 켜기');
   }
   function setSound(on, say) {
     soundOn = !!on;
