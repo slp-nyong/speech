@@ -4487,7 +4487,10 @@ var NYONG_CHAR = {
     t.classList.add('on');
     clearTimeout(toastTimer);
     toastTimer = setTimeout(function () {
+      /* ‘act’를 남기면 투명해진 토스트가 그 자리 클릭을 계속 가로챕니다(pointer-events:auto)
+         — 사라질 때 함께 떼어 냅니다. */
       t.classList.remove('on');
+      t.classList.remove('act');
       toastAction = null;
     }, actFn ? 6500 : 2200);
   }
@@ -8105,6 +8108,7 @@ var NYONG_CHAR = {
       var fn = toastAction;
       toastAction = null;
       this.classList.remove('on');
+      this.classList.remove('act');
       fn();
     });
 
