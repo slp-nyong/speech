@@ -4656,9 +4656,10 @@ var NYONG_CHAR = {
   function printSheet() {
     clearTimeout(printSyncTimer);
     syncPrintArea();
-    /* 인쇄가 실제로 열렸는지 확인합니다 — 인앱 웹뷰(카카오톡·인스타그램 등)는 window.print()를
-       조용히 무시합니다. beforeprint가 오거나, 인쇄 창이 모달로 JS를 900ms 넘게 멈췄다면 열린 것으로
-       보고, 둘 다 아니면 600ms 뒤에 ‘Safari로 열기’ 안내를 띄웁니다. */
+    /* 인쇄가 실제로 열렸는지 확인합니다 — 인앱 웹뷰(카카오톡·인스타그램 등)와
+       홈 화면에 추가한 앱(iOS PWA)은 window.print()를 조용히 무시합니다.
+       beforeprint가 오거나, 인쇄 창이 모달로 JS를 900ms 넘게 멈췄다면 열린 것으로 보고,
+       둘 다 아니면 기다리지 않고 곧바로 자체 A4 PDF로 이어 갑니다(안내 문구만 띄우지 않습니다). */
     var printed = false;
     function markPrinted() { printed = true; }
     window.addEventListener('beforeprint', markPrinted);
@@ -4668,9 +4669,831 @@ var NYONG_CHAR = {
     setTimeout(function () {
       window.removeEventListener('beforeprint', markPrinted);
       if (printed || elapsed >= 900) return;
-      toast('앱 안에서는 인쇄가 막혀 있어요. 화면 위(또는 아래) ⋯ 에서 ‘Safari로 열기’를 눌러 주세요!',
-        null, null, 6000);
+      offerSheetPDF();
     }, 600);
+  }
+
+  /* ==========================================================
+     📄 자체 A4 PDF — window.print()가 막히는 앱(PWA·인앱 웹뷰) 안에서도
+     연습지를 진짜 A4 1페이지 PDF로 만들어 인쇄·파일 저장·공유합니다.
+     · 외부 라이브러리 0개: 연습지를 Canvas(1654×2339, 200dpi)에 그대로 다시 그리고,
+       JPEG로 만든 뒤 순수 JS PDF 1.4 빌더로 감쌉니다.
+     · 화면·인쇄 영역(#printArea .sheet)과 같은 값(mm·pt·색)을 씁니다.
+     ========================================================== */
+  var PDF_W = 1654, PDF_H = 2339, PDF_DPI = 200;
+  var MM = PDF_W / 210;                 /* 1mm = 7.876px (200dpi) */
+  var PT = PDF_DPI / 72;                /* 1pt = 2.778px */
+  var SH_H = 296;                       /* 인쇄 영역 높이(297mm 중 1mm 아래 여백) */
+  var SH_PAD_T = 11, SH_PAD_R = 12, SH_PAD_B = 9, SH_GAP = 4.5;
+  var PDF_FONT_STACK = '"Apple SD Gothic Neo","Pretendard","Malgun Gothic","Noto Sans KR","Noto Sans CJK KR",system-ui,sans-serif';
+  var CO = {
+    ink: '#3A2A21', ink2: '#6B5546', ink3: '#9A8371', mute: '#8A7561',
+    primary: '#C45B2C', tipBg: '#FFF7EC', tipEdge: '#DCC7AE',
+    cardEdge: '#D9C7B2', cardRedo: '#B98A55', star: '#3A2A21',
+    trace: '#D9C8B5', line: '#C9B6A2', lineSoft: '#E8DACA', check: '#B9A593',
+    boardEdge: '#D3C0AB', boardFree: '#FBF7EF', boardEnd: '#FFF3E0', boardNum: '#A9927D',
+    pad: '#FFF9F0', padEdge: '#D8C2A9', padInk: '#7A6553', soft: '#FFFCF6',
+    footEdge: '#D8C7B4', nameLine: '#C7B3A0', redoIc: '#B4571F'
+  };
+
+  function mm(v) { return v * MM; }
+  function pp(v) { return v * PT; }                    /* pt → px */
+  function fnt(ctx, sizePt, weight) {
+    ctx.font = (weight || 400) + ' ' + pp(sizePt).toFixed(2) + 'px ' + PDF_FONT_STACK;
+  }
+  function txtW(ctx, s, sizePt, weight) { fnt(ctx, sizePt, weight); return ctx.measureText(s).width; }
+  /* yc = 글자 줄 상자의 세로 가운데 (textBaseline:middle) */
+  function txt(ctx, s, x, yc, sizePt, weight, color, align) {
+    fnt(ctx, sizePt, weight);
+    ctx.fillStyle = color || CO.ink;
+    ctx.textAlign = align || 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(s, x, yc);
+  }
+  function roundPath(ctx, x, y, w, h, r) {
+    r = Math.max(0, Math.min(r, Math.min(w, h) / 2));
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+  function box(ctx, x, y, w, h, r, fill, stroke, lwPt, dash) {
+    ctx.save();
+    roundPath(ctx, x, y, w, h, r);
+    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+    if (stroke) {
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = pp(lwPt || 1);
+      if (dash) ctx.setLineDash(dash);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+  /* 별 — #sheet의 starSVG와 같은 5각 별(외곽선만) */
+  function star(ctx, cx, cy, r) {
+    var i, a, rr, x, y;
+    ctx.beginPath();
+    for (i = 0; i < 10; i++) {
+      a = -Math.PI / 2 + i * Math.PI / 5;
+      rr = (i % 2) ? r * 0.395 : r;
+      x = cx + Math.cos(a) * rr;
+      y = cy + Math.sin(a) * rr;
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.closePath();
+    ctx.strokeStyle = CO.star;
+    ctx.lineWidth = pp(1.5);
+    ctx.lineJoin = 'round';
+    ctx.stroke();
+  }
+  /* ▲ 다시 연습 배지 */
+  function redoPillSize(ctx, sizePt, boxed) {
+    var label = boxed ? '' : '다시 연습';
+    var icoW = pp(sizePt) * 1.02;
+    fnt(ctx, sizePt, 900);
+    var tw = label ? ctx.measureText(label).width : 0;
+    return { w: mm(1.7) * 2 + icoW + (label ? mm(0.8) + tw : 0), h: pp(sizePt) + mm(1.2) };
+  }
+  function redoPill(ctx, xAnchor, yTop, sizePt, boxed, fromLeft) {
+    var label = boxed ? '' : '다시 연습';
+    var sz = redoPillSize(ctx, sizePt, boxed);
+    var h = sz.h;
+    var icoW = pp(sizePt) * 1.02;
+    var gap = mm(0.8);
+    fnt(ctx, sizePt, 900);
+    var w = sz.w;
+    var x = fromLeft ? xAnchor : xAnchor - w;
+    box(ctx, x, yTop, w, h, h / 2, '#fff', CO.ink, 1.1);
+    /* 삼각형 아이콘 */
+    var icx = x + mm(1.7) + icoW / 2, icy = yTop + h / 2;
+    var s = icoW * 0.42;
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(icx, icy - s);
+    ctx.lineTo(icx + s * 1.1, icy + s * 0.8);
+    ctx.lineTo(icx - s * 1.1, icy + s * 0.8);
+    ctx.closePath();
+    ctx.fillStyle = state.mono ? CO.ink : CO.redoIc;
+    ctx.fill();
+    ctx.restore();
+    if (label) txt(ctx, label, x + mm(1.7) + icoW + gap, yTop + h / 2, sizePt, 900, CO.ink);
+    return w;
+  }
+  function pdfWrap(ctx, text, maxW) {
+    var out = [], line = '', i, c, cur, t;
+    var words = String(text || '').split(/\s+/);
+    for (i = 0; i < words.length; i++) {
+      if (!words[i]) continue;
+      t = line ? line + ' ' + words[i] : words[i];
+      if (ctx.measureText(t).width <= maxW) { line = t; continue; }
+      if (line) { out.push(line); line = ''; }
+      cur = '';
+      for (c = 0; c < words[i].length; c++) {
+        if (cur && ctx.measureText(cur + words[i].charAt(c)).width > maxW) { out.push(cur); cur = ''; }
+        cur += words[i].charAt(c);
+      }
+      line = cur;
+    }
+    if (line) out.push(line);
+    return out.length ? out : [''];
+  }
+  function pdfTrace(ctx, text, x, yc, sizePt, lsMm, color) {
+    fnt(ctx, sizePt, 900);
+    ctx.fillStyle = color || CO.trace;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    var cx = x, extra = mm(lsMm);
+    for (var i = 0; i < text.length; i++) {
+      ctx.fillText(text.charAt(i), cx, yc);
+      cx += ctx.measureText(text.charAt(i)).width + extra;
+    }
+  }
+  function pdfTraceW(ctx, text, sizePt, lsMm) {
+    fnt(ctx, sizePt, 900);
+    var w = 0;
+    for (var i = 0; i < text.length; i++) w += ctx.measureText(text.charAt(i)).width + mm(lsMm);
+    return w > 0 ? w - mm(lsMm) : 0;
+  }
+
+  /* ---------- 그림 ---------- */
+  function pdfBrandSrc() {
+    var m = BRAND_IMG.match(/src="([^"]+)"/);
+    return m ? m[1] : '';
+  }
+  function pdfImgKey(b) {
+    var it = findByWord(b.w);
+    return (it && it.img) ? it.img : '';
+  }
+  function loadPdfImage(src) {
+    return new Promise(function (resolve) {
+      if (!src) { resolve(null); return; }
+      var im = new Image();
+      var done = false;
+      function fin() { if (!done) { done = true; resolve(im); } }
+      im.onload = fin;
+      im.onerror = function () { if (!done) { done = true; resolve(null); } };
+      im.src = src;
+      /* iOS 사파리는 load만으로는 drawImage가 비어 나올 때가 있어 decode도 기다립니다 */
+      if (im.decode) { try { im.decode().then(fin, function () {}); } catch (e) {} }
+      setTimeout(fin, 8000);
+    });
+  }
+  /* 홑빛 그림 — grayscale(1) brightness(1.2) contrast(1.14) */
+  function pdfMonoImage(im) {
+    try {
+      var w = im.width, h = im.height;
+      var c = document.createElement('canvas');
+      c.width = w; c.height = h;
+      var cx = c.getContext('2d');
+      cx.drawImage(im, 0, 0, w, h);
+      var d = cx.getImageData(0, 0, w, h), p = d.data;
+      for (var i = 0; i < p.length; i += 4) {
+        var g = (0.299 * p[i] + 0.587 * p[i + 1] + 0.114 * p[i + 2]) * 1.2;
+        g = (g - 128) * 1.14 + 128;
+        p[i] = p[i + 1] = p[i + 2] = g < 0 ? 0 : g > 255 ? 255 : g;
+      }
+      cx.putImageData(d, 0, 0);
+      return c;
+    } catch (e) { return null; }
+  }
+  function pdfDrawImg(ctx, im, x, y, w, h) {
+    if (!im || !im.width || !im.height) return false;
+    /* 홑빛(mono)일 때는 그림만 밝게 — 화면의 .sheet.mono img 필터와 같게 */
+    if (state.mono) {
+      if (!im.__mono) im.__mono = pdfMonoImage(im);
+      if (im.__mono) im = im.__mono;
+    }
+    var s = Math.min(w / im.width, h / im.height);
+    var dw = im.width * s, dh = im.height * s;
+    ctx.save();
+    ctx.imageSmoothingEnabled = true;
+    if ('imageSmoothingQuality' in ctx) ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(im, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
+    ctx.restore();
+    return true;
+  }
+  /* 그림이 없는 단어는 화면과 같이 점선 글자 칸으로 */
+  function pdfPicLetter(ctx, b, x, y, w, h, sizePt, padMm) {
+    var s = Math.min(w, h, mm(padMm || 22));
+    var bx = x + (w - s) / 2, by = y + (h - s) / 2;
+    box(ctx, bx, by, s, s, mm(2.8), CO.pad, CO.padEdge, 1.3, [mm(1.1), mm(0.9)]);
+    txt(ctx, firstHitSyllable(b.w, b.jamo, b.mode), bx + s / 2, by + s / 2, sizePt, 900, CO.padInk, 'center');
+  }
+  function pdfSheetPic(ctx, b, x, y, w, h, imgByKey, sizePt, padMm) {
+    var key = pdfImgKey(b);
+    if (key && imgByKey[key] && pdfDrawImg(ctx, imgByKey[key], x, y, w, h)) return;
+    pdfPicLetter(ctx, b, x, y, w, h, sizePt, padMm);
+  }
+
+  /* ---------- 놀이판 배치 (boardHTML과 같은 규칙) ---------- */
+  function boardPlan(items) {
+    var cells = items.slice(0, 12);
+    var freeLabels = ['뒤로 한 칸', '뒤로 두 칸', '친구와 함께', '칭찬 스티커'];
+    var need = Math.max(0, 8 - (cells.length + 2));
+    var rows = Math.max(2, Math.ceil((cells.length + 2 + need) / 4));
+    need += rows * 4 - (cells.length + 2 + need);
+    var totalCells = cells.length + 2 + need;
+    rows = Math.ceil(totalCells / 4);
+    var rowH = rows <= 2 ? 70 : rows === 3 ? 46 : 34;
+    var key = cells.map(function (b) { return b.w; }).join('|') + '#' + need;
+    if (boardLayout.key !== key) boardLayout = { key: key, pos: placeFreeCells(totalCells, need, freeGap(totalCells, need)) };
+    var freeByIndex = {};
+    var fpos = boardLayout.pos;
+    if (fpos.length >= 2) {
+      var bi = 0, bj = fpos.length - 1, bestD = -1;
+      for (var i1 = 0; i1 < fpos.length; i1++) {
+        for (var j1 = i1 + 1; j1 < fpos.length; j1++) {
+          var dd = fpos[j1] - fpos[i1];
+          var sc = (fpos[j1] - 2 === fpos[i1]) ? dd - 1000 : dd;
+          if (sc > bestD) { bestD = sc; bi = i1; bj = j1; }
+        }
+      }
+      freeByIndex[fpos[bi]] = freeLabels[0];
+      freeByIndex[fpos[bj]] = freeLabels[1];
+      var lx = 0;
+      for (var f = 0; f < fpos.length; f++) {
+        if (f === bi || f === bj || freeByIndex[fpos[f]]) continue;
+        freeByIndex[fpos[f]] = freeLabels[(2 + lx) % freeLabels.length];
+        lx += 1;
+      }
+    } else if (fpos.length === 1) {
+      freeByIndex[fpos[0]] = freeLabels[0];
+    }
+    return { cells: cells, totalCells: totalCells, rows: rows, rowH: rowH, freeByIndex: freeByIndex };
+  }
+
+  /* ---------- 연습지 그리기 ---------- */
+  function drawPdfSheet(ctx, imgByKey, brand) {
+    var X = mm(SH_PAD_R), CW = mm(210 - SH_PAD_R * 2);
+    var yTop = mm(SH_PAD_T), yBot = mm(SH_H - SH_PAD_B);
+    var y;
+
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, PDF_W, PDF_H);
+
+    /* ===== 머리글 ===== */
+    var markS = mm(11);
+    var titleLH = pp(12.4) * 1.2, subLH = pp(7.6) * 1.35;
+    var brandH = titleLH + mm(0.6) + subLH;
+    var headH = Math.max(markS, brandH);
+    box(ctx, X, yTop, markS, markS, mm(3.4), '#fff', CO.ink, 2);
+    pdfDrawImg(ctx, brand, X + mm(0.7), yTop + mm(0.7), markS - mm(1.4), markS - mm(1.4));
+    var tx = X + markS + mm(3);
+    var bt = yTop + (headH - brandH) / 2;
+    txt(ctx, '뇽이쌤의 또박톡', tx, bt + titleLH / 2, 12.4, 900, CO.ink);
+    txt(ctx, '가정 연습지 · 조음음운 발음 연습', tx, bt + titleLH + mm(0.6) + subLH / 2, 7.6, 800, CO.mute);
+    txt(ctx, formatDate(state.date), X + CW, yTop + headH / 2, 9, 800, CO.ink, 'right');
+    y = yTop + headH + mm(2.6);
+    ctx.save();
+    ctx.strokeStyle = CO.ink;
+    ctx.lineWidth = pp(2.2);
+    ctx.beginPath(); ctx.moveTo(X, y); ctx.lineTo(X + CW, y); ctx.stroke();
+    ctx.restore();
+    y += mm(SH_GAP);
+
+    /* ===== 이름 · 오늘의 소리 · 연습 단어 ===== */
+    var infoTop = y;
+    var rowH = mm(5.63), gapK = mm(2), gapItem = mm(7);
+    var cx = X, rowY = y;
+    function infoItem(label, value, valueW, blank) {
+      var kw = txtW(ctx, label, 8.4, 800);
+      var w = kw + gapK + valueW;
+      if (cx > X && cx + w > X + CW) { cx = X; rowY += rowH; }
+      var yc = rowY + rowH / 2;
+      txt(ctx, label, cx, yc, 8.4, 800, CO.mute);
+      if (blank) {
+        ctx.save();
+        ctx.strokeStyle = CO.nameLine;
+        ctx.lineWidth = pp(1);
+        ctx.setLineDash([mm(1.2), mm(1.2)]);
+        ctx.beginPath();
+        ctx.moveTo(cx + kw + gapK, rowY + mm(4.6));
+        ctx.lineTo(cx + kw + gapK + valueW, rowY + mm(4.6));
+        ctx.stroke();
+        ctx.restore();
+      } else {
+        txt(ctx, value, cx + kw + gapK, yc, 9.4, 900, CO.ink);
+      }
+      cx += w + gapItem;
+    }
+    var nm = state.name.trim();
+    infoItem('이름', nm, nm ? txtW(ctx, nm, 9.4, 900) : mm(24), !nm);
+    var ss = soundSummary();
+    infoItem('오늘의 소리', ss, txtW(ctx, ss, 9.4, 900));
+    var cnt = basket.length + '개';
+    infoItem('연습 단어', cnt, txtW(ctx, cnt, 9.4, 900));
+    y = rowY + rowH + mm(SH_GAP - 0.5);
+
+    /* ===== 선생님 한마디 ===== */
+    var tip = state.tip.trim() || defaultTip();
+    var padX = mm(3.4), padY = mm(2.6), tipLH = pp(9.2) * 1.45;
+    var kLabel = '선생님 한마디';
+    var kw2 = txtW(ctx, kLabel, 9.2, 900);
+    fnt(ctx, 9.2, 700);
+    var lines = pdfWrap(ctx, tip, CW - padX * 2 - kw2 - mm(2.4));
+    var tipH = lines.length * tipLH + padY * 2;
+    box(ctx, X, y, CW, tipH, mm(3.4), CO.tipBg, CO.tipEdge, 1.6);
+    txt(ctx, kLabel, X + padX, y + padY + tipLH / 2, 9.2, 900, CO.primary);
+    for (var li = 0; li < lines.length; li++) {
+      txt(ctx, lines[li], X + padX + kw2 + mm(2.4), y + padY + tipLH * (li + 0.5), 9.2, 700, CO.ink);
+    }
+    y += tipH;
+
+    /* ===== ▲ 다시 연습 안내 ===== */
+    var redoN = redoCount();
+    if (redoN) {
+      y += mm(SH_GAP);
+      var noteLH = pp(7.8) * 1.35;
+      var sz2 = redoPillSize(ctx, 6.8, false);
+      redoPill(ctx, X, y + (noteLH - sz2.h) / 2, 6.8, false, true);
+      txt(ctx, redoN + '개 단어는 한 번 더 연습해요.', X + sz2.w + mm(2), y + noteLH / 2, 7.8, 800, CO.ink2);
+      y += noteLH;
+    }
+
+    /* ===== 바닥글 ===== */
+    var footLH = pp(7.8) * 1.35;
+    var footTop = yBot - footLH;
+    ctx.save();
+    ctx.strokeStyle = CO.footEdge;
+    ctx.lineWidth = pp(1);
+    ctx.setLineDash([mm(1.1), mm(1.1)]);
+    ctx.beginPath();
+    ctx.moveTo(X, footTop - mm(2.4));
+    ctx.lineTo(X + CW, footTop - mm(2.4));
+    ctx.stroke();
+    ctx.restore();
+    txt(ctx, '© 뇽이쌤과 함께하는 소통의 즐거움 • 무단배포 및 2차 재가공을 엄격히 금지합니다.',
+      X, footTop + footLH / 2, 7.8, 700, CO.mute);
+    txt(ctx, '하루 3번, 천천히 따라 말해 보세요.', X + CW, footTop + footLH / 2, 7.8, 700, CO.mute, 'right');
+
+    /* ===== 본문 ===== */
+    var bodyTop = y + mm(SH_GAP), bodyBot = footTop - mm(2.4) - mm(SH_GAP);
+    var h3LH = pp(10.4) * 1.35, instLH = pp(8.8) * 1.35, bgap = mm(3.4);
+    var items = basket.slice(0, 12);
+
+    function h3(title, count) {
+      txt(ctx, title, X, bodyTop + h3LH / 2, 10.4, 900, CO.ink);
+      if (count) {
+        var w = txtW(ctx, title, 10.4, 900);
+        txt(ctx, count, X + w + mm(2), bodyTop + h3LH / 2, 8.6, 800, CO.mute);
+      }
+    }
+    function instruction(s) {
+      txt(ctx, s, X, bodyTop + h3LH + instLH / 2, 8.8, 700, CO.ink2);
+    }
+    var innerTop = bodyTop + h3LH + bgap;      /* 머리글 상자(제목+안내) 아래 */
+
+    if (state.format === 'board') {
+      /* --- 놀이판형 --- */
+      h3('오늘의 놀이판', '단어 ' + items.length + '개');
+      var plan = boardPlan(items);
+      var rulesLH = pp(8.2) * 1.35;
+      var rulesTop = innerTop;
+      var rulesH = rulesLH + mm(2.4) * 2;
+      box(ctx, X, rulesTop, CW, rulesH, mm(3), CO.soft, CO.boardEdge, 1.4, [mm(1.2), mm(0.9)]);
+      var ruleParts = [
+        ['1.', '주사위를 굴려 나온 칸의 단어를 3번 말해요.'],
+        ['2.', '바르게 말하면 별을 하나 색칠해요.'],
+        ['3.', '도착하면 선생님이나 부모님께 보여 주세요.']
+      ];
+      var rx = X + mm(3), ry = rulesTop + rulesH / 2;
+      for (var ri = 0; ri < ruleParts.length; ri++) {
+        var nw = txtW(ctx, ruleParts[ri][0], 8.2, 900);
+        txt(ctx, ruleParts[ri][0], rx, ry, 8.2, 900, CO.primary);
+        txt(ctx, ruleParts[ri][1], rx + nw + mm(1), ry, 8.2, 700, '#5E4A3B');
+        rx += nw + mm(1) + txtW(ctx, ruleParts[ri][1], 8.2, 700) + mm(4);
+      }
+      var gridTop = rulesTop + rulesH + bgap;
+      var bCols = 4, bGap = mm(2.6);
+      var bCellW = (CW - bGap * (bCols - 1)) / bCols;
+      var bRowH = mm(plan.rowH);
+      var wi = 0;
+      for (var p = 0; p < plan.totalCells; p++) {
+        var r = Math.floor(p / bCols), c = p % bCols;
+        var bx = X + c * (bCellW + bGap), by = gridTop + r * (bRowH + bGap);
+        if (p === 0 || p === plan.totalCells - 1) {
+          box(ctx, bx, by, bCellW, bRowH, mm(3.6), CO.boardEnd, CO.ink, 2);
+          var picS = mm(22);
+          var endWordLH = pp(12) * 1.15;
+          var endTop = by + (bRowH - (picS + mm(0.8) + endWordLH)) / 2;
+          pdfDrawImg(ctx, imgByKey[p === 0 ? 'flag' : 'flagcheck'],
+            bx + (bCellW - picS) / 2, endTop, picS, picS);
+          txt(ctx, p === 0 ? '출발' : '도착', bx + bCellW / 2,
+            endTop + picS + mm(0.8) + endWordLH / 2, 12, 900, CO.ink, 'center');
+        } else if (plan.freeByIndex[p]) {
+          box(ctx, bx, by, bCellW, bRowH, mm(3.6), CO.boardFree, CO.boardEdge, 1.5, [mm(1.4), mm(1.1)]);
+          fnt(ctx, 8.4, 900);
+          var fLines = pdfWrap(ctx, plan.freeByIndex[p], bCellW - mm(3));
+          var flh = pp(8.4) * 1.35;
+          for (var fi = 0; fi < fLines.length; fi++) {
+            txt(ctx, fLines[fi], bx + bCellW / 2,
+              by + bRowH / 2 + (fi - (fLines.length - 1) / 2) * flh, 8.4, 900, CO.ink2, 'center');
+          }
+        } else {
+          var b2 = plan.cells[wi]; wi += 1;
+          if (!b2) continue;
+          var isRedo = b2.mark === 'redo';
+          box(ctx, bx, by, bCellW, bRowH, mm(3.6), '#fff', isRedo ? CO.cardRedo : CO.boardEdge, 1.5, isRedo ? [mm(1.2), mm(1)] : null);
+          txt(ctx, String(wi), bx + mm(2), by + mm(1.4) + pp(7) / 2, 7, 900, CO.boardNum);
+          var wLH = pp(10.6) * 1.15;
+          var wordTxt = baseWord(b2.w);
+          var ws = 10.6;
+          if (wordTxt.length === 5) ws = 9.6; else if (wordTxt.length === 6) ws = 8.6; else if (wordTxt.length >= 7) ws = 7.6;
+          wLH = pp(ws) * 1.15;
+          var picTop = by + mm(2), picBot = by + bRowH - mm(2) - wLH - mm(0.8);
+          pdfSheetPic(ctx, b2, bx + mm(0.6), picTop, bCellW - mm(1.2), Math.max(mm(6), picBot - picTop), imgByKey, 10, 11);
+          txt(ctx, wordTxt, bx + bCellW / 2, picBot + mm(0.8) + wLH / 2, ws, 900, CO.ink, 'center');
+          if (isRedo) redoPill(ctx, bx + bCellW - mm(1.2), by + mm(1), 6, true);
+        }
+      }
+      var boardBottom = gridTop + plan.rows * bRowH + (plan.rows - 1) * bGap;
+
+      /* 칭찬 스티커 */
+      var praiseTop = boardBottom + bgap;
+      var praiseH = mm(7) + mm(3) * 2;
+      box(ctx, X, praiseTop, CW, praiseH, mm(4), CO.soft, CO.boardEdge, 1.5, [mm(1.4), mm(1.1)]);
+      txt(ctx, '오늘의 칭찬 스티커', X + mm(4), praiseTop + praiseH / 2, 9.6, 900, CO.ink);
+      txt(ctx, '놀이를 마치면 하나씩 색칠해요', X + mm(4) + txtW(ctx, '오늘의 칭찬 스티커', 9.6, 900) + mm(4),
+        praiseTop + praiseH / 2, 8, 700, CO.mute);
+      var stS = mm(7), stGap = mm(2);
+      var stX = X + CW - mm(4) - (stS * 10 + stGap * 9);
+      for (var si = 0; si < 10; si++) star(ctx, stX + stS / 2 + si * (stS + stGap), praiseTop + praiseH / 2, stS / 2);
+
+      /* 주사위 안내 */
+      var diceTop = praiseTop + praiseH + bgap;
+      pdfDrawImg(ctx, imgByKey['dice'], X, diceTop, mm(7), mm(7));
+      txt(ctx, '주사위는 집에 있는 것을 쓰거나, 없으면 가위바위보로 이긴 사람이 2칸씩 이동해도 좋아요.',
+        X + mm(9.4), diceTop + mm(3.5), 8.4, 800, CO.ink2);
+
+      /* 보호자 안내 */
+      var guideTop = diceTop + mm(7) + bgap;
+      var glh = pp(8.2) * 1.5;
+      var gw = txtW(ctx, '보호자와 함께해요', 8.6, 900);
+      fnt(ctx, 8.2, 700);
+      var gLines = pdfWrap(ctx, '아이가 틀려도 바로 고쳐 주지 말고, 한 번 더 따라 말할 기회를 주세요.', CW - mm(8) - gw - mm(3));
+      var guideH = Math.max(glh, gLines.length * glh) + mm(3) * 2;
+      box(ctx, X, guideTop, CW, guideH, mm(4), '#fff', CO.boardEdge, 1.5, [mm(1.4), mm(1.1)]);
+      txt(ctx, '보호자와 함께해요', X + mm(4), guideTop + mm(3) + glh / 2, 8.6, 900, CO.primary);
+      for (var gi = 0; gi < gLines.length; gi++) {
+        txt(ctx, gLines[gi], X + mm(4) + gw + mm(3), guideTop + mm(3) + glh * (gi + 0.5), 8.2, 700, '#5E4A3B');
+      }
+
+    } else if (state.format === 'write') {
+      /* --- 쓰기·동그라미형 --- */
+      h3('따라 쓰기', items.length + '개');
+      instruction('단어를 소리 내어 말한 뒤, 점선을 따라 쓰고 연습할 때마다 동그라미에 표시해요.');
+      var listTop = innerTop + instLH + bgap;
+      var listH = bodyBot - listTop;
+      var wTwo = items.length > 6;
+      var wCols = wTwo ? 2 : 1;
+      var wGap = mm(6);
+      var wColW = (CW - wGap * (wCols - 1)) / wCols;
+      var wRows = Math.ceil(items.length / wCols);
+      var wRowH = listH / wRows;
+      for (var q = 0; q < items.length; q++) {
+        var qr = Math.floor(q / wCols), qc = q % wCols;
+        var qx = X + qc * (wColW + wGap), qy = listTop + qr * wRowH;
+        var qb = items[q];
+        var qRedo = qb.mark === 'redo';
+        /* 점선 구분선 */
+        ctx.save();
+        ctx.strokeStyle = CO.cardEdge;
+        ctx.lineWidth = pp(1);
+        ctx.setLineDash([mm(1.1), mm(1.1)]);
+        ctx.beginPath();
+        ctx.moveTo(qx, qy + wRowH - mm(0.4));
+        ctx.lineTo(qx + wColW, qy + wRowH - mm(0.4));
+        ctx.stroke();
+        ctx.restore();
+        /* 그림 20mm */
+        var picS = mm(20);
+        pdfSheetPic(ctx, qb, qx, qy + (wRowH - picS) / 2, picS, picS, imgByKey, 12, 16);
+        var wx = qx + picS + mm(3), ww = wColW - picS - mm(3);
+        var wordTxt2 = baseWord(qb.w);
+        var n2 = info(qb.w).n;
+        var fs = n2 <= 2 ? 15 : n2 === 3 ? 12.5 : n2 === 4 ? 10.5 : n2 === 5 ? 9.2 : n2 === 6 ? 8.2 : 7.4;
+        var ls = n2 <= 2 ? 2.2 : n2 === 3 ? 1.6 : n2 === 4 ? 1 : n2 === 5 ? 0.8 : n2 === 6 ? 0.6 : 0.5;
+        var traceLH = pp(fs) * 1.25, lineH2 = mm(9), metaH = mm(4.6);
+        var wrapH = traceLH + mm(1.4) + lineH2 + mm(1.4) + metaH;
+        var wTop = qy + (wRowH - wrapH) / 2;
+        pdfTrace(ctx, wordTxt2, wx, wTop + traceLH / 2, fs, ls, CO.trace);
+        var wlTop = wTop + traceLH + mm(1.4);
+        ctx.save();
+        ctx.strokeStyle = CO.lineSoft;
+        ctx.lineWidth = pp(1);
+        ctx.beginPath(); ctx.moveTo(wx, wlTop + mm(3.7)); ctx.lineTo(wx + ww, wlTop + mm(3.7)); ctx.stroke();
+        ctx.strokeStyle = CO.line;
+        ctx.beginPath(); ctx.moveTo(wx, wlTop + lineH2); ctx.lineTo(wx + ww, wlTop + lineH2); ctx.stroke();
+        ctx.restore();
+        var mTop = wlTop + lineH2 + mm(1.4);
+        if (qRedo) {
+          redoPill(ctx, wx + txtW(ctx, '말하기 · 따라 쓰기', 7.6, 800) + mm(2), mTop, 6.8);
+        } else {
+          txt(ctx, '말하기 · 따라 쓰기', wx, mTop + metaH / 2, 7.6, 800, CO.mute);
+        }
+        /* 체크 동그라미 3개 */
+        var chS = mm(4.6), chGap = mm(1.6);
+        for (var ci = 0; ci < 3; ci++) {
+          var chx = wx + ww - (chS * 3 + chGap * 2) + ci * (chS + chGap) + chS / 2;
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(chx, mTop + metaH / 2, chS / 2, 0, Math.PI * 2);
+          ctx.strokeStyle = CO.check;
+          ctx.lineWidth = pp(1);
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+
+    } else {
+      /* --- 반복형 --- */
+      h3('오늘의 단어', items.length + '개');
+      instruction('단어를 5번 소리 내어 말하고, 말할 때마다 별을 하나씩 색칠해요.');
+      var gTop = innerTop + instLH + bgap;
+      var gH = bodyBot - gTop;
+      var n = items.length;
+      var cols = n === 1 ? 1 : n <= 4 ? 2 : n <= 9 ? 3 : 4;
+      var cGap = mm(4);
+      var rows = Math.ceil(n / cols);
+      var cellW = (CW - cGap * (cols - 1)) / cols;
+      var rowhMM = n <= 2 ? 128 : n <= 4 ? 92 : 0;
+      var rowH2, top2 = gTop;
+      if (rowhMM) {
+        rowH2 = mm(rowhMM);
+        var tot = rows * rowH2 + (rows - 1) * cGap;
+        if (tot > gH) { rowH2 = (gH - (rows - 1) * cGap) / rows; }
+        else { top2 = gTop + (gH - tot) / 2; }
+      } else {
+        rowH2 = (gH - (rows - 1) * cGap) / rows;
+      }
+      var picmax = mm(cols === 1 ? 120 : cols === 2 ? 100 : cols === 3 ? 80 : 58);
+      for (var k = 0; k < n; k++) {
+        var kr = Math.floor(k / cols), kc = k % cols;
+        var kx = X + kc * (cellW + cGap), ky = top2 + kr * (rowH2 + cGap);
+        var kb = items[k];
+        var kRedo = kb.mark === 'redo';
+        box(ctx, kx, ky, cellW, rowH2, mm(4), '#fff', kRedo ? CO.cardRedo : CO.cardEdge, 1.5, kRedo ? [mm(1.3), mm(1.1)] : null);
+        var pT = mm(2.6), pR = mm(2.4), pB = mm(2.2), cGapIn = mm(1.6);
+        var wordS = 17;
+        var wTxt = baseWord(kb.w);
+        if (wTxt.length === 5) wordS = 13.6; else if (wTxt.length === 6) wordS = 11.6; else if (wTxt.length >= 7) wordS = 10;
+        var wordLH = pp(wordS) * 1.15;
+        var starsH = mm(5.6);
+        var innerW = cellW - pR * 2 - pp(1.5);
+        var picH = rowH2 - pT - pB - wordLH - starsH - cGapIn * 2 - pp(1.5);
+        picH = Math.min(picH, picmax);
+        picH = Math.max(picH, mm(12));
+        var picY = ky + pT + Math.max(0, (rowH2 - pT - pB - pp(1.5) - (picH + wordLH + starsH + cGapIn * 2)) / 2);
+        pdfSheetPic(ctx, kb, kx + pR, picY, innerW, picH, imgByKey, 17, 22);
+        var wordY = picY + picH + cGapIn + wordLH / 2;
+        txt(ctx, wTxt, kx + cellW / 2, wordY, wordS, 900, CO.ink, 'center');
+        /* 별 5개 */
+        var sS = mm(5.6), sGap = mm(1.1);
+        var sTot = sS * 5 + sGap * 4;
+        var sX = kx + cellW / 2 - sTot / 2 + sS / 2;
+        for (var s = 0; s < 5; s++) star(ctx, sX + s * (sS + sGap), wordY + wordLH / 2 + cGapIn + sS / 2, sS / 2);
+        if (kRedo) redoPill(ctx, kx + cellW - mm(1.6), ky + mm(1.4), 6.6);
+      }
+    }
+
+    /* 홑빛(mono) — 화면의 .sheet.mono 필터와 같게 전체를 회색으로 */
+    if (state.mono) {
+      var d = ctx.getImageData(0, 0, PDF_W, PDF_H), p = d.data, i2;
+      for (i2 = 0; i2 < p.length; i2 += 4) {
+        var g = 0.299 * p[i2] + 0.587 * p[i2 + 1] + 0.114 * p[i2 + 2];
+        g = (g - 128) * 1.06 + 128;
+        p[i2] = p[i2 + 1] = p[i2 + 2] = g < 0 ? 0 : g > 255 ? 255 : g;
+      }
+      ctx.putImageData(d, 0, 0);
+    }
+  }
+
+  /* ---------- PDF 1.4 빌더 (JPEG 1장 = A4 1페이지) ---------- */
+  function pdfDataUrlBytes(url) {
+    var b64 = url.split(',')[1], bin = atob(b64);
+    var out = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+  function pdfBytes(s) {
+    var b = new Uint8Array(s.length);
+    for (var i = 0; i < s.length; i++) b[i] = s.charCodeAt(i) & 0xff;
+    return b;
+  }
+  function pdfBlobFromJpeg(jpeg, imgW, imgH) {
+    var pw = 595.28, ph = 841.89;        /* A4 pt */
+    var parts = [], len = 0, off = {};
+    function put(b) { parts.push(b); len += b.length; }
+    function str(s) { put(pdfBytes(s)); }
+    function obj(n, head, body) {
+      off[n] = len;
+      str(n + ' 0 obj\n' + head + '\n');
+      if (body) { str('stream\n'); put(body); str('\nendstream\n'); }
+      str('endobj\n');
+    }
+    str('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
+    var content = 'q\n' + pw + ' 0 0 ' + ph + ' 0 0 cm\n/Im0 Do\nQ\n';
+    obj(1, '<< /Type /Catalog /Pages 2 0 R >>');
+    obj(2, '<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
+    obj(3, '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + pw + ' ' + ph + ']' +
+      ' /Resources << /XObject << /Im0 5 0 R >> >> /Contents 4 0 R >>');
+    obj(4, '<< /Length ' + content.length + ' >>', pdfBytes(content));
+    obj(5, '<< /Type /XObject /Subtype /Image /Width ' + imgW + ' /Height ' + imgH +
+      ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + jpeg.length + ' >>', jpeg);
+    var xref = len;
+    str('xref\n0 6\n0000000000 65535 f \n');
+    for (var i = 1; i <= 5; i++) str(('0000000000' + off[i]).slice(-10) + ' 00000 n \n');
+    str('trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n' + xref + '\n%%EOF\n');
+    return new Blob(parts, { type: 'application/pdf' });
+  }
+
+  /* ---------- 연습지 → PDF ---------- */
+  function buildSheetPdf() {
+    var items = basket.slice(0, 12);
+    var keys = [];
+    function addKey(k) { if (k && keys.indexOf(k) < 0) keys.push(k); }
+    if (state.format === 'board') { addKey('flag'); addKey('flagcheck'); addKey('dice'); }
+    items.forEach(function (b) { addKey(pdfImgKey(b)); });
+    var jobs = [loadPdfImage(pdfBrandSrc())];
+    keys.forEach(function (k) { jobs.push(loadPdfImage(ART[k])); });
+    return Promise.all(jobs).then(function (imgs) {
+      var imgByKey = {};
+      keys.forEach(function (k, i) { imgByKey[k] = imgs[i + 1]; });
+      var cv = document.createElement('canvas');
+      cv.width = PDF_W;
+      cv.height = PDF_H;
+      var ctx = cv.getContext('2d');
+      drawPdfSheet(ctx, imgByKey, imgs[0]);
+      var jpegUrl = cv.toDataURL('image/jpeg', 0.92);
+      /* 미리보기용 작은 그림 */
+      var prev = document.createElement('canvas');
+      var pw = 700, phh = Math.round(700 * PDF_H / PDF_W);
+      prev.width = pw; prev.height = phh;
+      var pctx = prev.getContext('2d');
+      pctx.fillStyle = '#fff';
+      pctx.fillRect(0, 0, pw, phh);
+      pctx.drawImage(cv, 0, 0, pw, phh);
+      return {
+        blob: pdfBlobFromJpeg(pdfDataUrlBytes(jpegUrl), PDF_W, PDF_H),
+        preview: prev.toDataURL('image/jpeg', 0.82),
+        jpeg: jpegUrl
+      };
+    });
+  }
+
+  /* ---------- 📄 PDF 모달 ---------- */
+  var pdfBusy = false, pdfUrl = null, pdfFile = null, pdfName = '또박톡_연습지.pdf';
+  var lastPdfRes = null, lastPdfSig = '', pdfClosed = false;
+  /* 연습지 내용(담은 단어·양식·홑빛·이름·한마디·날짜)이 그대로면 만들어 둔 PDF를 다시 씁니다 */
+  function pdfSig() {
+    return basket.map(function (b) { return b.w + (b.mark || ''); }).join('|') + '#' + state.format +
+      (state.mono ? '#mono' : '') + '#' + state.name + '#' + state.tip + '#' + state.date;
+  }
+  function pdfInjectStyle() {
+    if (document.getElementById('pdfStyle')) return;
+    var st = document.createElement('style');
+    st.id = 'pdfStyle';
+    st.textContent =
+      '.pdf-modal{position:fixed;inset:0;z-index:9500;display:flex;align-items:center;justify-content:center;' +
+      'padding:18px;background:rgba(35,25,18,.46);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}' +
+      '.pdf-card{width:100%;max-width:352px;max-height:88vh;overflow:auto;background:#fff;border:1.5px solid #EADCCB;' +
+      'border-radius:18px;padding:15px 16px 14px;display:flex;flex-direction:column;gap:10px;' +
+      'box-shadow:0 22px 48px -22px rgba(58,42,33,.6)}' +
+      '.pdf-hd{display:flex;align-items:center;justify-content:space-between;gap:8px}' +
+      '.pdf-hd b{font-size:15px;font-weight:900;color:#3A2A21;letter-spacing:-.2px}' +
+      '.pdf-x{flex:none;width:26px;height:26px;border-radius:9px;border:1.5px solid #E6D8C8;color:#8A7561;' +
+      'font-size:12px;font-weight:900;line-height:1;display:grid;place-items:center;background:#fff}' +
+      '.pdf-note{margin:0;font-size:12.2px;line-height:1.55;color:#6B5546;font-weight:700;word-break:keep-all}' +
+      '.pdf-main{width:100%;padding:13px 12px;border:0;border-radius:13px;background:#DE6F3E;color:#fff;' +
+      'font-size:14.5px;font-weight:900;letter-spacing:-.2px;box-shadow:0 8px 16px -10px rgba(222,111,62,.9)}' +
+      '.pdf-main[disabled]{opacity:.6}' +
+      '.pdf-prev{margin:0;border:1.5px solid #EADCCB;border-radius:12px;overflow:hidden;background:#FFFBF4;' +
+      'display:flex;justify-content:center}' +
+      '.pdf-prev img{display:block;max-width:100%;max-height:44vh;width:auto;height:auto}' +
+      '.pdf-cap{margin:-2px 0 0;font-size:11px;font-weight:800;color:#9A8371;text-align:center}' +
+      '.pdf-big{position:fixed;inset:0;z-index:9600;background:rgba(20,14,10,.82);display:flex;' +
+      'align-items:center;justify-content:center;padding:10px}' +
+      '.pdf-big img{max-width:100%;max-height:100%;background:#fff;border-radius:8px}';
+    document.head.appendChild(st);
+  }
+  function pdfModalEl() {
+    var m = document.getElementById('pdfModal');
+    if (m) return m;
+    pdfInjectStyle();
+    m = document.createElement('div');
+    m.id = 'pdfModal';
+    m.className = 'pdf-modal';
+    m.setAttribute('role', 'dialog');
+    m.setAttribute('aria-modal', 'true');
+    m.setAttribute('aria-label', '연습지 PDF');
+    m.innerHTML = '<div class="pdf-card">' +
+      '<div class="pdf-hd"><b id="pdfTitle">📄 PDF 준비 중…</b>' +
+      '<button type="button" class="pdf-x" id="pdfClose" aria-label="닫기">✕</button></div>' +
+      '<div id="pdfBody"></div></div>';
+    document.body.appendChild(m);
+    m.addEventListener('click', function (e) {
+      if (e.target === m || (e.target.id === 'pdfClose')) closePdfModal();
+    });
+    return m;
+  }
+  function pdfBody() { return document.getElementById('pdfBody'); }
+  function closePdfModal() {
+    pdfClosed = true;
+    var m = document.getElementById('pdfModal');
+    if (m && m.parentNode) m.parentNode.removeChild(m);
+    var big = document.getElementById('pdfBig');
+    if (big && big.parentNode) big.parentNode.removeChild(big);
+  }
+  function showPdfLoading() {
+    pdfClosed = false;
+    var m = pdfModalEl();
+    document.getElementById('pdfTitle').textContent = '📄 PDF 만드는 중…';
+    pdfBody().innerHTML = '<p class="pdf-note">연습지를 A4 PDF로 만들고 있어요.<br>잠시만 기다려 주세요.</p>';
+    m.style.display = 'flex';
+  }
+  function showPdfError(msg) {
+    if (pdfClosed) return;
+    var m = pdfModalEl();
+    document.getElementById('pdfTitle').textContent = '📄 PDF를 만들지 못했어요';
+    pdfBody().innerHTML = '<p class="pdf-note">' + esc(msg || '잠시 뒤 다시 눌러 주세요.') + '</p>';
+    m.style.display = 'flex';
+  }
+  function showPdfReady(res) {
+    lastPdfRes = res;
+    if (pdfClosed) return;               /* 만드는 동안 닫았으면 조용히 두고, 다음에 누를 때 바로 보여 줍니다 */
+    var m = pdfModalEl();
+    document.getElementById('pdfTitle').textContent = '📄 PDF 준비 완료';
+    pdfBody().innerHTML =
+      '<button type="button" class="pdf-main" id="pdfGo">📤 인쇄 / PDF 저장하기</button>' +
+      '<div class="pdf-prev" id="pdfPrevBox"><img id="pdfPrev" src="' + res.preview + '" alt="연습지 미리보기"></div>' +
+      '<p class="pdf-cap">미리보기 — 눌러서 크게 보기</p>' +
+      '<p class="pdf-note">버튼을 누르면 <b>프린트</b>·<b>파일에 저장</b>·<b>카톡 공유</b> 중에서 고를 수 있어요.</p>';
+    m.style.display = 'flex';
+    var go = document.getElementById('pdfGo');
+    if (go) go.addEventListener('click', function () { shareSheetPdf(); });
+    var prev = document.getElementById('pdfPrev');
+    if (prev) prev.addEventListener('click', function () {
+      var big = document.createElement('div');
+      big.id = 'pdfBig';
+      big.className = 'pdf-big';
+      big.innerHTML = '<img src="' + res.preview + '" alt="연습지 크게 보기">';
+      big.addEventListener('click', function () {
+        if (big.parentNode) big.parentNode.removeChild(big);
+      });
+      document.body.appendChild(big);
+    });
+  }
+  /* 준비된 PDF를 인쇄·저장·공유합니다 — 반드시 '새 클릭' 안에서 불러야 iOS가 공유 시트를 엽니다 */
+  function shareSheetPdf() {
+    if (!pdfUrl) return;
+    var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    if (navigator.canShare && pdfFile && navigator.canShare({ files: [pdfFile] })) {
+      navigator.share({ files: [pdfFile], title: '또박톡 가정 연습지' }).catch(function () {});
+      return;
+    }
+    if (isIOS) { window.open(pdfUrl, '_blank'); return; }
+    var a = document.createElement('a');
+    a.href = pdfUrl;
+    a.download = pdfName;
+    a.rel = 'noopener';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () { if (a.parentNode) a.parentNode.removeChild(a); }, 800);
+  }
+  /* 인쇄 버튼 → window.print()가 막힌 환경이면 자체 A4 PDF로 이어 갑니다 */
+  function offerSheetPDF() {
+    if (pdfBusy) return;
+    if (!basket.length) return;
+    /* 같은 연습지로 이미 만들어 둔 PDF가 있으면 곧바로 보여 줍니다 */
+    if (lastPdfRes && lastPdfSig === pdfSig()) { showPdfLoading(); showPdfReady(lastPdfRes); return; }
+    var sig = pdfSig();
+    pdfBusy = true;
+    showPdfLoading();
+    setTimeout(function () {
+      buildSheetPdf().then(function (res) {
+        if (pdfUrl) { try { URL.revokeObjectURL(pdfUrl); } catch (e) {} }
+        pdfUrl = URL.createObjectURL(res.blob);
+        var nm = '또박톡_연습지_' + (state.date || todayISO()) + '.pdf';
+        pdfName = nm;
+        try {
+          pdfFile = new File([res.blob], nm, { type: 'application/pdf' });
+        } catch (e) {
+          pdfFile = res.blob;
+          pdfFile.name = nm;
+        }
+        pdfBusy = false;
+        lastPdfSig = sig;
+        showPdfReady(res);
+      }).catch(function (err) {
+        pdfBusy = false;
+        window.__pdfErr = (err && (err.stack || err.message)) || String(err);
+        showPdfError('앱 안에서 PDF를 만들지 못했어요. 화면 위(또는 아래) ⋯ 에서 ‘Safari로 열기’를 눌러 주세요.');
+      });
+    }, 60);
   }
 
   /* ---------- 미리보기 크기 ---------- */
