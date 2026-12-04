@@ -6044,9 +6044,13 @@ var NYONG_CHAR = {
       return false;
     }
   }
-  /* <audio> 무음 WAV — 사용자 제스처 안에서 한 번만 재생합니다.
-     재생에 성공했으면 다시 부르지 않고, 실패했을 때만 다음 터치에서 다시 시도합니다. */
+  /* <audio> 무음 WAV — 사용자 제스처 안에서 재생을 시작하고, 앱을 쓰는 동안은 계속 돌려 둡니다.
+     한 번만 재생하면(iOS 1회성 재생) 재생이 끝나는 순간 iOS가 미디어 세션을 내려 버려서,
+     측면 무음 스위치가 켜져 있거나 잠시 뒤부터 Web Audio 효과음이 다시 안 들립니다.
+     그래서 loop로 계속 재생해 '미디어 재생(playback)' 세션을 붙잡아 두고,
+     소리를 끄거나 화면을 내리면(visibilitychange hidden·pagehide) pause로 깔끔히 멈춥니다. */
   function soundPlayTag(reset) {
+    if (!soundOn) { soundTagStop(); return; }
     try {
       /* 같은 제스처에서 pointerdown·touchstart·touchend·click이 연달아 와도 0.4초 안에는 한 번만 */
       var now = Date.now();
@@ -6057,12 +6061,22 @@ var NYONG_CHAR = {
         el.setAttribute('playsinline', '');
         el.setAttribute('webkit-playsinline', '');
         el.preload = 'auto';
-        el.loop = false;
+        /* loop=true — 1회성 재생이 끝나며 세션이 내려가지 않게 계속 돌립니다 */
+        el.loop = true;
         el.src = SILENT_WAV;
         el.style.display = 'none';
         (document.body || document.documentElement).appendChild(el);
         audio.tag = el;
+        /* OS·제어 센터·전화 수신 등 앱 밖에서 멈춘 경우에도 상태를 맞춰,
+           다음 터치에서 바로 다시 재생되게 합니다. */
+        el.addEventListener('pause', function () {
+          if (audio.tag && !audio.tag.paused) return;   /* 이미 다시 재생 중이면 그대로 */
+          audio.tagPlaying = false;
+        });
+        el.addEventListener('error', function () { audio.tagPlaying = false; audio.tagAt = 0; });
       }
+      /* 이미 돌고 있으면 그대로 둡니다(다시 play하면 위치만 튀고 세션은 그대로) */
+      if (!audio.tag.paused) { audio.tagPlaying = true; return; }
       if (reset) { try { audio.tag.currentTime = 0; } catch (e) {} }
       var pr = audio.tag.play();
       /* 같은 제스처에서 pointerdown·touchstart·touchend·click이 연달아 와도 한 번만 재생되게
@@ -6071,13 +6085,22 @@ var NYONG_CHAR = {
       if (pr && typeof pr.catch === 'function') {
         pr.catch(function () { audio.tagPlaying = false; });
       }
-      /* 재생이 끝나거나 오류가 나면 다음 제스처에서 다시 시도할 수 있게 표시를 풉니다
-         (세션 연결은 유지되므로 running 중에는 다시 재생하지 않습니다) */
-      if (!audio.tag.__wired) {
-        audio.tag.__wired = true;
-        audio.tag.addEventListener('error', function () { audio.tagPlaying = false; audio.tagAt = 0; });
-      }
     } catch (e) {}
+  }
+  /* 무음 태그를 깔끔히 멈춥니다 — 소리를 껐을 때·화면을 내렸을 때(pagehide)
+     아이폰의 미디어 세션을 놓아 주고, 다시 켜면 다음 터치에서 새로 재생합니다. */
+  function soundTagStop() {
+    audio.tagPlaying = false;
+    if (audio.tag && !audio.tag.paused) {
+      try { audio.tag.pause(); } catch (e) {}
+    }
+  }
+  /* iOS는 AudioContext가 running이어도 <audio>가 멈췄으면 미디어 세션이 내려간 상태입니다.
+     둘 중 하나라도 어긋나면 무음 태그를 다시 돌려 세션을 되찾습니다. */
+  function soundTagKeep(reset) {
+    if (!soundOn) { soundTagStop(); return; }
+    if (audio.tag && !audio.tag.paused) { audio.tagPlaying = true; return; }
+    if (!audio.tagPlaying || !audio.tag || audio.tag.paused) soundPlayTag(reset);
   }
   /* 첫 터치에서 한 번 — AudioContext가 실제로 running이 된 뒤에만 '풀렸다'고 기록합니다.
      (예전에는 1샘플 버퍼를 예약만 해도 unlocked로 저장해서, 잠긴 채로 효과음을 건너뛰었습니다) */
@@ -6101,14 +6124,15 @@ var NYONG_CHAR = {
     }
     if (ctx.state === 'running') {
       audio.unlocked = true;
-      /* 첫 제스처에서는 <audio> 무음 WAV를 한 번 재생해 iOS/iPadOS 하드웨어 세션을 열어 둡니다 */
-      if (!audio.tagPlaying) soundPlayTag();
+      /* 첫 제스처에서는 <audio> 무음 WAV를 재생해 iOS/iPadOS 하드웨어 세션을 열어 둡니다.
+         running이어도 태그가 멈춰 있으면(앱을 다시 열었거나 세션이 내려갔으면) 다시 재생합니다. */
+      soundTagKeep();
       return;
     }
     /* 잠겨 있으면 터치가 올 때마다 다시 시도합니다 — 한 번 실패했거나 백그라운드에서 돌아온 뒤에도
        플래그 때문에 재시도를 건너뛰지 않도록, 상태가 running이 아닐 때는 무음 WAV를 처음부터 다시 재생합니다. */
     audio.unlocked = false;
-    soundPlayTag(true);
+    soundTagKeep(true);
     soundSilentTick(ctx);
     if (ctx.state === 'running') audio.unlocked = true;
   }
@@ -6122,7 +6146,7 @@ var NYONG_CHAR = {
     if (ctx.state !== 'running') {
       soundSession();
       /* 상태가 running이 아니면 <audio> 재생 여부와 상관관계 없이 다시 엽니다 */
-      soundPlayTag(true);
+      soundTagKeep(true);
       soundSilentTick(ctx);
       try {
         var pr = ctx.resume();
@@ -6134,6 +6158,8 @@ var NYONG_CHAR = {
       } catch (e) {}
     } else {
       audio.unlocked = true;
+      /* running이어도 무음 태그가 멈춰 있으면 iOS 미디어 세션이 내려간 상태입니다 — 다시 돌립니다 */
+      soundTagKeep();
     }
     return ctx;
   }
@@ -6259,6 +6285,9 @@ var NYONG_CHAR = {
     if (soundOn) {
       soundUnlock();   /* 버튼을 누른 그 손가락 안에서 잠금을 풉니다 */
       sfx.flip();      /* 켰다는 걸 귀로 바로 알 수 있게 작게 한 번 */
+    } else {
+      /* 소리를 끄면 무음 태그도 멈춰 아이폰의 미디어 세션을 놓아 줍니다 */
+      soundTagStop();
     }
     if (say) toast(soundOn ? '게임 소리를 켰어요.' : '게임 소리를 껐어요.');
   }
@@ -6276,11 +6305,14 @@ var NYONG_CHAR = {
     document.addEventListener('visibilitychange', function () {
       if (document.visibilityState === 'visible') {
         audio.tagPlaying = false;
-        if (audio.ctx) soundUnlock();
+        if (audio.ctx) soundUnlock(); else soundResume();
       } else {
-        audio.tagPlaying = false;
+        /* 화면을 내리면 무음 태그를 멈춰 iOS 미디어 세션을 깔끔히 놓아 줍니다.
+           앱으로 돌아온 뒤 첫 터치(soundUnlock)에서 소리 상태 그대로 다시 재생합니다. */
+        soundTagStop();
       }
     });
+    window.addEventListener('pagehide', soundTagStop);
     window.addEventListener('pageshow', function () {
       audio.tagPlaying = false;
       if (audio.ctx) soundUnlock(); else soundResume();
