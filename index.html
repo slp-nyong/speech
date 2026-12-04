@@ -1877,7 +1877,11 @@ html.ticket-ok #lockOverlay{display:none}
     max-height:calc(100vh - 24px);
     max-height:calc(100dvh - 24px);
     overflow-y:auto;
-    overscroll-behavior:contain;
+    /* overscroll-behavior: contain 을 주면 페이지 맨 위에서 패널 끝에 닿은 뒤
+       휠이 페이지로 넘어가지 않아, 패널 아래쪽에 걸린 버튼이 화면 밖에 남습니다.
+       (2026-12-04 1366×768에서 버튼이 31px 아래에 걸려 재현)
+       패널을 먼저 끝까지 스크롤하고 그다음 페이지가 따라 내려가도록 기본값(auto)을 둡니다. */
+    overscroll-behavior-y:auto;
   }
   /* 얇고 깔끔한 또박톡 톤 스크롤바 */
   .basket::-webkit-scrollbar{width:9px}
