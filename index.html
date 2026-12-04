@@ -633,7 +633,7 @@ main{display:flex;flex-direction:column;gap:18px;min-width:0}
 .toast{
   position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);
   background:var(--ink);color:#FFF6E9;border-radius:999px;padding:10px 18px;font-size:13px;font-weight:800;
-  box-shadow:0 10px 30px -12px rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;z-index:80;max-width:88vw;text-align:center
+  box-shadow:0 10px 30px -12px rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;z-index:900;max-width:88vw;text-align:center
 }
 .toast.on{opacity:1;transform:translate(-50%,0)}
 .toast.act{pointer-events:auto;z-index:900}   /* ‘되돌리기’ 토스트는 서랍(860)·사용법(880) 위로 — 폰 서랍 안에서 묶음을 불러올 때 눌러야 하므로 */
@@ -751,6 +751,34 @@ main{display:flex;flex-direction:column;gap:18px;min-width:0}
 .set-del:hover{border-color:var(--rose);color:var(--rose)}
 .set-del.armed{background:var(--rose);border-color:var(--rose);color:#fff}
 .set-note{margin-top:6px;font-size:10.5px;color:var(--ink-3);font-weight:700;line-height:1.4}
+
+/* 📤 내보내기 · 📥 가져오기 — 서버 없이 기기끼리 묶음 옮기기 */
+.set-xfer{display:flex;gap:6px;margin-top:7px;flex-wrap:wrap}
+.set-xbtn{flex:1 1 0;min-width:104px;max-width:190px;height:32px;display:inline-flex;align-items:center;justify-content:center;gap:5px;
+  border:2px solid var(--edge);border-radius:999px;background:#FFFDFA;color:var(--ink-2);
+  padding:0 6px;font-size:12px;font-weight:900;letter-spacing:-.2px;line-height:1;white-space:nowrap}
+.set-xbtn .sx-ico{display:block;flex:none;font-size:12.5px;line-height:1}
+.set-xbtn .sx-txt{display:block;line-height:1}
+.set-xbtn:hover:not(:disabled){border-color:var(--ink);color:var(--ink);background:var(--cream)}
+.set-xbtn:active:not(:disabled){transform:translateY(1px)}
+.set-xbtn:disabled{opacity:.45;cursor:default}
+.set-note b{color:var(--ink-2)}
+
+/* 📥 가져오기 / 📤 수동 복사 창 */
+.xfer-modal{position:fixed;inset:0;z-index:890;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(58,42,33,.45);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+.xfer-modal[hidden]{display:none !important}
+.xfer-card{position:relative;width:min(94vw,470px);max-height:88vh;overflow:auto;background:linear-gradient(180deg,#FFFDF8,#FFF4E6);border:3px solid var(--ink);border-radius:24px;padding:20px 18px 16px;box-shadow:0 18px 44px -18px rgba(0,0,0,.55)}
+.xfer-card h2{font-size:clamp(18px,4.4vw,21px);font-weight:900;letter-spacing:-.6px;text-align:center;padding:0 26px}
+.xfer-lede{text-align:center;font-size:12px;font-weight:800;color:var(--ink-2);margin-top:6px;line-height:1.55;word-break:keep-all}
+.xfer-text{display:block;width:100%;box-sizing:border-box;height:134px;margin-top:12px;padding:11px 12px;border:2px solid var(--edge);border-radius:14px;background:#fff;color:var(--ink);font-family:inherit;font-size:12px;font-weight:700;line-height:1.65;resize:none;white-space:pre;overflow:auto;-webkit-user-select:text;user-select:text}
+.xfer-text:focus{border-color:var(--ink);outline:none}
+.xfer-text::placeholder{color:#BBA795;font-weight:600}
+.xfer-text[readonly]{background:#FFFDF8}
+.xfer-msg{min-height:17px;margin-top:8px;font-size:11.5px;font-weight:800;line-height:1.5;color:var(--rose);text-align:center;word-break:keep-all}
+.xfer-msg.hint{color:var(--ink-2)}
+.xfer-actions{display:flex;gap:8px;margin-top:2px}
+.xfer-actions .btn{flex:1 1 0;margin:0;padding:11px 10px;font-size:13px;display:inline-flex;align-items:center;justify-content:center;line-height:1.1}
+.xfer-foot{margin-top:9px;text-align:center;font-size:10.5px;font-weight:700;color:var(--ink-3);line-height:1.45;word-break:keep-all}
 
 /* 연습지 — 🔺 다시 연습 표시 (흑백 인쇄에서도 보이게) */
 .redo-tag{display:inline-flex;align-items:center;justify-content:center;gap:3px;border:1.1pt solid var(--ink);border-radius:999px;background:#fff;color:var(--ink);padding:.6mm 1.7mm;font-size:6.6pt;font-weight:900;letter-spacing:-.1pt;line-height:1;white-space:nowrap;box-sizing:border-box}
@@ -1568,7 +1596,11 @@ html.ticket-ok #lockOverlay{display:none}
 }
 
 /* ---------- 🕹️ 단어 뽑기 (집게 뽑기 기계) ---------- */
-.claw-view{display:flex;flex-direction:column;gap:12px}
+.claw-view{display:flex;flex-direction:column;gap:12px;--claw-w:92px;--claw-h:83px}
+/* 집게 크기 — 폰 92px, 패드·PC는 104px. 캡슐(폰 50px·패드/PC 58px)보다 넉넉히 커서 발이 캡슐을 감싸 쥡니다. */
+@media (min-width:720px){
+  .claw-view{--claw-w:104px;--claw-h:94px}
+}
 .claw-hero{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center}
 .claw-ribbon{
   display:inline-flex;align-items:center;gap:4px;background:#F9DE9A;border:1.5px solid #3A2A21;
@@ -1586,6 +1618,26 @@ html.ticket-ok #lockOverlay{display:none}
 .claw-sub{font-size:12.5px;font-weight:800;color:var(--ink-2)}
 .claw-view .rl-status{justify-content:center;margin-top:6px}
 .claw-view .rl-notice{max-width:720px;width:100%;margin-left:auto;margin-right:auto}
+
+/* 넓은 화면(패드·PC): 뽑기 기계는 왼쪽, 뽑은 단어·놓친 단어 칸은 기계 옆 오른쪽에 나란히
+   — 스크롤 없이 한눈에 들어오도록 2단으로 놓고, 폰은 지금처럼 세로로 이어 붙입니다. */
+.claw-play,.claw-main,.claw-side{display:contents}
+@media (min-width:720px){
+  .claw-play{display:grid;grid-template-columns:minmax(0,1.24fr) minmax(272px,1fr);gap:16px;align-items:start}
+  .claw-main{display:flex;flex-direction:column;gap:10px;min-width:0}
+  .claw-side{display:flex;flex-direction:column;gap:10px;min-width:0;padding-top:16px}
+  .claw-play .claw-machine{max-width:none;margin:0;border-radius:24px}
+  .claw-play .claw-window{height:clamp(270px,36vh,330px)}
+  .claw-play .claw-shelf{max-width:none;margin:0}
+  .claw-play .claw-side .claw-slots{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .claw-play .claw-side .claw-slot{padding:3px 2px;border-radius:12px}
+  .claw-play .claw-side .claw-slot-img{width:78%}
+  .claw-play .claw-side .claw-slot-word{font-size:clamp(10.5px,1.1vw,13px)}
+}
+@media (min-width:1024px){
+  .claw-play .claw-side .claw-slots{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+  .claw-play .claw-options{flex-wrap:nowrap;gap:10px 12px;padding:10px 14px}
+}
 
 .claw-machine{
   position:relative;width:100%;max-width:720px;margin:0 auto;background:#F8B8A6;
@@ -1625,10 +1677,10 @@ html.ticket-ok #lockOverlay{display:none}
   transition:height .45s cubic-bezier(.4,.1,.3,1);
 }
 .claw-grab-wrap{
-  position:absolute;left:0;top:0;width:84px;height:76px;margin-left:-42px;
+  position:absolute;left:0;top:0;width:var(--claw-w);height:var(--claw-h);margin-left:calc(var(--claw-w) / -2);
   transition:transform .45s cubic-bezier(.4,.1,.3,1);will-change:transform;
 }
-.claw-grab{display:block;width:84px;height:76px;transform-origin:42px 8px}
+.claw-grab{display:block;width:100%;height:100%;transform-origin:50% 10%}
 .claw-grab .arm{fill:none;stroke:#A7AFBF;stroke-width:8;stroke-linecap:round;transition:transform .18s ease}
 .claw-grab .arm-l{transform-origin:32px 30px}
 .claw-grab .arm-r{transform-origin:52px 30px}
@@ -1636,7 +1688,7 @@ html.ticket-ok #lockOverlay{display:none}
 .claw-grab.closed .arm-r{transform:rotate(18deg)}
 .claw-grab-wrap.shake .claw-grab{animation:clawShake .38s ease-in-out 2}
 @keyframes clawShake{0%,100%{transform:rotate(0)}22%{transform:rotate(-7deg)}55%{transform:rotate(6deg)}80%{transform:rotate(-3deg)}}
-.claw-tip{position:absolute;left:41px;top:68px;width:2px;height:2px}
+.claw-tip{position:absolute;left:calc(var(--claw-w) * 41 / 84);top:calc(var(--claw-h) * 68 / 76);width:2px;height:2px}
 
 .claw-cap{
   position:absolute;border-radius:50%;background:#fff;border:2.5px solid var(--ink);overflow:hidden;
@@ -2011,7 +2063,15 @@ try { if (localStorage.getItem('nyong_ticket_code')) document.documentElement.cl
       <button class="btn set-save-btn" id="setSaveBtn" type="button">💾 이 묶음 저장</button>
     </div>
     <div class="set-list" id="setList" aria-live="polite"></div>
-    <p class="set-note">※ 묶음은 이 기기 안에만 저장돼요.</p>
+    <div class="set-xfer" role="group" aria-label="묶음 내보내기·가져오기">
+      <button class="set-xbtn" id="setExportBtn" type="button" aria-label="저장한 묶음 전체를 다른 기기로 옮기도록 내보내기" disabled>
+        <span class="sx-ico" aria-hidden="true">📤</span><span class="sx-txt">내보내기</span>
+      </button>
+      <button class="set-xbtn" id="setImportBtn" type="button" aria-label="다른 기기에서 내보낸 묶음 가져오기">
+        <span class="sx-ico" aria-hidden="true">📥</span><span class="sx-txt">가져오기</span>
+      </button>
+    </div>
+    <p class="set-note">※ 묶음은 이 기기 안에만 저장돼요. 다른 기기로 옮길 땐 <b>내보내기 → 가져오기</b>.</p>
   </div>
 
   <div class="basket-foot">
@@ -2730,6 +2790,8 @@ try { if (localStorage.getItem('nyong_ticket_code')) document.documentElement.cl
       </div>
     </div>
 
+    <div class="claw-play">
+    <div class="claw-main">
     <div class="claw-machine" id="clawMachine">
       <div class="claw-top">
         <span class="claw-star" aria-hidden="true">★</span>
@@ -2792,7 +2854,9 @@ try { if (localStorage.getItem('nyong_ticket_code')) document.documentElement.cl
       <button class="btn btn-ghost" type="button" id="clawAgain">🔁 다시 하기</button>
       <span class="claw-tip-txt">집게를 옮긴 뒤 <b>뽑기!</b>를 눌러요</span>
     </div>
+    </div><!-- /claw-main -->
 
+    <div class="claw-side">
     <div class="claw-shelf">
       <div class="claw-shelf-head">
         <span class="claw-shelf-title" id="clawShelfTitle">내가 뽑은 단어 (<b>0</b> / 6)</span>
@@ -2807,6 +2871,8 @@ try { if (localStorage.getItem('nyong_ticket_code')) document.documentElement.cl
       <p class="claw-missed-empty" id="clawMissedEmpty">아직 놓친 단어가 없어요</p>
       <div class="claw-slots claw-missed" id="clawMissed" aria-label="놓친 단어" hidden></div>
     </div>
+    </div><!-- /claw-side -->
+    </div><!-- /claw-play -->
 
     <div class="bk-review" id="clawReview" hidden>
       <h3 id="clawReviewTitle">🕹️ 뽑은 단어 (0개) 전체 복습</h3>
@@ -2886,6 +2952,21 @@ try { if (localStorage.getItem('nyong_ticket_code')) document.documentElement.cl
     <div class="help-note"><span aria-hidden="true">🔒</span><span>💾 저장한 묶음과 ⭕/🔺 기록은 <b>이 기기(브라우저)에만</b> 남아요. 아이 이름을 포함해 어디에도 전송되지 않아요.</span></div>
     <button class="btn btn-primary help-ok" id="helpOk" type="button">확인했어요</button>
     <p class="help-foot">이 안내는 오른쪽 위 <b>사용법 ?</b> 버튼을 누르면 언제든 다시 볼 수 있어요.</p>
+  </div>
+</div>
+
+<div class="xfer-modal no-print" id="xferModal" hidden>
+  <div class="xfer-card" role="dialog" aria-modal="true" aria-labelledby="xferTitle">
+    <button class="help-x" id="xferX" type="button" aria-label="닫기">×</button>
+    <h2 id="xferTitle">📥 묶음 가져오기</h2>
+    <p class="xfer-lede" id="xferLede">다른 기기에서 <b>📤 내보내기</b>로 복사한 내용을 아래에 붙여넣어 주세요.</p>
+    <textarea class="xfer-text" id="xferText" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="가져올 묶음 내용"></textarea>
+    <p class="xfer-msg" id="xferMsg" role="status" aria-live="polite"></p>
+    <div class="xfer-actions">
+      <button class="btn btn-ghost" id="xferCancel" type="button">닫기</button>
+      <button class="btn btn-primary" id="xferOk" type="button">불러와서 합치기</button>
+    </div>
+    <p class="xfer-foot" id="xferFoot">이 기기의 기존 묶음은 그대로 두고 더해요.</p>
   </div>
 </div>
 
@@ -4251,6 +4332,8 @@ var NYONG_CHAR = {
   function renderSets() {
     var el = $('setList');
     if (!el) return;
+    var xb = $('setExportBtn');
+    if (xb) xb.disabled = !wordSets.length;
     if (!wordSets.length) {
       el.innerHTML = '<p class="set-empty">저장한 묶음이 아직 없어요.<br>자주 쓰는 단어 구성을 아이 이름으로 저장해 두면 다음 회기에 바로 불러올 수 있어요.</p>';
       return;
@@ -4349,6 +4432,281 @@ var NYONG_CHAR = {
     store.set('wordSets', wordSets);
     renderSets();
     toast('‘' + s.name + '’ 묶음을 지웠어요.');
+  }
+
+  /* ---------- 📤 내보내기 · 📥 가져오기 ----------
+     묶음은 이 기기(localStorage)에만 저장됩니다. 폰에서 저장한 묶음을 패드·PC로 옮길 때
+     서버에 아무것도 올리지 않고, 사람이 읽을 수 있는 짧은 글을 복사·붙여넣기만 합니다.
+     형식(v1):
+       [또박톡 묶음 백업 v1]
+       저장일 2026.12.04. · 묶음 2개 · 단어 6개
+       ※ 다른 기기에서 📥 가져오기에 그대로 붙여넣으세요.
+
+       [묶음] 민수 /ㄹ/ 종성 · 2026-12-04
+       사과 /ㄹ/ 어두초성 ⭕
+       사탕 /ㄹ/ 종성 🔺
+  */
+  var XFER_HEAD = '[또박톡 묶음 백업 v1]';
+  var xferMode = 'import';
+
+  function xferDay(iso) {
+    var p = String(iso || '').split('-');
+    return p.length === 3 ? p[0] + '.' + p[1] + '.' + p[2] + '.' : String(iso || '');
+  }
+  function buildExportCode() {
+    var total = 0;
+    wordSets.forEach(function (s) { total += s.words.length; });
+    var out = [XFER_HEAD,
+      '저장일 ' + xferDay(todayISO()) + ' · 묶음 ' + wordSets.length + '개 · 단어 ' + total + '개',
+      '※ 다른 기기에서 📥 가져오기에 그대로 붙여넣으세요.', ''];
+    wordSets.forEach(function (s) {
+      out.push('[묶음] ' + s.name + (s.at ? ' · ' + s.at : ''));
+      s.words.forEach(function (w) {
+        var mk = w.mark === 'ok' ? ' ⭕' : w.mark === 'redo' ? ' 🔺' : '';
+        out.push(w.w + ' /' + (w.jamo || '') + '/ ' + posLabelFor(w.pos, w.mode) + mk);
+      });
+      out.push('');
+    });
+    /* 끝줄 — 메신저에서 글이 잘려 붙여넣어지면 이 줄이 없어 바로 알 수 있습니다 */
+    out.push('[끝]');
+    return out.join('\n').replace(/\n+$/, '') + '\n';
+  }
+  /* 이름표(어두초성 등)가 없거나 낯설면 단어 안에서 그 소리가 있는 자리로 되살립니다 */
+  function xferParseTag(word, jamo, label) {
+    var map = {
+      '어두초성': ['head', 'consonant'], '어중초성': ['mid', 'consonant'], '종성': ['coda', 'consonant'],
+      '첫 음절': ['head', 'vowel'], '가운데 음절': ['mid', 'vowel'], '전체': ['all', '']
+    };
+    if (map[label]) return { pos: map[label][0], mode: map[label][1] };
+    var pv = positionsOf(word, jamo, 'vowel');
+    if (pv.head || pv.mid) return { pos: pv.head ? 'head' : 'mid', mode: 'vowel' };
+    var pc = positionsOf(word, jamo, 'consonant');
+    if (pc.head) return { pos: 'head', mode: 'consonant' };
+    if (pc.mid) return { pos: 'mid', mode: 'consonant' };
+    if (pc.coda) return { pos: 'coda', mode: 'consonant' };
+    return { pos: 'all', mode: '' };
+  }
+  function parseExportCode(text) {
+    var raw = String(text || '').replace(/\r\n?/g, '\n').replace(/\u00a0/g, ' ');
+    var lines = raw.split('\n'), head = -1, seen = 0;
+    for (var i = 0; i < lines.length && seen < 6; i++) {
+      if (!lines[i].trim()) continue;
+      seen++;
+      if (lines[i].indexOf('또박톡 묶음 백업') >= 0) { head = i; break; }
+    }
+    if (head < 0) return { ok: false, reason: 'notours' };
+    var tail = '';
+    for (var k = lines.length - 1; k > head; k--) {
+      if (lines[k].trim()) { tail = lines[k].trim(); break; }
+    }
+    var sets = [], cur = null, words = 0;
+    for (var j = head + 1; j < lines.length; j++) {
+      var line = lines[j].replace(/^\s+/, '').replace(/\s+$/, '');
+      if (!line) continue;
+      if (line.indexOf('[묶음]') === 0) {
+        var nm = line.slice(4).trim(), at = '';
+        var dt = nm.match(/^(.*?)\s*·\s*(\d{4}-\d{2}-\d{2})$/);
+        if (dt) { nm = dt[1].trim(); at = dt[2]; }
+        cur = { name: nm, at: at, words: [] };
+        sets.push(cur);
+        continue;
+      }
+      if (!cur) continue;
+      var m = line.match(/^(.+?)\s*\/\s*([^\/]*?)\s*\/(.*)$/);
+      if (!m) continue;
+      var w = m[1].trim(), jamo = m[2].trim(), rest = m[3].trim(), mark = '';
+      var tm = rest.match(/(?:^|\s)(⭕|🔺|○|▲)\s*$/);
+      if (tm) {
+        mark = (tm[1] === '🔺' || tm[1] === '▲') ? 'redo' : 'ok';
+        rest = rest.slice(0, tm.index).trim();
+      }
+      if (!w) continue;
+      var tag = xferParseTag(w, jamo, rest);
+      cur.words.push({ w: w, jamo: jamo, mode: tag.mode, pos: tag.pos, mark: mark });
+      words++;
+    }
+    return { ok: true, sets: sets, words: words, truncated: tail !== '[끝]' };
+  }
+  function xferSame(a, b) {
+    if (!a || !b || a.length !== b.length) return false;
+    for (var i = 0; i < a.length; i++) {
+      if (a[i].w !== b[i].w || (a[i].mark || '') !== (b[i].mark || '')) return false;
+    }
+    return true;
+  }
+  /* 기존 묶음은 그대로 두고 더합니다.
+     · 같은 이름·같은 내용 → 건너뜀(중복 방지)
+     · 같은 이름·다른 내용 → 뒤에 (2), (3)을 붙여 둘 다 남김(덮어쓰지 않음)
+     · 이 버전에 없는 단어 → 빼고 셈만 합니다 */
+  function xferMerge(sets) {
+    var before = wordSets.map(function (s) { return { id: s.id, name: s.name, at: s.at, words: s.words.slice() }; });
+    var added = 0, renamed = 0, dup = 0, lostWords = 0, emptySets = 0, fresh = [];
+    sets.forEach(function (s) {
+      var words = [], seen = {};
+      s.words.forEach(function (w) {
+        if (!w.w || seen[w.w]) return;
+        seen[w.w] = true;
+        if (!findByWord(w.w)) { lostWords++; return; }
+        words.push({ w: w.w, jamo: w.jamo, mode: w.mode, pos: w.pos, mark: w.mark || '' });
+      });
+      if (!words.length) { emptySets++; return; }
+      var name = String(s.name || '가져온 묶음').replace(/\s+/g, ' ').trim().slice(0, 24) || '가져온 묶음';
+      var exists = function (nm) {
+        return wordSets.some(function (x) { return x.name === nm; }) ||
+          fresh.some(function (x) { return x.name === nm; });
+      };
+      var same = null;
+      wordSets.forEach(function (x) { if (x.name === name) same = x; });
+      if (same) {
+        if (xferSame(same.words, words)) { dup++; return; }
+        var root = name.replace(/\s*\(\d+\)$/, '').slice(0, 18);
+        var n = 2, cand = root + ' (' + n + ')';
+        while (exists(cand) && n < 99) {
+          n++;
+          cand = root + ' (' + n + ')';
+        }
+        name = cand;
+        renamed++;
+      } else {
+        added++;
+      }
+      fresh.push({
+        id: 'set' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+        name: name, words: words.slice(0, 12), at: s.at || todayISO()
+      });
+    });
+    /* 내보낸 순서 그대로 맨 위에 붙입니다 */
+    wordSets = fresh.concat(wordSets);
+    if (wordSets.length > 40) wordSets = wordSets.slice(0, 40);
+    store.set('wordSets', wordSets);
+    renderSets();
+    return { before: before, added: added, renamed: renamed, dup: dup, lostWords: lostWords, emptySets: emptySets };
+  }
+
+  function legacyCopy(text) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;top:8px;left:-9999px;width:1px;height:1px;padding:0;border:0;opacity:0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { ta.setSelectionRange(0, ta.value.length); } catch (e) {}
+      var ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return ok;
+    } catch (e) { return false; }
+  }
+  function copyText(text, onOk, onFail) {
+    var legacy = function () {
+      if (legacyCopy(text)) { onOk(); return true; }
+      return false;
+    };
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(onOk, function () { if (!legacy()) onFail(); });
+        return;
+      }
+    } catch (e) {}
+    if (!legacy()) onFail();
+  }
+  function xferMessage(text, hint) {
+    var el = $('xferMsg');
+    if (!el) return;
+    el.textContent = text || '';
+    el.className = 'xfer-msg' + (hint ? ' hint' : '');
+  }
+  function xferText(id, text) {
+    var el = $(id);
+    if (el) el.textContent = text;
+  }
+  function openXfer(mode, code) {
+    var m = $('xferModal');
+    if (!m) return;
+    var isExp = mode === 'export';
+    xferMode = isExp ? 'export' : 'import';
+    xferMessage('');
+    var box = $('xferText');
+    var ok = $('xferOk');
+    xferText('xferTitle', isExp ? '📤 묶음 내보내기' : '📥 묶음 가져오기');
+    var lede = $('xferLede');
+    if (lede) {
+      lede.innerHTML = isExp
+        ? '자동 복사가 막혀 있어요.<br>아래 내용을 <b>길게 눌러 전체 선택</b>한 뒤 복사해 주세요.'
+        : '다른 기기에서 <b>📤 내보내기</b>로 복사한 내용을 아래에 붙여넣어 주세요.';
+    }
+    if (box) {
+      box.value = isExp ? String(code || '') : '';
+      box.readOnly = isExp;
+      box.setAttribute('placeholder', isExp ? '' :
+        '[또박톡 묶음 백업 v1]\n\n(다른 기기에서 📤 내보내기로 복사한 내용을\n 여기에 붙여넣으세요)');
+    }
+    if (ok) ok.textContent = isExp ? '전체 선택' : '불러와서 합치기';
+    xferText('xferFoot', isExp ? '복사가 안 되면 내용을 길게 눌러 전체 선택 후 복사해 주세요.'
+      : '이 기기의 기존 묶음은 그대로 두고 더해요.');
+    m.hidden = false;
+    setTimeout(function () {
+      if (!box) return;
+      try {
+        box.focus({ preventScroll: true });
+        if (isExp) box.select();
+      } catch (e) {}
+    }, 60);
+  }
+  function closeXfer() {
+    var m = $('xferModal');
+    if (m) m.hidden = true;
+    xferMessage('');
+  }
+  function doExport() {
+    if (!wordSets.length) {
+      toast('내보낼 묶음이 없어요. 먼저 오늘 단어를 묶음으로 저장해 주세요.');
+      return;
+    }
+    var code = buildExportCode();
+    copyText(code, function () {
+      toast('복사됐어요! 다른 기기에서 가져오기를 눌러 붙여넣으세요', null, null, 3400);
+    }, function () {
+      openXfer('export', code);
+    });
+  }
+  function doImport() {
+    var box = $('xferText');
+    var raw = box ? box.value : '';
+    if (!String(raw || '').trim()) {
+      xferMessage('붙여넣은 내용이 없어요. 다른 기기에서 📤 내보내기로 복사한 내용을 붙여넣어 주세요.');
+      return;
+    }
+    var res = parseExportCode(raw);
+    if (!res.ok) {
+      xferMessage('또박톡에서 내보낸 문구가 아니에요. 📤 내보내기로 복사한 내용을 그대로 붙여넣어 주세요.');
+      return;
+    }
+    if (res.truncated) {
+      xferMessage('내용이 중간에서 잘린 것 같아요. 📤 내보내기로 복사한 내용을 처음부터 끝까지 그대로 붙여넣어 주세요.');
+      return;
+    }
+    if (!res.sets.length) {
+      xferMessage('묶음을 찾지 못했어요. 내용이 잘리지 않았는지 확인한 뒤 다시 붙여넣어 주세요.');
+      return;
+    }
+    var m = xferMerge(res.sets);
+    if (!m.added && !m.renamed) {
+      xferMessage(m.dup ? '이미 이 기기에 있는 묶음이에요. (' + m.dup + '개 확인)'
+        : '가져올 수 있는 묶음이 없어요. 이 버전에 없는 단어만 들어 있어요.', true);
+      return;
+    }
+    closeXfer();
+    var n = m.added + m.renamed;
+    var msg = n + '개 묶음을 가져왔어요';
+    if (m.renamed) msg += ' · 이름이 겹친 ' + m.renamed + '개는 (2)로';
+    if (m.lostWords) msg += ' · 없는 단어 ' + m.lostWords + '개 제외';
+    toast(msg, '되돌리기', function () {
+      wordSets = m.before;
+      store.set('wordSets', wordSets);
+      renderSets();
+      toast('가져오기를 되돌렸어요.');
+    });
   }
   function toggleMark(i, kind) {
     var b = basket[i];
@@ -8234,7 +8592,17 @@ var NYONG_CHAR = {
     return { w: r.width, h: r.height };
   }
 
-  /* 창 안에 캡슐을 쌓을 자리 — 폰 50px 안팎의 작은 캡슐이 바닥에 자연스럽게 수북이 쌓입니다.
+  /* 집게 그림(SVG viewBox 84×76) 안에서 캡슐을 물리는 지점 — 집게 발 사이 한가운데(41, 68).
+     집게 크기는 CSS 변수(--claw-w·--claw-h: 폰 92px · 패드/PC 104px)로 정해지므로,
+     실제로 그려진 크기에서 비례로 계산해 집게·캡슐·낙하 거리가 어긋나지 않게 합니다. */
+  function clawGrabSpot() {
+    var wrap = $('clawGrabWrap');
+    if (!wrap) return { x: 41, y: 68, w: 84, h: 76 };
+    var w = wrap.offsetWidth || 84, h = wrap.offsetHeight || 76;
+    return { x: w * 41 / 84, y: h * 68 / 76, w: w, h: h };
+  }
+
+  /* 창 안에 캡슐을 쌓을 자리 — 폰 50px·패드/PC 58px의 작은 캡슐이 바닥에 자연스럽게 수북이 쌓입니다.
      · 아래 줄부터 채우고, 윗줄은 반 칸씩 어긋나게
      · 줄끼리 살짝 겹치고 자리·기울기에 작은 우연을 줘서 진짜 뽑기통처럼
      · 위쪽 빈 공간은 넉넉히 남겨 집게가 길게 내려갑니다 */
@@ -8244,7 +8612,7 @@ var NYONG_CHAR = {
     if (!n || !m.w || !m.h) return out;
     var top = 32, bottom = 10;
     var availH = Math.max(40, m.h - top - bottom);
-    var d = Math.max(38, Math.min(84, m.w * 0.15));   /* 폰 ~50px · 패드/PC ~84px */
+    var d = Math.max(38, Math.min(58, m.w * 0.15));   /* 폰 ~50px · 패드 ~57px · PC 58px 상한 */
     var per = Math.max(2, Math.floor((m.w - 8) / d));
     var rows = Math.ceil(n / per);
     var guard = 0;
@@ -8544,7 +8912,9 @@ var NYONG_CHAR = {
   }
 
   function clawDescend(target, m, clawX) {
-    var drop = Math.max(6, Math.min(m.h - 92, target.y - 78));
+    var spot = clawGrabSpot();
+    /* 집게 발 끝이 캡슐 가운데보다 2px 위에 오도록 내립니다 */
+    var drop = Math.max(6, Math.min(m.h - spot.y - 24, target.y - spot.y - 10));
     clawSetDrop(drop, 470);
     sfx.clawDown();
     clawStep(function () {
@@ -8558,7 +8928,8 @@ var NYONG_CHAR = {
   /* 캡슐이 없는 곳을 눌렀을 때 — 집게는 그 자리에서 바닥 근처까지 내려갔다가
      빈 채로 오므렸다 올라옵니다. 뽑힌 단어는 그대로, 다시 조준할 수 있게 안내합니다. */
   function clawDescendEmpty(m) {
-    var drop = Math.max(6, m.h - 92);
+    var spot = clawGrabSpot();
+    var drop = Math.max(6, m.h - spot.y - 24);   /* 집게 발 끝이 바닥에서 16px 위 */
     clawSetDrop(drop, 560);
     sfx.clawDown();
     clawStep(function () {
@@ -8590,17 +8961,18 @@ var NYONG_CHAR = {
     var g = clawGame;
     var off = Math.abs(cap.x - clawX) / (cap.d || 1);   /* 0 = 정중앙, 0.48 = 범위 끝 */
     /* 집게 가운데에서 벗어난 만큼 캡슐이 집게 가운데로 살짝 끌려옵니다 */
-    var lx = 41 + (cap.x - clawX);
+    var spot = clawGrabSpot();
+    var lx = spot.x + (cap.x - clawX);
     wrap.appendChild(el);
     el.style.transition = 'none';
     el.style.left = lx + 'px';
-    el.style.top = '68px';
+    el.style.top = spot.y + 'px';
     el.style.transform = 'translate(-50%,-50%)';
     el.classList.add('held');
-    if (Math.abs(lx - 41) > 1) {
+    if (Math.abs(lx - spot.x) > 1) {
       el.getBoundingClientRect();
       el.style.transition = 'left .13s ease-out';
-      var toClaw = function () { el.style.left = '41px'; };
+      var toClaw = function () { el.style.left = spot.x + 'px'; };
       if (window.requestAnimationFrame) window.requestAnimationFrame(toClaw);
       else setTimeout(toClaw, 16);
     }
@@ -9172,6 +9544,42 @@ var NYONG_CHAR = {
       if (e.key === 'Enter') { e.preventDefault(); saveSet(this.value); }
     });
 
+    /* 📤 내보내기 · 📥 가져오기 */
+    if ($('setExportBtn')) $('setExportBtn').addEventListener('click', doExport);
+    if ($('setImportBtn')) $('setImportBtn').addEventListener('click', function () { openXfer('import'); });
+    if ($('xferOk')) {
+      $('xferOk').addEventListener('click', function () {
+        if (xferMode === 'export') {
+          var b = $('xferText');
+          if (!b) return;
+          try { b.focus(); b.select(); } catch (e) {}
+          if (legacyCopy(b.value)) {
+            closeXfer();
+            toast('복사됐어요! 다른 기기에서 가져오기를 눌러 붙여넣으세요', null, null, 3400);
+          } else {
+            xferMessage('자동 복사가 안 돼요. 내용을 길게 눌러 전체 선택한 뒤 복사해 주세요.', true);
+          }
+          return;
+        }
+        doImport();
+      });
+    }
+    if ($('xferCancel')) $('xferCancel').addEventListener('click', closeXfer);
+    if ($('xferX')) $('xferX').addEventListener('click', closeXfer);
+    if ($('xferModal')) {
+      $('xferModal').addEventListener('click', function (e) { if (e.target === this) closeXfer(); });
+    }
+    if ($('xferText')) {
+      $('xferText').addEventListener('input', function () { xferMessage(''); });
+      $('xferText').addEventListener('keydown', function (e) {
+        /* 붙여넣은 뒤 Ctrl/⌘+Enter로 바로 합치기 */
+        if (e.key === 'Enter' && (e.metaKey || e.ctrlKey) && xferMode === 'import') {
+          e.preventDefault();
+          doImport();
+        }
+      });
+    }
+
     /* 모바일 단어 확인 서랍 */
     if ($('mobileBasketBtn')) $('mobileBasketBtn').addEventListener('click', openDrawer);
     Array.prototype.forEach.call(document.querySelectorAll('[data-bclose]'), function (b) {
@@ -9199,6 +9607,7 @@ var NYONG_CHAR = {
     /* Esc — 열린 안내·서랍을 닫습니다 */
     document.addEventListener('keydown', function (e) {
       if (e.key !== 'Escape') return;
+      if ($('xferModal') && !$('xferModal').hidden) { closeXfer(); return; }
       if ($('helpModal') && !$('helpModal').hidden) { closeHelp(); return; }
       if ($('bDrawer') && !$('bDrawer').hidden) closeDrawer();
     });
