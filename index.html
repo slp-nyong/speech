@@ -868,20 +868,28 @@ body.drawer-open{overflow:hidden}
 
 /* ---------- print ---------- */
 #printArea{display:none}
-@page{size:A4 portrait;margin:0}
+/* A4 — 용지 여백은 @page가 맡고, 연습지는 그 안에 꼭 맞춰 가운데에 놓습니다. (2026-12-08 PC 인쇄)
+   · 예전: @page 여백 0 + 연습지 210mm. 프린터가 종이 끝까지 인쇄하지 못하면 크롬 인쇄 미리보기가
+     ‘용지에 맞추기’로 0.94쯤 줄이면서 왼쪽 위에 붙여, 활동지가 왼쪽으로 치우치고 오른쪽 여백만
+     넓게 남았습니다(은영 님 PC 인쇄 미리보기 확인).
+   · 지금: @page 여백 10mm(대부분 프린터의 인쇄 가능 영역 안) + 연습지 190×276mm를 가운데 정렬.
+     활동지 내용 폭은 예전과 같은 186mm입니다(연습지 안 2mm + 용지 여백 10mm = 종이에서 12mm). */
+@page{size:A4 portrait;margin:10mm}
 @media print{
-  html,body{background:#fff !important;margin:0 !important;padding:0 !important}
+  html,body{background:#fff !important;margin:0 !important;padding:0 !important;width:100% !important}
   body > *{display:none !important}
-  body > #printArea{display:block !important}
+  body > #printArea{display:flex !important;justify-content:center;align-items:flex-start;
+    width:100%;margin:0;padding:0}
   #printArea .sheet{
     display:flex !important;position:static !important;
-    width:210mm;height:296mm;min-height:0;overflow:hidden;
-    margin:0;padding:11mm 12mm 9mm;
+    flex:0 0 auto;
+    width:190mm;height:276mm;min-height:0;overflow:hidden;
+    margin:0 auto !important;padding:2mm;
     border:0;border-radius:0;box-shadow:none;filter:none;
     page-break-after:avoid;break-after:avoid;
   }
   #printArea .sheet.mono{filter:grayscale(1) contrast(1.06)}
-#printArea .sheet.sheet{height:296mm}
+#printArea .sheet.sheet{height:276mm}
   /* 인쇄 엔진이 flex-basis:0% 높이를 ‘내용 높이’로 잡아 카드가 꼬리말 위로 넘치는 일이 있어
      남은 높이만 쓰도록 확실히 고정합니다 (2026-12-08 PC 인쇄 겹침 수정) */
   #printArea .sh-body{flex:1 1 0 !important;min-height:0 !important}
