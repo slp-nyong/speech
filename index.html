@@ -6388,6 +6388,14 @@ var NYONG_CHAR = {
         document.documentElement.classList.remove('kb-open');
       }, 60);
     });
+    /* 입력칸 밖을 누르면 키보드를 내립니다 — 키보드가 열린 채 다른 탭·버튼을 눌러도
+       하단 바가 숨은 채로 남지 않게(아이패드 사파리는 스스로 내려 주지만 모든 경우에 그렇지 않음). */
+    document.addEventListener('pointerdown', function (e) {
+      var a = document.activeElement;
+      if (!isField(a)) return;
+      if (e.target === a || (a.contains && a.contains(e.target))) return;
+      try { a.blur(); } catch (err) {}
+    }, true);
   }
 
   /* ==========================================================
