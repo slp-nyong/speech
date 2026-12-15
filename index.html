@@ -5278,18 +5278,104 @@ var NYONG_CHAR = {
     var it = findByWord(b.w);
     return (it && it.img) ? it.img : '';
   }
-  function loadPdfImage(src) {
+  /* ---------- PDF 그림 로더 (503·모바일 LTE에서도 빈 그림이 남지 않게) ----------
+     GitHub Pages가 503(요청 과다)을 내거나 LTE가 잠깐 끊겨도 네 번까지 다시 받습니다
+     (400ms → 900ms → 1800ms → 3000ms). 열다섯 장을 한꺼번에 달리면 다시 503이 나므로
+     네 장씩만 받습니다. load 이벤트만으로는 iOS 사파리에서 drawImage가 비어 나올 때가 있어
+     decode()까지 기다리고 naturalWidth로 실제로 읽혔는지 확인합니다. */
+  var PDF_IMG_RETRY_DELAYS = [400, 900, 1800, 3000];
+  var PDF_IMG_MAX = 4;
+  function pdfWait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  function pdfBust(src, n) { return src + (src.indexOf('?') >= 0 ? '&' : '?') + 'r=' + n; }
+  /* Image 요소 하나 — onload 뒤 decode()까지 기다리고, 끝내 못 읽으면 null */
+  function pdfImageEl(src, timeoutMs) {
     return new Promise(function (resolve) {
-      if (!src) { resolve(null); return; }
       var im = new Image();
       var done = false;
-      function fin() { if (!done) { done = true; resolve(im); } }
-      im.onload = fin;
-      im.onerror = function () { if (!done) { done = true; resolve(null); } };
-      im.src = src;
-      /* iOS 사파리는 load만으로는 drawImage가 비어 나올 때가 있어 decode도 기다립니다 */
-      if (im.decode) { try { im.decode().then(fin, function () {}); } catch (e) {} }
-      setTimeout(fin, 8000);
+      var timer = setTimeout(function () { settle(false); }, timeoutMs || 12000);
+      function settle(ok) {
+        if (done) return;
+        done = true;
+        clearTimeout(timer);
+        if (!ok || !im.naturalWidth) { resolve(null); return; }
+        if (im.decode) {
+          try {
+            im.decode().then(function () { resolve(im); }, function () { resolve(im); });
+            return;
+          } catch (e) {}
+        }
+        resolve(im);
+      }
+      im.onload = function () { settle(true); };
+      im.onerror = function () { settle(false); };
+      try { im.src = src; } catch (e) { settle(false); }
+    });
+  }
+  /* 한 번 받기 — http(s)·상대경로는 fetch로 응답 코드(503 등)를 확인하고 blob으로 읽습니다.
+     응답 코드를 확인할 수 없는 곳(file://·fetch 차단)에서는 Image 로드로 한 번 더 시험합니다. */
+  function pdfImageOnce(src, n) {
+    var url = n > 0 ? pdfBust(src, n) : src;
+    if (src.indexOf('data:') === 0 || typeof fetch !== 'function') return pdfImageEl(url, 12000);
+    var ctl = (typeof AbortController === 'function') ? new AbortController() : null;
+    var timer = setTimeout(function () { if (ctl) { try { ctl.abort(); } catch (e) {} } }, 12000);
+    var opts = { cache: 'default' };
+    if (ctl) opts.signal = ctl.signal;
+    return fetch(url, opts).then(function (res) {
+      if (!res || !res.ok) throw new Error('HTTP ' + (res ? res.status : '?'));
+      return res.blob();
+    }).then(function (blob) {
+      if (!blob || !blob.size) throw new Error('empty');
+      var objUrl = URL.createObjectURL(blob);
+      return pdfImageEl(objUrl, 12000).then(function (im) {
+        try { URL.revokeObjectURL(objUrl); } catch (e) {}
+        if (!im) throw new Error('decode');
+        return im;
+      }, function (err) {
+        try { URL.revokeObjectURL(objUrl); } catch (e) {}
+        throw err;
+      });
+    }).then(function (im) {
+      clearTimeout(timer);
+      return im;
+    }, function () {
+      clearTimeout(timer);
+      return pdfImageEl(pdfBust(src, (n || 0) + 1), 12000);
+    });
+  }
+  function loadPdfImage(src) {
+    if (!src) return Promise.resolve(null);
+    var n = 0;
+    function attempt() {
+      return pdfImageOnce(src, n).then(function (im) {
+        if (im && im.naturalWidth) return im;
+        if (n >= PDF_IMG_RETRY_DELAYS.length) return null;
+        n += 1;
+        return pdfWait(PDF_IMG_RETRY_DELAYS[n - 1]).then(attempt);
+      });
+    }
+    return attempt().then(function (im) { return im || null; }, function () { return null; });
+  }
+  /* 네 장씩 나눠 받습니다 — 결과는 넣은 순서 그대로, 실패는 null */
+  function loadPdfImages(srcs) {
+    var out = new Array(srcs.length), next = 0, active = 0, done = 0;
+    return new Promise(function (resolve) {
+      if (!srcs.length) { resolve(out); return; }
+      function pump() {
+        while (active < PDF_IMG_MAX && next < srcs.length) {
+          (function (idx) {
+            active += 1;
+            loadPdfImage(srcs[idx]).then(function (im) {
+              out[idx] = im;
+              active -= 1;
+              done += 1;
+              if (done === srcs.length) resolve(out);
+              else pump();
+            });
+          })(next);
+          next += 1;
+        }
+      }
+      pump();
     });
   }
   /* 홑빛 그림 — grayscale(1) brightness(1.2) contrast(1.14) */
@@ -5768,11 +5854,16 @@ var NYONG_CHAR = {
     function addKey(k) { if (k && keys.indexOf(k) < 0) keys.push(k); }
     if (state.format === 'board') { addKey('flag'); addKey('flagcheck'); addKey('dice'); }
     items.forEach(function (b) { addKey(pdfImgKey(b)); });
-    var jobs = [loadPdfImage(pdfBrandSrc())];
-    keys.forEach(function (k) { jobs.push(loadPdfImage(ART[k])); });
-    return Promise.all(jobs).then(function (imgs) {
+    var jobs = [pdfBrandSrc()];
+    keys.forEach(function (k) { jobs.push(ART[k]); });
+    /* 동시 네 장 제한 큐 — 재시도까지 마친 결과가 순서대로 돌아옵니다 */
+    return loadPdfImages(jobs).then(function (imgs) {
       var imgByKey = {};
-      keys.forEach(function (k, i) { imgByKey[k] = imgs[i + 1]; });
+      var missing = 0;
+      keys.forEach(function (k, i) {
+        imgByKey[k] = imgs[i + 1];
+        if (!imgs[i + 1] || !imgs[i + 1].naturalWidth) missing += 1;
+      });
       var cv = document.createElement('canvas');
       cv.width = PDF_W;
       cv.height = PDF_H;
@@ -5790,7 +5881,9 @@ var NYONG_CHAR = {
       return {
         blob: pdfBlobFromJpeg(pdfDataUrlBytes(jpegUrl), PDF_W, PDF_H),
         preview: prev.toDataURL('image/jpeg', 0.82),
-        jpeg: jpegUrl
+        jpeg: jpegUrl,
+        /* 끝내 못 받은 그림이 있으면 모달이 이 PDF를 저장해 두지 않습니다 */
+        incomplete: missing > 0
       };
     });
   }
@@ -5874,7 +5967,8 @@ var NYONG_CHAR = {
     m.style.display = 'flex';
   }
   function showPdfReady(res) {
-    lastPdfRes = res;
+    /* 그림이 빠진 채로 만든 PDF는 저장해 두지 않습니다 — 닫고 다시 누를 때 새로 받아 옵니다 */
+    if (!res.incomplete) lastPdfRes = res;
     if (pdfClosed) return;               /* 만드는 동안 닫았으면 조용히 두고, 다음에 누를 때 바로 보여 줍니다 */
     var m = pdfModalEl();
     document.getElementById('pdfTitle').textContent = '📄 PDF 준비 완료';
@@ -5938,7 +6032,9 @@ var NYONG_CHAR = {
           pdfFile.name = nm;
         }
         pdfBusy = false;
-        lastPdfSig = sig;
+        /* 그림이 빠진 PDF는 캐시에 넣지 않습니다 — 닫고 다시 누르면 그림을 다시 받습니다 */
+        if (res.incomplete) { lastPdfRes = null; lastPdfSig = ''; }
+        else lastPdfSig = sig;
         showPdfReady(res);
       }).catch(function (err) {
         pdfBusy = false;
