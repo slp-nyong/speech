@@ -872,9 +872,13 @@ body.drawer-open{overflow:hidden}
    · 예전: @page 여백 0 + 연습지 210mm. 프린터가 종이 끝까지 인쇄하지 못하면 크롬 인쇄 미리보기가
      ‘용지에 맞추기’로 0.94쯤 줄이면서 왼쪽 위에 붙여, 활동지가 왼쪽으로 치우치고 오른쪽 여백만
      넓게 남았습니다(은영 님 PC 인쇄 미리보기 확인).
-   · 2026-12-17: 아이패드 AirPrint에서 12단어+긴 한마디+🔺배지가 2페이지로 넘쳐 3행 별점·꼬리말이 잘렸습니다
+   · 2026-12-17 (1차): 아이패드 AirPrint에서 12단어+긴 한마디+🔺배지가 2페이지로 넘쳐 3행 별점·꼬리말이 잘렸습니다
      (연습지 276mm가 인쇄 가능 높이 277mm에 1mm만 남겨 두어, 사파리가 글자를 조금 크게 잡으면 곧바로 넘쳤습니다).
-     지금: 연습지 190×258mm — 종이 아래 29mm(잉크는 266mm에서 끝)가 비어 프린터·사파리 오차를 흡수합니다.
+   · 2026-12-17 (2차): 258mm로 줄인 뒤에도 아이패드에서 3행 별점까지는 1페이지에 들어오고 꼬리말 한 줄만 2페이지로
+     넘어갔습니다(은영 님 아이패드 인쇄 미리보기 사진). 프린터를 고르지 않은 아이패드 AirPrint는 US Letter
+     (279.4mm)에 기본 상하 여백 ~12.7mm씩 → 인쇄 가능 높이가 약 254mm라서 258mm가 딱 ~4mm 넘쳤습니다.
+     지금: 연습지 190×250mm — 잉크는 종이 위 12~257mm(아래 약 40mm 여유)에서 끝나 254mm 가용 높이에도
+     1페이지에 꼬리말까지 들어갑니다. A4(277mm 가용)·US Letter(259.4mm 가용) 인쇄에서도 1페이지입니다.
      활동지 내용 폭은 예전과 같은 186mm입니다(연습지 안 2mm + 용지 여백 10mm = 종이에서 12mm). */
 @page{size:A4 portrait;margin:10mm}
 @media print{
@@ -885,13 +889,13 @@ body.drawer-open{overflow:hidden}
   #printArea .sheet{
     display:flex !important;position:static !important;
     flex:0 0 auto;
-    width:190mm;height:258mm;min-height:0;overflow:hidden;
+    width:190mm;height:250mm;min-height:0;overflow:hidden;
     margin:0 auto !important;padding:2mm;gap:3.4mm;
     border:0;border-radius:0;box-shadow:none;filter:none;
     page-break-after:avoid;break-after:avoid;
   }
   #printArea .sheet.mono{filter:grayscale(1) contrast(1.06)}
-#printArea .sheet.sheet{height:258mm}
+#printArea .sheet.sheet{height:250mm}
   /* 인쇄 엔진이 flex-basis:0% 높이를 ‘내용 높이’로 잡아 카드가 꼬리말 위로 넘치는 일이 있어
      남은 높이만 쓰도록 확실히 고정합니다 (2026-12-08 PC 인쇄 겹침 수정) */
   /* 카드 판 아래에 6mm를 비워 둡니다 — 사파리가 글자를 조금 크게 잡아도 꼬리말이 밀려나지 않는 여유분 */
@@ -910,6 +914,14 @@ body.drawer-open{overflow:hidden}
   #printArea .praise{padding:1.9mm 3mm !important}
   #printArea .board-guide{padding:1.9mm 3mm !important}
   #printArea .bcell{min-height:0 !important}
+  /* 250mm 연습지(2026-12-17 2차)에서도 칸이 꼬리말·안내 글자 위로 넘치지 않게 —
+     3~4단어 반복형(2행, 92mm 고정)은 남은 높이에 맞춰 줄이고, 놀이판은 행 수별로 칸 높이를 조금 낮춥니다 */
+  #printArea .wgrid[data-rowh="92"]{grid-auto-rows:minmax(0,1fr) !important;align-content:stretch !important}
+  #printArea .board[data-rows="4"]{grid-auto-rows:30.5mm !important}
+  #printArea .board[data-rows="3"]{grid-auto-rows:41.5mm !important}
+  #printArea .board[data-rows="2"]{grid-auto-rows:64mm !important}
+  /* 4행 놀이판(칸 30.5mm)에서는 출발·도착 깃발을 18.4mm로 조금 줄여 글자까지 칸 안에 꼭 들어가게 */
+  #printArea .board[data-rows="4"] .bcell.start .bpic,#printArea .board[data-rows="4"] .bcell.end .bpic{width:18.4mm;height:18.4mm;max-width:18.4mm;max-height:18.4mm}
   #printArea .rcard,#printArea .wrow,#printArea .bcell{break-inside:avoid}
 }
 
@@ -4879,7 +4891,7 @@ var NYONG_CHAR = {
     return '<div class="sh-body">' +
       '<div><h3>오늘의 단어 <span class="cnt">' + items.length + '개</span></h3>' +
       '<p class="instruction">단어를 5번 소리 내어 말하고, 말할 때마다 별을 하나씩 색칠해요.</p></div>' +
-      '<div class="wgrid" style="--cols:' + cols + ';--picmax:' + picmax + 'mm' + (rowh ? ';--rowh:' + rowh + ';align-content:center' : '') + '">' +
+      '<div class="wgrid"' + (rowh === '92mm' ? ' data-rowh="92"' : '') + ' style="--cols:' + cols + ';--picmax:' + picmax + 'mm' + (rowh ? ';--rowh:' + rowh + ';align-content:center' : '') + '">' +
       items.map(function (b) {
         var stars = '';
         for (var i = 0; i < 5; i++) stars += starSVG();
@@ -5047,7 +5059,7 @@ var NYONG_CHAR = {
       '<span><b>2.</b> 바르게 말하면 별을 하나 색칠해요.</span>' +
       '<span><b>3.</b> 도착하면 선생님이나 부모님께 보여 주세요.</span>' +
       '</div></div>' +
-      '<div class="board" style="--brow:' + rowH + 'mm">' + html + '</div>' +
+      '<div class="board" data-rows="' + rows + '" style="--brow:' + rowH + 'mm">' + html + '</div>' +
       '<div class="praise"><b>오늘의 칭찬 스티커</b><span>놀이를 마치면 하나씩 색칠해요</span><span class="praise-stars">' + (function () { var s2 = ''; for (var i = 0; i < 10; i++) s2 += starSVG(); return s2; })() + '</span></div>' +
       '<div class="dice-row">' + artHTML('dice', 'dice-ic', '') + ' 주사위는 집에 있는 것을 쓰거나, 없으면 가위바위보로 이긴 사람이 2칸씩 이동해도 좋아요.</div>' +
       '<div class="board-guide"><b>보호자와 함께해요</b><span>아이가 틀려도 바로 고쳐 주지 말고, 한 번 더 따라 말할 기회를 주세요.</span></div>' +
