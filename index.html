@@ -872,7 +872,9 @@ body.drawer-open{overflow:hidden}
    · 예전: @page 여백 0 + 연습지 210mm. 프린터가 종이 끝까지 인쇄하지 못하면 크롬 인쇄 미리보기가
      ‘용지에 맞추기’로 0.94쯤 줄이면서 왼쪽 위에 붙여, 활동지가 왼쪽으로 치우치고 오른쪽 여백만
      넓게 남았습니다(은영 님 PC 인쇄 미리보기 확인).
-   · 지금: @page 여백 10mm(대부분 프린터의 인쇄 가능 영역 안) + 연습지 190×276mm를 가운데 정렬.
+   · 2026-12-17: 아이패드 AirPrint에서 12단어+긴 한마디+🔺배지가 2페이지로 넘쳐 3행 별점·꼬리말이 잘렸습니다
+     (연습지 276mm가 인쇄 가능 높이 277mm에 1mm만 남겨 두어, 사파리가 글자를 조금 크게 잡으면 곧바로 넘쳤습니다).
+     지금: 연습지 190×258mm — 종이 아래 29mm(잉크는 266mm에서 끝)가 비어 프린터·사파리 오차를 흡수합니다.
      활동지 내용 폭은 예전과 같은 186mm입니다(연습지 안 2mm + 용지 여백 10mm = 종이에서 12mm). */
 @page{size:A4 portrait;margin:10mm}
 @media print{
@@ -883,18 +885,31 @@ body.drawer-open{overflow:hidden}
   #printArea .sheet{
     display:flex !important;position:static !important;
     flex:0 0 auto;
-    width:190mm;height:276mm;min-height:0;overflow:hidden;
-    margin:0 auto !important;padding:2mm;
+    width:190mm;height:258mm;min-height:0;overflow:hidden;
+    margin:0 auto !important;padding:2mm;gap:3.4mm;
     border:0;border-radius:0;box-shadow:none;filter:none;
     page-break-after:avoid;break-after:avoid;
   }
   #printArea .sheet.mono{filter:grayscale(1) contrast(1.06)}
-#printArea .sheet.sheet{height:276mm}
+#printArea .sheet.sheet{height:258mm}
   /* 인쇄 엔진이 flex-basis:0% 높이를 ‘내용 높이’로 잡아 카드가 꼬리말 위로 넘치는 일이 있어
      남은 높이만 쓰도록 확실히 고정합니다 (2026-12-08 PC 인쇄 겹침 수정) */
-  #printArea .sh-body{flex:1 1 0 !important;min-height:0 !important}
+  /* 카드 판 아래에 6mm를 비워 둡니다 — 사파리가 글자를 조금 크게 잡아도 꼬리말이 밀려나지 않는 여유분 */
+  #printArea .sh-body{flex:1 1 0 !important;min-height:0 !important;gap:3mm !important;padding-bottom:6mm !important}
   #printArea .wgrid,#printArea .wlist{flex:1 1 0 !important;height:0 !important;min-height:0 !important}
-  #printArea .sh-foot{flex:0 0 auto !important;margin-top:auto}
+  /* 카드 그림이 카드 높이를 밀어내지 않도록 — 남는 높이 안에서 그림만 줄어듭니다 */
+  #printArea .rcard{gap:1.3mm !important;padding:2.1mm 2mm 1.7mm !important}
+  #printArea .rcard .rpic{flex:1 1 0 !important;min-height:0 !important;max-height:none !important}
+  #printArea .rcard .rstars svg{width:5mm;height:5mm}
+  #printArea .wgrid{gap:3.4mm !important}
+  #printArea .sh-head{padding-bottom:2.2mm !important}
+  #printArea .sh-tip{padding:2.2mm 3mm !important}
+  #printArea .sh-foot{flex:0 0 auto !important;margin-top:auto;padding-top:2mm !important}
+  /* 놀이판 — 판 안내 상자를 조금 납작하게 해 칸 높이를 지킵니다 */
+  #printArea .board-rules{padding:1.8mm 2.6mm !important}
+  #printArea .praise{padding:1.9mm 3mm !important}
+  #printArea .board-guide{padding:1.9mm 3mm !important}
+  #printArea .bcell{min-height:0 !important}
   #printArea .rcard,#printArea .wrow,#printArea .bcell{break-inside:avoid}
 }
 
@@ -4976,7 +4991,7 @@ var NYONG_CHAR = {
     need += rows * 4 - (cells.length + 2 + need);
     var totalCells = cells.length + 2 + need;
     rows = Math.ceil(totalCells / 4);
-    var rowH = rows <= 2 ? 70 : rows === 3 ? 46 : 34;
+    var rowH = rows <= 2 ? 66 : rows === 3 ? 44 : 32;
     /* 뒤로 한 칸·뒤로 두 칸을 맨 끝에 몰지 않고 중간에 흩어 놓습니다.
        이름·문구를 고쳐 미리보기를 다시 그릴 때마다 판이 바뀌지 않도록,
        단어 구성이 그대로면 배치도 그대로 둡니다. */
@@ -5134,8 +5149,9 @@ var NYONG_CHAR = {
   var PDF_W = 1654, PDF_H = 2339, PDF_DPI = 200;
   var MM = PDF_W / 210;                 /* 1mm = 7.876px (200dpi) */
   var PT = PDF_DPI / 72;                /* 1pt = 2.778px */
-  var SH_H = 296;                       /* 인쇄 영역 높이(297mm 중 1mm 아래 여백) */
-  var SH_PAD_T = 11, SH_PAD_R = 12, SH_PAD_B = 9, SH_GAP = 4.5;
+  var PDF_PAD_B = 30;                   /* 아래 30mm — 프린터가 종이 끝까지 못 찍어도 꼬리말이 잘리지 않게 */
+  var SH_H = 296;                       /* 인쇄 영역 높이(297mm 중 아래 1mm) */
+  var SH_PAD_T = 12, SH_PAD_R = 12, SH_PAD_B = PDF_PAD_B, SH_GAP = 3.4;
   var PDF_FONT_STACK = '"Apple SD Gothic Neo","Pretendard","Malgun Gothic","Noto Sans KR","Noto Sans CJK KR",system-ui,sans-serif';
   var CO = {
     ink: '#3A2A21', ink2: '#6B5546', ink3: '#9A8371', mute: '#8A7561',
@@ -5434,7 +5450,7 @@ var NYONG_CHAR = {
     need += rows * 4 - (cells.length + 2 + need);
     var totalCells = cells.length + 2 + need;
     rows = Math.ceil(totalCells / 4);
-    var rowH = rows <= 2 ? 70 : rows === 3 ? 46 : 34;
+    var rowH = rows <= 2 ? 66 : rows === 3 ? 44 : 32;
     var key = cells.map(function (b) { return b.w; }).join('|') + '#' + need;
     if (boardLayout.key !== key) boardLayout = { key: key, pos: placeFreeCells(totalCells, need, freeGap(totalCells, need)) };
     var freeByIndex = {};
