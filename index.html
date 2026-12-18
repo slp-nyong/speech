@@ -875,10 +875,13 @@ body.drawer-open{overflow:hidden}
    · 2026-12-17: 아이패드 AirPrint(프린터를 고르지 않으면 US Letter, 가용 높이 약 254mm)에 맞추느라
      연습지를 276→258→250mm로 줄였더니, 실제 A4(가용 277mm)로 인쇄하는 PC·패드 A4 인쇄와 모바일 자체
      PDF에서 종이 아래가 3~4cm 비었습니다(은영 님 사진 3장, 2026-12-18).
-   · 지금(2026-12-18): 연습지 190×274mm — A4 가용 277mm에 3mm만 여유를 두어 종이 위 10mm·아래 약 13mm로
-     용지를 가득 채우고, 사파리가 글자를 조금 크게 잡아도 2페이지로 넘어가지 않게 합니다.
-     높이를 줄이는 대신, 카드 그림이 카드 높이를 밀지 않도록 남는 높이 안에서만 줄어들게 하는
-     안전장치(sh-body·rcard .rpic·wgrid의 flex)로 12단어+긴 한마디+🔺배지도 1페이지에 맞춥니다.
+   · 2026-12-18 오전: 연습지를 274mm로 되돌렸는데, 아이패드 Safari AirPrint는 A4 용지의 상하 기본 여백이
+     약 12.7mm씩이라 실제 인쇄 가능 높이가 약 271.6mm — 274mm 연습지의 마지막 3행 별점·꼬리말이
+     2/2페이지로 넘어갔습니다(은영 님 사진, 2026-12-18 14:15).
+   · 지금(2026-12-18): 연습지 190×266mm — 아이패드 AirPrint A4 가용 271.6mm 안에 5.6mm 여유를 두어
+     1페이지에 꼬리말까지 들어가고, PC A4(가용 277mm)에서는 종이 위 10mm·아래 약 21mm로 A4를 거의
+     가득 채웁니다. 높이를 줄이는 대신, 카드 그림이 카드 높이를 밀지 않도록 남는 높이 안에서만
+     줄어들게 하는 안전장치(sh-body·rcard .rpic·wgrid의 flex)로 12단어+긴 한마디+🔺배지도 1페이지에 맞춥니다.
      활동지 내용 폭은 예전과 같은 186mm입니다(연습지 안 2mm + 용지 여백 10mm = 종이에서 12mm). */
 @page{size:A4 portrait;margin:10mm}
 @media print{
@@ -889,13 +892,13 @@ body.drawer-open{overflow:hidden}
   #printArea .sheet{
     display:flex !important;position:static !important;
     flex:0 0 auto;
-    width:190mm;height:274mm;min-height:0;overflow:hidden;
+    width:190mm;height:266mm;min-height:0;overflow:hidden;
     margin:0 auto !important;padding:2mm;
     border:0;border-radius:0;box-shadow:none;filter:none;
     page-break-after:avoid;break-after:avoid;
   }
   #printArea .sheet.mono{filter:grayscale(1) contrast(1.06)}
-#printArea .sheet.sheet{height:274mm}
+#printArea .sheet.sheet{height:266mm}
   /* 인쇄 엔진이 flex-basis:0% 높이를 ‘내용 높이’로 잡아 카드가 꼬리말 위로 넘치는 일이 있어
      남은 높이만 쓰도록 확실히 고정합니다 (2026-12-08 PC 인쇄 겹침 수정) */
   #printArea .sh-body{flex:1 1 0 !important;min-height:0 !important}
@@ -904,6 +907,11 @@ body.drawer-open{overflow:hidden}
      12단어처럼 카드가 많고 선생님 한마디가 길어도 꼬리말을 종이 밖으로 밀지 않게 하는 안전장치입니다. */
   #printArea .rcard .rpic{flex:1 1 0 !important;min-height:0 !important;max-height:none !important}
   #printArea .sh-foot{flex:0 0 auto !important;margin-top:auto}
+  /* 놀이판도 남는 높이를 자동으로 채웁니다 — 266mm 연습지에서 긴 한마디·다시 연습 배지가 붙어도
+     보호자 안내 상자가 꼬리말을 밀거나 겹치지 않게, 칸 높이를 고정값(70/46/34mm) 대신 남은 공간에 맞춥니다.
+     (칸 최소 높이 30mm × 4행 + 간격 7.8mm = 127.8mm라 266mm에서도 4행이 들어갑니다) */
+  #printArea .board{flex:1 1 0 !important;min-height:0 !important;grid-auto-rows:minmax(0,1fr) !important}
+  #printArea .sh-body{padding-bottom:1.5mm}
   #printArea .rcard,#printArea .wrow,#printArea .bcell{break-inside:avoid}
 }
 
