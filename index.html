@@ -871,20 +871,18 @@ body.drawer-open{overflow:hidden}
 /* A4 — 용지 여백은 @page가 맡고, 연습지는 그 안에 꼭 맞춰 가운데에 놓습니다. (2026-12-08 PC 인쇄)
    · 예전: @page 여백 0 + 연습지 210mm. 프린터가 종이 끝까지 인쇄하지 못하면 크롬 인쇄 미리보기가
      ‘용지에 맞추기’로 0.94쯤 줄이면서 왼쪽 위에 붙여, 활동지가 왼쪽으로 치우치고 오른쪽 여백만 넓게 남았습니다(은영 님 PC 인쇄 미리보기 확인).
-   · 2026-12-17~18: 아이패드 Safari AirPrint 여백에 맞추느라 연습지 높이를 276→258→250→274→266mm로 오갔습니다.
-   · 2026-12-20 1차: 폭 180mm · 높이 262mm로 두고 카드·쓰기·놀이판 줄 높이를 CSS calc(mm)로 못 박았습니다.
-     크롬(PC)에서는 1페이지로 깔끔하게 들어갔지만, 같은 날 아이패드 실제 PDF 사진(2026-12-20 17:21, IMG_5310)에서
-     3행 카드 테두리 끝과 꼬리말이 2페이지로 밀렸습니다. 사진을 재어 보니 원인은 세 가지였습니다.
-      ① 아이패드 사파리 글꼴(Apple SD Gothic Neo)이 크롬 기본 글꼴보다 머리 부분을 약 4mm 더 높게 잡습니다
-        (사진: 연습지 위 → 카드 판 위 63.2mm, 크롬 측정 59.3mm).
-      ② 아이패드 사파리 인쇄는 복잡한 calc() 식(곱셈·나눗셈이 섞인 --pj-rows 계산식)을 적용하지 않고
-        버려서, 카드 칸이 남은 높이를 다 차지하는 1fr로 돌아갔습니다(사진: 한 줄 62.9mm, 카드 판이 연습지 맨 아래까지 차지).
-      ③ 그러면 꼬리말(6.4mm)과 간격이 설 자리가 없어 2페이지 맨 위로 밀립니다.
-     그래서 이번에는 ① 계산을 JS에서 끝내 완성된 mm 값(--pj-row)만 CSS에 넘기고(곱셈·나눗셈 없는 단순 변수라 모든 사파리에서 동작),
-     ② 인쇄에서는 카드 판을 flex로 늘리지 않고 못 박은 줄 높이 그대로 두며, ③ 연습지 높이를 262→250mm로 낮춰
-     아이패드 글꼴 차이(4mm)와 꼬리말 아래 여유(약 6mm)를 넣었습니다. 폭은 180mm 그대로입니다.
-     아이패드 A4(인쇄 여백 10mm, 가용 190×277mm): 연습지 180×250 → 좌우 15mm·아래 27mm 여유.
-     PC A4(@page 10mm): 좌우 15mm·아래 27mm. */
+   · 2026-12-17~18: 아이패드 Safari AirPrint 여백에 맞추느라 연습지 높이를 276→258→250→274→266→262→250mm로 오갔습니다.
+   · 2026-12-20 최종 — 인쇄 모드를 두 가지로 나눕니다.
+     ① iOS(아이폰·아이패드 사파리·홈 화면 앱) = 컴팩트 인쇄(기본값).
+        2026-12-20 실제 아이패드 인쇄 사진(camera-c7bb…)을 재어 보니, 아이패드 사파리는 종이(US Letter 279.4mm)의
+        위 여백 10mm 말고 아래에도 약 27mm를 남겨 실제로 쓸 수 있는 높이가 연습지 위에서 약 242mm였습니다(A4 종이에서는 약 260mm).
+        그런데 연습지는 250mm 고정 상자였고 꼬리말은 margin-top:auto로 그 상자 바닥(238~250mm)까지 밀려 있어,
+        242mm 경계에서 꼬리말 상자가 잘려 점선은 1페이지, 글자는 2페이지로 찢어졌습니다.
+        → 연습지 높이 auto(고정 상자 없음), 꼬리말은 margin-top:0으로 카드 바로 아래(약 4mm)에 붙이고 break-inside:avoid,
+          머리 부분 간격을 살짝 줄여 내용 전체가 연습지 위에서 234mm 안에 끝나게 합니다(8mm 이상 여유).
+     ② PC(마우스가 있는 데스크톱 크롬·엣지·파이어폭스) = 2026-12-18 “딱 좋아!”였던 190×274mm 판
+        (A4 @page 10mm를 가득 채우고 카드 판이 남는 높이를 flex로 채웁니다).
+        터치 기기(아이패드·아이폰·안드로이드)는 hover:none·pointer:coarse라서 이 판을 쓰지 않고 ①로 남습니다. */
 @page{size:A4 portrait;margin:10mm}
 @media print{
   html,body{background:#fff !important;margin:0 !important;padding:0 !important;width:100% !important}
@@ -892,39 +890,62 @@ body.drawer-open{overflow:hidden}
   body > #printArea{display:flex !important;justify-content:center;align-items:flex-start;
     width:100%;margin:0;padding:0}
   #printArea .sheet{
-    display:flex !important;position:static !important;
-    flex:0 0 auto;
-    width:180mm;max-width:180mm;height:250mm;min-height:0;overflow:hidden;
+    /* 기본 = iOS 컴팩트 값. 아래 @supports not(…)에서 PC 값을 덮어씁니다 */
+    --pj-w:180mm;--pj-sheet-h:auto;--pj-sheet-overflow:visible;--pj-gap:3.2mm;--pj-tip-pad:2.2mm;
+    --pj-body-gap:2.8mm;--pj-body-pad:1.2mm;
+    --pj-body-flex:0 0 auto;--pj-grid-flex:0 0 auto;--pj-grid-height:auto;--pj-board-flex:0 0 auto;
+    --pj-foot-margin:0;--pj-foot-pad:2mm;
+    display:flex !important;position:static !important;flex:0 0 auto;
+    width:var(--pj-w);max-width:var(--pj-w);height:var(--pj-sheet-h);min-height:0;max-height:none;overflow:var(--pj-sheet-overflow);
     margin:0 auto !important;padding:2mm;
     border:0;border-radius:0;box-shadow:none;filter:none;
+    gap:var(--pj-gap);
     page-break-after:avoid;break-after:avoid;
   }
   #printArea .sheet.mono{filter:grayscale(1) contrast(1.06)}
-#printArea .sheet.sheet{height:250mm}
-  /* 인쇄 계산용 값 — 연습지 높이 250mm 안에서 머리부터 그리드 위까지(--pj-top·--pj-btop),
-     그리드 아래 꼬리말까지(--pj-foot), 놀이판 아래 보조 상자+꼬리말(--pj-bbelow)입니다.
-     값은 2026-12-20 아이패드 실기기 측정(머리 부분 +4.5mm)에 여유를 더해 정했고,
-     JS(markPrintSheet)가 같은 값으로 줄 높이 --pj-row(mm)를 계산해 그리드에 바로 넣습니다. */
-  #printArea .sheet{--pj-h:250mm;--pj-foot:20mm;--pj-top:63.8mm;--pj-btop:67.3mm;--pj-bbelow:55mm}
-  #printArea .sheet[data-re="1"]{--pj-top:72.4mm;--pj-btop:75.9mm}
-  #printArea .sheet[data-tip="2"]{--pj-top:68.5mm;--pj-btop:72.0mm}
-  #printArea .sheet[data-tip="3"]{--pj-top:73.2mm;--pj-btop:76.7mm}
-  #printArea .sheet[data-tip="2"][data-re="1"]{--pj-top:77.1mm;--pj-btop:80.6mm}
-  #printArea .sheet[data-tip="3"][data-re="1"]{--pj-top:81.8mm;--pj-btop:85.3mm}
-  /* 인쇄에서는 카드·쓰기·놀이판 판을 flex로 늘리지 않고 JS가 넣은 줄 높이(mm) 그대로 둡니다.
-     사파리 인쇄에서 flex ‘남는 높이만큼 차지하기’가 제각각 동작하던 문제를 없앱니다. */
-  #printArea .sh-body{flex:0 0 auto !important;min-height:0 !important;padding-bottom:1.5mm}
-  #printArea .wgrid,#printArea .wlist{flex:0 0 auto !important;height:auto !important;min-height:0 !important}
-  #printArea .board{flex:0 0 auto !important;min-height:0 !important}
+  /* ② PC(마우스가 있는 데스크톱 브라우저) — A4를 가득 채우는 190×274mm 판.
+        iOS 사파리·아이패드·아이폰·안드로이드(터치 기기)에는 이 블록이 적용되지 않아 기본값(① 컴팩트)으로 남습니다.
+        두 겹으로 막습니다: 터치 기기(hover:none·pointer:coarse) 제외 + iOS 사파리(-webkit-touch-callout) 제외.
+        혹시 나중에 iOS가 -webkit-touch-callout을 빼도 터치 기기 조건 때문에 컴팩트가 유지됩니다. */
+  @media (hover: hover) and (pointer: fine){
+  @supports not (-webkit-touch-callout: none){
+    #printArea .sheet{
+      --pj-w:190mm;--pj-sheet-h:274mm;--pj-sheet-overflow:hidden;--pj-gap:4.5mm;--pj-tip-pad:2.6mm;
+      --pj-body-gap:3.4mm;--pj-body-pad:0mm;
+      --pj-body-flex:1 1 0;--pj-grid-flex:1 1 0;--pj-grid-height:0;--pj-board-flex:0 1 auto;
+      --pj-foot-margin:auto;--pj-foot-pad:2.4mm;
+    }
+    /* PC는 JS 줄 높이 대신 화면과 같은 방식(남는 높이 1fr · 놀이판 --brow)으로 카드 판을 채웁니다.
+       --rowh·--brow는 그리드 요소 자체에 인라인으로 들어 있어 여기서 직접 씁니다.
+       (뒤에 오는 기본 규칙 #printArea .wgrid{grid-auto-rows:var(--pj-row)…}보다 우선하도록 .sheet를 붙여 특이도를 높입니다) */
+    #printArea .sheet .wgrid{grid-auto-rows:var(--rowh, minmax(0,1fr)) !important}
+    #printArea .sheet .wlist{grid-auto-rows:1fr !important}
+    #printArea .sheet .board{grid-auto-rows:var(--brow, 34mm) !important}
+  }
+  }
+  #printArea .sh-tip{padding:var(--pj-tip-pad) 3.4mm}
+  /* 인쇄 계산용 값 — JS(markPrintSheet)가 줄 높이 --pj-row(mm)를 계산해 그리드에 바로 넣습니다.
+     컴팩트(iOS): 연습지 위 → 내용 끝 234mm 안에서 머리(--pj-top)와 그리드 아래 꼬리말 자리(--pj-foot·--pj-bbelow)를 뺍니다. */
+  #printArea .sheet{--pj-top:60.5mm;--pj-btop:64.0mm;--pj-foot:14.4mm;--pj-bbelow:48mm}
+  #printArea .sheet[data-re="1"]{--pj-top:68.5mm;--pj-btop:72.0mm}
+  #printArea .sheet[data-tip="2"]{--pj-top:65.2mm;--pj-btop:68.7mm}
+  #printArea .sheet[data-tip="3"]{--pj-top:69.9mm;--pj-btop:73.4mm}
+  #printArea .sheet[data-tip="2"][data-re="1"]{--pj-top:73.2mm;--pj-btop:76.7mm}
+  #printArea .sheet[data-tip="3"][data-re="1"]{--pj-top:77.9mm;--pj-btop:81.4mm}
+  /* 인쇄에서는 카드·쓰기·놀이판 판을 flex로 늘리지 않고 JS가 넣은 줄 높이(mm) 그대로 둡니다(iOS).
+     PC(@supports not)에서는 --pj-body-flex·--pj-grid-flex와 그리드 줄 규칙이 바뀌어 남는 높이를 flex로 채웁니다. */
+  #printArea .sh-body{flex:var(--pj-body-flex) !important;min-height:0 !important;gap:var(--pj-body-gap) !important;padding-bottom:var(--pj-body-pad)}
+  #printArea .wgrid,#printArea .wlist{flex:var(--pj-grid-flex) !important;height:var(--pj-grid-height) !important;min-height:0 !important}
+  #printArea .board{flex:var(--pj-board-flex) !important;min-height:0 !important}
   /* 줄 높이는 JS가 계산한 완성된 mm 값(--pj-row)을 그대로 씁니다 — calc()의 곱셈·나눗셈을 쓰지 않아 아이패드 사파리에서도 그대로 적용됩니다 */
-  #printArea .wgrid{grid-auto-rows:var(--pj-row, 52mm) !important}
+  #printArea .wgrid{grid-auto-rows:var(--pj-row, 50mm) !important}
   #printArea .wlist{grid-auto-rows:var(--pj-row, 30mm) !important}
-  #printArea .board{grid-auto-rows:var(--pj-row, 30mm) !important}
+  #printArea .board{grid-auto-rows:var(--pj-row, 28mm) !important}
   #printArea .bcell{min-height:0 !important}
   #printArea .bcell.start .bpic,#printArea .bcell.end .bpic{width:18.5mm;height:18.5mm;max-width:18.5mm;max-height:18.5mm}
   /* 4행 놀이판(한 칸 27~30mm)에서 출발·도착 깃발을 조금 줄여 글자까지 칸 안에 꼭 들어가게 */
-  #printArea .board[data-pj-rows="4"] .bcell.start .bpic,#printArea .board[data-pj-rows="4"] .bcell.end .bpic{width:15.5mm;height:15.5mm;max-width:15.5mm;max-height:15.5mm}
-  #printArea .board[data-pj-rows="4"] .bcell{padding:1.4mm .5mm !important}
+  #printArea .board[data-pj-rows="4"] .bcell.start .bpic,#printArea .board[data-pj-rows="4"] .bcell.end .bpic{width:14mm;height:14mm;max-width:14mm;max-height:14mm}
+  #printArea .board[data-pj-rows="4"] .bcell{padding:1.2mm .5mm !important}
   /* 놀이판 아래 보조 상자(규칙·칭찬 스티커·주사위·보호자 안내)는 폭 176mm에서도 4행이 들어가게 살짝 줄입니다 */
   #printArea .board-rules{font-size:7.6pt;line-height:1.35;padding:1.8mm 2.6mm;gap:2mm 3mm}
   #printArea .praise{padding:2mm 3mm}
@@ -939,7 +960,9 @@ body.drawer-open{overflow:hidden}
   #printArea .wrow .trace{font-size:14pt}
   /* 카드 그림이 카드 높이를 밀어내지 않도록 — 줄 높이 안에서 그림만 줄어듭니다. */
   #printArea .rcard .rpic{flex:1 1 0 !important;min-height:0 !important;max-height:none !important}
-  #printArea .sh-foot{flex:0 0 auto !important;margin-top:auto}
+  /* 꼬리말 — iOS는 카드 바로 아래(margin-top:0), PC는 판 바닥(margin-top:auto). 어느 쪽이든 통째로 한 페이지에 남도록 */
+  #printArea .sh-foot{flex:0 0 auto !important;margin-top:var(--pj-foot-margin) !important;padding-top:var(--pj-foot-pad);
+    break-inside:avoid;page-break-inside:avoid}
   #printArea .rcard,#printArea .wrow,#printArea .bcell{break-inside:avoid}
 }
 
@@ -5144,16 +5167,19 @@ var NYONG_CHAR = {
      아이패드 Safari AirPrint 인쇄에서는 flex ‘남는 높이만큼 줄어들기’가 동작하지 않아(실기기 사진),
      인쇄에서는 카드·쓰기·놀이판 줄 높이를 mm 계산식으로 못 박습니다. 그 식에 필요한
      줄 수(--pj-rows)·다시 연습 배지(data-re)·선생님 한마디 줄 수(data-tip)를 여기서 정합니다. */
-  /* 인쇄 줄 높이(mm) 계산값 — 2026-12-20 아이패드 실기기 사진(IMG_5310)에서 찾은 원인을 반영했습니다.
-     · 아이패드 사파리 글꼴이 크롬보다 머리 부분을 약 4mm 더 높게 잡아 --pj-top 기본값을 59.3→63.8mm로 올렸습니다.
-     · 아이패드 사파리 인쇄는 CSS calc()의 복잡한 식(곱셈·나눗셈·중첩 var)을 버려서 카드 칸이 1fr로 돌아가
-       연습지 맨 아래까지 차지하고 꼬리말을 2페이지로 밀었습니다. 그래서 계산은 여기 JS에서 끝내고,
-       인쇄 CSS에는 완성된 mm 값(--pj-row)만 넘깁니다. */
-  var PJ_SHEET_H = 250;      /* 인쇄 연습지 높이(mm) — 262→250: 아래 여유 12mm 확보 */
-  var PJ_FOOT = 20;          /* 그리드 아래 예약(mm) — 꼬리말 6.4 + 간격 4.5 + 본문 아래 1.5 + 아래 패딩 2 = 14.4 + 여유 5.6 */
-  var PJ_BELOW = 55;         /* 놀이판 아래 보조 상자(규칙·칭찬·주사위·안내)+꼬리말 예약(mm) */
-  var PJ_TOP_BASE = 63.8;    /* 연습지 위 → 그리드 위 (크롬 59.3 + 아이패드 글꼴 보정 4.5) */
-  var PJ_RE = 8.6, PJ_TIP2 = 4.7, PJ_TIP3 = 9.4;   /* ‘다시 연습’ 배지 / 선생님 한마디 2·3줄일 때 더 내려가는 값(mm) */
+  /* 인쇄 줄 높이(mm) 계산값 — 2026-12-20 최종(iOS 컴팩트 인쇄).
+     · 아이패드 Safari AirPrint는 종이(US Letter 279.4mm) 위 여백 10mm 말고 아래에도 약 27mm를 남겨
+       실제로 쓸 수 있는 높이가 연습지 위에서 약 242mm뿐입니다(A4 종이에서는 약 260mm).
+       2026-12-20 실기기 인쇄 사진(camera-c7bb…)에서 꼬리말 글자가 2페이지로 찢어진 것은 연습지가
+       250mm 고정 상자로 꽉 차서 그 경계에 걸렸기 때문입니다.
+     · 그래서 iOS 인쇄(CSS 기본값)는 내용 전체가 연습지 위에서 234mm 안에 끝나도록 줄 높이를 계산합니다
+       (꼬리말은 margin-top:0으로 카드 바로 아래 · 연습지 높이 auto · 머리 부분 간격도 조금 좁힘).
+       PC(@supports not)는 이 값을 쓰지 않고 190×274mm 판에서 남는 높이를 flex로 채웁니다. */
+  var PJ_PAGE = 234;         /* 연습지 위 → 내용 끝(꼬리말 아래 패딩까지) 목표(mm) — 아이패드 가용 242mm에 8mm 여유 */
+  var PJ_FOOT = 14.4;        /* 그리드 아래 예약(mm) — 본문 아래 1.2 + 간격 3.2 + 꼬리말 8 + 아래 패딩 2 */
+  var PJ_BELOW = 48;         /* 놀이판 아래 보조 상자(규칙·칭찬·주사위·안내)+꼬리말+아래 패딩 예약(mm) — 실측 47.1 + 여유 0.9 */
+  var PJ_TOP_BASE = 60.5;    /* 연습지 위 → 그리드 위 — 아이패드 실기기 측정 59.7 + 여유 0.8 */
+  var PJ_RE = 8.0, PJ_TIP2 = 4.7, PJ_TIP3 = 9.4;   /* ‘다시 연습’ 배지 / 선생님 한마디 2·3줄일 때 더 내려가는 값(mm) */
   function pjTop(hasRe, tip) {
     return PJ_TOP_BASE + (hasRe ? PJ_RE : 0) + (tip >= 3 ? PJ_TIP3 : (tip === 2 ? PJ_TIP2 : 0));
   }
@@ -5170,7 +5196,7 @@ var NYONG_CHAR = {
       var n = grid.querySelectorAll('.rcard').length;
       var cols = parseInt(grid.style.getPropertyValue('--cols'), 10) || 3;
       var rows = Math.max(1, Math.ceil(n / cols));
-      var rh = rows === 1 ? 128 : (PJ_SHEET_H - PJ_FOOT - top - (rows - 1) * 4) / rows;
+      var rh = rows === 1 ? 128 : (PJ_PAGE - PJ_FOOT - top - (rows - 1) * 4) / rows;
       grid.style.setProperty('--pj-rows', String(rows));
       grid.style.setProperty('--pj-row', rh.toFixed(2) + 'mm');
       grid.setAttribute('data-pj-rows', String(rows));
@@ -5180,7 +5206,7 @@ var NYONG_CHAR = {
       var n2 = wl.querySelectorAll('.wrow').length;
       var c2 = wl.classList.contains('two') ? 2 : 1;
       var rows2 = Math.max(1, Math.ceil(n2 / c2));
-      var rh2 = (PJ_SHEET_H - PJ_FOOT - top) / rows2;
+      var rh2 = (PJ_PAGE - PJ_FOOT - top) / rows2;
       wl.style.setProperty('--pj-rows', String(rows2));
       wl.style.setProperty('--pj-row', rh2.toFixed(2) + 'mm');
       wl.setAttribute('data-pj-rows', String(rows2));
@@ -5189,7 +5215,7 @@ var NYONG_CHAR = {
     if (bd) {
       var n3 = bd.querySelectorAll('.bcell').length;
       var rows3 = Math.max(1, Math.ceil(n3 / 4));
-      var rh3 = (PJ_SHEET_H - PJ_BELOW - (top + 3.5) - (rows3 - 1) * 2.6) / rows3;
+      var rh3 = (PJ_PAGE - PJ_BELOW - (top + 3.5) - (rows3 - 1) * 2.6) / rows3;
       bd.style.setProperty('--pj-rows', String(rows3));
       bd.style.setProperty('--pj-row', rh3.toFixed(2) + 'mm');
       bd.setAttribute('data-pj-rows', String(rows3));
