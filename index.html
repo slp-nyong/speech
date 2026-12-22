@@ -6745,22 +6745,159 @@ var NYONG_CHAR = {
          줄었을 때만, 필요한 만큼만(block:'nearest')
        · 입력칸 밖을 눌렀을 때 pointerdown에서 곧바로 blur → 손가락이 떨어진 뒤로 미룸
          (다른 입력칸으로 옮겨 갈 때 그 손가락의 키보드까지 취소될 수 있음) */
+  /* ---------- ⌨️ 키보드가 안 뜰 때 구조 (iPadOS 홈 화면 앱 키보드 버그) ----------
+     2026-12-08·12-15·12-22 세 번 같은 증상이 나왔습니다: 입력칸을 누르면 커서(포커스)는
+     들어가는데 화면 키보드가 안 올라옵니다. 앱 코드 문제가 아니라 iPadOS 홈 화면 웹앱(PWA)의
+     알려진 버그(WebKit 279904 · 235891 · 235243)라서, 코드로 키보드를 직접 띄울 수는 없지만
+     "포커스는 됐는데 화면이 줄지 않았다(＝키보드가 안 떴다)"를 알아채 구조 버튼을 보여 줍니다.
+       · 다시 띄우기 — 누른 그 손가락(사용자 제스처) 안에서 blur → focus를 동기로 다시 부릅니다.
+       · 새로고침 — 페이지를 다시 엽니다(저장된 묶음·이용권 코드는 localStorage에 그대로).
+       · 그래도 안 되면: ① 홈 화면 또박톡을 완전히 끄고 다시 열기 ② 사파리를 잠깐 열었다 돌아오기 ③ 기기 재시동
+     하드웨어 키보드로 입력하면(keydown) 바로 사라지고, 데스크톱·안드로이드에서는 뜨지 않습니다. */
   function wireFieldFocus() {
     function isField(el) { return !!(el && el.tagName && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)); }
+    /* 키보드가 실제로 쓰이는 입력칸인지 — 체크박스·날짜·셀렉트(달력·목록이 뜸)는 뺍니다 */
+    function isTextField(el) {
+      if (!isField(el)) return false;
+      if (el.tagName === 'TEXTAREA') return true;
+      if (el.tagName !== 'INPUT') return false;
+      var t = String(el.type || 'text').toLowerCase();
+      return t === 'text' || t === 'search' || t === 'tel' || t === 'number' || t === 'email' || t === 'url' || t === 'password';
+    }
+    function isIOSDevice() {
+      var ua = navigator.userAgent || '';
+      return /iPad|iPhone|iPod/.test(ua) ||
+        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    }
+    /* 키보드가 떠 있으면 visualViewport가 줄어듭니다. iOS가 입력칸 글자(16px 미만)를 보고
+       자동으로 확대했을 때는 vv.height만 줄고 scale이 커지므로, height×scale로 재서
+       '확대'와 '키보드'를 구분합니다. */
+    function visibleH() {
+      var vv = window.visualViewport;
+      return (vv && vv.height) ? vv.height * (vv.scale || 1) : (window.innerHeight || 0);
+    }
     /* 키보드가 없는 때의 보이는 높이를 기억해 둡니다 — 포커스 순간에 화면이 크게
        줄었는지(＝키보드가 올라왔는지)를 이 값과 비교해 판단합니다.
        기준값은 화면이 가장 넓게 보이는 순간마다 갱신합니다(스크립트가 도는 시점에는
        레이아웃이 아직 정해지지 않았을 수 있어, 손가락이 닿는 순간에도 한 번 정합니다). */
     var viewBase = 0;
     function noteBase() {
-      var vv = window.visualViewport;
-      var h = Math.max(window.innerHeight || 0, (vv && vv.height) || 0);
+      var h = Math.max(window.innerHeight || 0, visibleH());
       if (h > viewBase) viewBase = h;
     }
     noteBase();
     window.addEventListener('load', noteBase);
-    window.addEventListener('resize', function () { if (!isField(document.activeElement)) noteBase(); });
+    window.addEventListener('resize', function () {
+      if (!isField(document.activeElement)) noteBase();
+      else if (viewBase && visibleH() < viewBase - 80) hideKbRescue();
+    });
     window.addEventListener('orientationchange', function () { setTimeout(noteBase, 300); });
+    if (window.visualViewport && window.visualViewport.addEventListener) {
+      window.visualViewport.addEventListener('resize', function () {
+        if (isField(document.activeElement) && viewBase && visibleH() < viewBase - 80) hideKbRescue();
+      });
+    }
+
+    /* ---------- ⌨️ 키보드 미표시 감지 · 구조 상자 ---------- */
+    var kbCheckTimer = 0, kbLastField = null, kbKeyAt = 0, kbTapStripAt = 0, kbRetry = 0, kbMuted = false;
+    function hideKbRescue() {
+      var box = document.getElementById('kbRescue');
+      if (box && !box.hidden) box.hidden = true;
+    }
+    function kbRescueEl() {
+      var box = document.getElementById('kbRescue');
+      if (box) return box;
+      var st = document.createElement('style');
+      st.id = 'kbRescueStyle';
+      st.textContent =
+        '#kbRescue{position:fixed;left:12px;right:12px;bottom:12px;z-index:10050;display:flex;flex-direction:column;gap:7px;' +
+        'background:#3A2A21;color:#FFF6E9;border-radius:18px;padding:10px 12px 11px 14px;' +
+        'box-shadow:0 16px 34px -16px rgba(0,0,0,.55);font-weight:800}' +
+        '#kbRescue .kbr-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}' +
+        '#kbRescue .kbr-title{flex:1 1 130px;min-width:0;font-size:12.5px;font-weight:900;line-height:1.3;letter-spacing:-.2px}' +
+        '#kbRescue .kbr-acts{display:flex;align-items:center;gap:6px;flex:none}' +
+        '#kbRescue .kbr-btn{background:#EEB04A;color:#3A2A21;border:0;border-radius:11px;padding:8px 11px;' +
+        'font-size:12.5px;font-weight:900;white-space:nowrap}' +
+        '#kbRescue #kbRescueReload{background:#FFF6E9}' +
+        '#kbRescue .kbr-x{width:28px;height:28px;border-radius:50%;border:0;background:rgba(255,246,233,.16);' +
+        'color:#FFF6E9;font-size:12px;font-weight:900;line-height:1}' +
+        '#kbRescue .kbr-tip{margin:0;font-size:11px;line-height:1.5;font-weight:700;color:#FFE3C0;word-break:keep-all}' +
+        '#kbRescue .kbr-tip b{color:#fff}' +
+        '@media (max-width:400px){#kbRescue .kbr-title{font-size:11.5px}#kbRescue .kbr-btn{padding:7px 9px;font-size:11.5px}' +
+        '#kbRescue .kbr-tip{font-size:10.5px}}';
+      document.head.appendChild(st);
+      box = document.createElement('div');
+      box.id = 'kbRescue';
+      box.setAttribute('role', 'status');
+      box.setAttribute('aria-live', 'polite');
+      box.hidden = true;
+      box.innerHTML =
+        '<div class="kbr-top">' +
+          '<span class="kbr-title" id="kbRescueTitle">⌨️ 키보드가 안 뜬 것 같아요</span>' +
+          '<span class="kbr-acts">' +
+            '<button type="button" class="kbr-btn" id="kbRescueRetry">다시 띄우기</button>' +
+            '<button type="button" class="kbr-btn" id="kbRescueReload">새로고침</button>' +
+            '<button type="button" class="kbr-x" id="kbRescueClose" aria-label="닫기">✕</button>' +
+          '</span>' +
+        '</div>' +
+        '<p class="kbr-tip" id="kbRescueTip">그래도 안 되면 ① 홈 화면 또박톡을 위로 쓸어올려 <b>완전히 끄고 다시 열기</b> ' +
+        '② 사파리를 잠깐 열었다 돌아오기 ③ 기기 재시동</p>';
+      document.body.appendChild(box);
+      ['pointerdown', 'touchstart'].forEach(function (type) {
+        box.addEventListener(type, function () { kbTapStripAt = Date.now(); }, { passive: true });
+      });
+      var retry = document.getElementById('kbRescueRetry');
+      if (retry) retry.addEventListener('click', kbRescueRetry);
+      var reload = document.getElementById('kbRescueReload');
+      if (reload) reload.addEventListener('click', function () { try { window.location.reload(); } catch (e) {} });
+      var close = document.getElementById('kbRescueClose');
+      if (close) close.addEventListener('click', function () { kbMuted = true; hideKbRescue(); });
+      return box;
+    }
+    function showKbRescue(el) {
+      if (kbMuted) return;
+      kbLastField = el;
+      var box = kbRescueEl();
+      var t = document.getElementById('kbRescueTitle');
+      if (t) t.textContent = kbRetry ? '⌨️ 아직 안 떴어요 — 아래 순서대로 해 보세요' : '⌨️ 키보드가 안 뜬 것 같아요';
+      box.hidden = false;
+    }
+    /* [다시 띄우기] — 버튼을 누른 이 제스처 안에서 blur → focus를 동기로 부릅니다.
+       iOS는 사용자 제스처 안에서 동기로 부른 focus()에만 키보드를 띄웁니다. */
+    function kbRescueRetry() {
+      var el = kbLastField;
+      if (!el || !document.contains(el)) { hideKbRescue(); return; }
+      kbRetry += 1;
+      try { el.blur(); } catch (err) {}
+      try { el.focus({ preventScroll: true }); } catch (err2) { try { el.focus(); } catch (err3) {} }
+      document.documentElement.classList.add('kb-open');
+      armKbCheck(el, 900);
+    }
+    /* 손가락이 입력칸에 닿은 뒤 900ms 안에 화면이 줄지 않으면(=키보드가 안 떴으면) 구조 상자를 띄웁니다 */
+    function armKbCheck(el, delay) {
+      if (!isTextField(el) || !isIOSDevice()) return;
+      clearTimeout(kbCheckTimer);
+      kbCheckTimer = setTimeout(function () {
+        kbCheckTimer = 0;
+        if (!isTextField(el) || document.activeElement !== el) return;
+        if (el.disabled || el.readOnly) return;
+        if (viewBase && visibleH() < viewBase - 80) { hideKbRescue(); return; }   /* 화면이 줄었다 = 키보드가 떴다 */
+        if (Date.now() - kbKeyAt < 1200) return;   /* 하드웨어 키보드로 입력 중이면 키보드 문제가 아님 */
+        showKbRescue(el);
+      }, delay || 900);
+    }
+    document.addEventListener('keydown', function (e) {
+      if (!isField(e.target)) return;
+      kbKeyAt = Date.now();
+      hideKbRescue();
+    }, true);
+    /* 하드웨어 키보드로 글자가 들어오면(한글은 keydown 대신 input 으로 오기도 함) 바로 사라집니다 */
+    document.addEventListener('input', function (e) {
+      if (!isField(e.target)) return;
+      kbKeyAt = Date.now();
+      hideKbRescue();
+    }, true);
+
     /* 입력칸을 누른 그 손가락에서, 포커스가 잡히기 전에 미디어 세션을 먼저 놓아 둡니다.
        같은 순간에 키보드 없는 화면 높이도 다시 재 둡니다(이 순간엔 아직 키보드가 없음). */
     ['pointerdown', 'touchstart'].forEach(function (type) {
@@ -6768,6 +6905,7 @@ var NYONG_CHAR = {
         if (!isField(e.target)) return;
         noteBase();
         soundTagStop();
+        armKbCheck(e.target, 900);
       }, { passive: true, capture: true });
     });
     document.addEventListener('focusin', function (e) {
@@ -6780,8 +6918,7 @@ var NYONG_CHAR = {
       setTimeout(function () {
         try {
           if (document.activeElement !== el) return;
-          var vv = window.visualViewport;
-          var vh = (vv && vv.height) || window.innerHeight;
+          var vh = visibleH();
           if (!viewBase || vh > viewBase - 80) return;   /* 화면이 그대로면 키보드가 없음 — 건드리지 않음 */
           var r = el.getBoundingClientRect();
           if (r.bottom > vh - 12 || r.top < 0) el.scrollIntoView({ block: 'nearest' });
@@ -6793,6 +6930,7 @@ var NYONG_CHAR = {
       setTimeout(function () {
         if (isField(document.activeElement)) return;
         document.documentElement.classList.remove('kb-open');
+        if (Date.now() - kbTapStripAt > 700) { kbRetry = 0; hideKbRescue(); }
       }, 60);
     });
     /* 입력칸 밖을 누르면 키보드를 내립니다 — 키보드가 열린 채 다른 탭·버튼을 눌러도
