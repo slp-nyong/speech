@@ -890,7 +890,14 @@ body.drawer-open{overflow:hidden}
      꼬리말 글자 끝 → 종이 아래 끝이 28.2~28.4mm로 위가 16mm쯤 좁았습니다.
      → iOS 인쇄 연습지에 위쪽 패딩 --pj-pad-top:14.9mm(전 2mm, +12.9mm)를 주어 내용 전체를 아래로 내리고,
        목표 PJ_PAGE는 260mm로 조정. 상단 ≈26mm · 하단 ≈26mm로 대칭, 최악 케이스 끝 ≈272mm
-       (2페이지 경계 284.3mm에서 12mm 여유). PC 판은 --pj-pad-top:2mm 그대로라 무변화. */
+       (2페이지 경계 284.3mm에서 12mm 여유). PC 판은 --pj-pad-top:2mm 그대로라 무변화.
+   · 2026-12-22c 아이패드 실제 페이지 경계 보정(사진 IMG_5357) — 22b(위쪽 패딩 14.9mm · PJ_PAGE 260mm)는
+     아이패드 PDF/인쇄 미리보기에서 꼬리말 글자 줄이 반으로 갈라 2페이지가 됐습니다.
+     사진을 재니 종이 위 오프셋 ≈10mm · 확대 1.049배는 그대로였고, 페이지를 실제로 자르는 선은
+     종이 위 ≈269mm(꼬리말 글자 268.9mm에서 반 갈림)였습니다 — 22b가 믿었던 '284.3mm'보다 15mm 위.
+     → 위쪽 패딩 --pj-pad-top:9mm(14.9 → 9, −5.9mm)로 줄이고, 목표 PJ_PAGE 248mm(260 → 248, −12mm)로 조정.
+       상단 여백 ≈19.7mm, 내용 끝 ≈258.3~259.7mm → 실제 절단선 269mm에서 9.3~10.7mm 여유
+       (A4 12.7mm 여백·US Letter 12.7mm 여백 모두 1페이지). PC 판은 --pj-pad-top:2mm 그대로라 무변화. */
 @page{size:A4 portrait;margin:10mm}
 @media print{
   html,body{background:#fff !important;margin:0 !important;padding:0 !important;width:100% !important}
@@ -899,7 +906,7 @@ body.drawer-open{overflow:hidden}
     width:100%;margin:0;padding:0}
   #printArea .sheet{
     /* 기본 = iOS 컴팩트 값. 아래 @supports not(…)에서 PC 값을 덮어씁니다 */
-    --pj-pad-top:14.9mm;   /* 연습지 위쪽 패딩 — 상·하단 여백 대칭(≈26mm)용. JS PJ_PAD_TOP 과 같은 값 */
+    --pj-pad-top:9mm;   /* 연습지 위쪽 패딩 — 22c(14.9→9mm, −5.9mm). JS PJ_PAD_TOP 과 같은 값 */
     --pj-w:180mm;--pj-sheet-h:auto;--pj-sheet-overflow:visible;--pj-gap:3.2mm;--pj-tip-pad:2.2mm;
     --pj-body-gap:2.8mm;--pj-body-pad:1.2mm;
     --pj-body-flex:0 0 auto;--pj-grid-flex:0 0 auto;--pj-grid-height:auto;--pj-board-flex:0 0 auto;
@@ -935,14 +942,14 @@ body.drawer-open{overflow:hidden}
   }
   #printArea .sh-tip{padding:var(--pj-tip-pad) 3.4mm}
   /* 인쇄 계산용 값 — JS(markPrintSheet)가 줄 높이 --pj-row(mm)를 계산해 그리드에 바로 넣습니다.
-     컴팩트(iOS): 연습지 위 → 내용 끝 PJ_PAGE(260mm) 안에서 머리(--pj-top)와 그리드 아래 꼬리말 자리(--pj-foot·--pj-bbelow)를 뺍니다.
-     --pj-top 값에는 위쪽 패딩 --pj-pad-top(14.9mm)이 포함돼 있습니다(위쪽 패딩 2mm 기준 60.5 + 12.9). */
-  #printArea .sheet{--pj-top:73.4mm;--pj-btop:76.9mm;--pj-foot:14.4mm;--pj-bbelow:48mm}
-  #printArea .sheet[data-re="1"]{--pj-top:81.4mm;--pj-btop:84.9mm}
-  #printArea .sheet[data-tip="2"]{--pj-top:78.1mm;--pj-btop:81.6mm}
-  #printArea .sheet[data-tip="3"]{--pj-top:82.8mm;--pj-btop:86.3mm}
-  #printArea .sheet[data-tip="2"][data-re="1"]{--pj-top:86.1mm;--pj-btop:89.6mm}
-  #printArea .sheet[data-tip="3"][data-re="1"]{--pj-top:90.8mm;--pj-btop:94.3mm}
+     컴팩트(iOS): 연습지 위 → 내용 끝 PJ_PAGE(248mm) 안에서 머리(--pj-top)와 그리드 아래 꼬리말 자리(--pj-foot·--pj-bbelow)를 뺍니다.
+     --pj-top 값에는 위쪽 패딩 --pj-pad-top(9mm)이 포함돼 있습니다(위쪽 패딩 2mm 기준 60.5 + 7 = 67.5). */
+  #printArea .sheet{--pj-top:67.5mm;--pj-btop:71.0mm;--pj-foot:14.4mm;--pj-bbelow:48mm}
+  #printArea .sheet[data-re="1"]{--pj-top:75.5mm;--pj-btop:79.0mm}
+  #printArea .sheet[data-tip="2"]{--pj-top:72.2mm;--pj-btop:75.7mm}
+  #printArea .sheet[data-tip="3"]{--pj-top:76.9mm;--pj-btop:80.4mm}
+  #printArea .sheet[data-tip="2"][data-re="1"]{--pj-top:80.2mm;--pj-btop:83.7mm}
+  #printArea .sheet[data-tip="3"][data-re="1"]{--pj-top:84.9mm;--pj-btop:88.4mm}
   /* 인쇄에서는 카드·쓰기·놀이판 판을 flex로 늘리지 않고 JS가 넣은 줄 높이(mm) 그대로 둡니다(iOS).
      PC(@supports not)에서는 --pj-body-flex·--pj-grid-flex와 그리드 줄 규칙이 바뀌어 남는 높이를 flex로 채웁니다. */
   #printArea .sh-body{flex:var(--pj-body-flex) !important;min-height:0 !important;gap:var(--pj-body-gap) !important;padding-bottom:var(--pj-body-pad)}
@@ -5198,11 +5205,24 @@ var NYONG_CHAR = {
        2페이지 경계(284.3mm)에서 12mm 여유. 9단어 카드 한 줄은 58.4 → 54.7mm 안팎.
      · JSON/CSS --pj-pad-top 과 PJ_PAD_TOP 은 같은 값이어야 합니다. PC 판은 CSS에서 --pj-pad-top:2mm 로
        되돌리고 PJ 값을 쓰지 않으므로 바뀌지 않습니다. */
-  var PJ_PAGE = 260;         /* 연습지 위 → 내용 끝(꼬리말 아래 패딩까지) 목표(mm) — 대칭 보정(상단 여백 +12.9mm) 반영 */
+  /* 2026-12-22c 아이패드 실제 PDF 페이지 경계 보정(사진 IMG_5357) — 22b의 260mm 판은 아이패드 PDF/인쇄
+     미리보기에서 꼬리말 글자 줄이 반으로 갈라 2페이지가 됐습니다.
+     · 사진(IMG_5357)을 재니 연습지 CSS mm → 종이 mm 배율 ≈1.049, 종이 위 오프셋 ≈10mm(22b와 같음)이고
+       아이패드 Safari/PDF가 페이지를 실제로 자르는 선은 종이 위 ≈269mm였습니다(꼬리말 글자가 268.9mm에서
+       반 갈려 2페이지 첫머리에 아랫조각이 남음). 22b 검증 스크립트의 '2페이지 경계 284.3mm'는 Chromium
+       @page 10mm 기준이라 실제보다 15mm 아래였습니다 — 실제 절단선은 269mm 안팎입니다.
+     · 그래서 위쪽 패딩을 14.9 → 9mm(−5.9mm, 종이 위 ≈6.2mm 올라감)로 줄이고, 목표 PJ_PAGE를
+       260 → 248mm(−12mm, 종이 아래 끝이 ≈12.6mm 올라감)로 낮춥니다. 줄 높이는 PJ_PAGE 안에서 자동으로
+       늘어나므로 내용 끝은 PJ_PAGE로만 정해집니다(패딩을 줄이면 위가 올라가고 카드가 그만큼 커짐).
+     · 결과: 상단 여백 ≈19.7mm(종이 위 → 로고 위 끝), 내용 끝 ≈258.3~259.7mm → 실제 절단선 269mm에서
+       9.3~10.7mm 여유. A4(12.7mm 여백)·US Letter(12.7mm 여백)·실기기 조건(A4 10mm) 모두 18케이스 1페이지.
+     · JSON/CSS --pj-pad-top 과 PJ_PAD_TOP 은 같은 값(9mm)이어야 합니다. PC 판은 CSS에서 --pj-pad-top:2mm 로
+       되돌리고 PJ 값을 쓰지 않으므로 바뀌지 않습니다. */
+  var PJ_PAGE = 248;         /* 연습지 위 → 내용 끝(꼬리말 아래 패딩까지) 목표(mm) — 실제 절단선(≈269mm)에서 9mm+ 여유 */
   var PJ_FOOT = 14.4;        /* 그리드 아래 예약(mm) — 본문 아래 1.2 + 간격 3.2 + 꼬리말 8 + 아래 패딩 2 */
   var PJ_BELOW = 48;         /* 놀이판 아래 보조 상자(규칙·칭찬·주사위·안내)+꼬리말+아래 패딩 예약(mm) — 실측 47.1 + 여유 0.9 */
-  var PJ_PAD_TOP = 14.9;     /* CSS --pj-pad-top(mm) — iOS 인쇄 연습지 위쪽 패딩. 2mm였던 기준에서 늘어난 만큼 top 을 내립니다 */
-  var PJ_TOP_BASE = 60.5 + (PJ_PAD_TOP - 2);   /* 연습지 위 → 그리드 위 — 위쪽 패딩 2mm 기준 60.5 + 늘어난 패딩(12.9) = 73.4 */
+  var PJ_PAD_TOP = 9;        /* CSS --pj-pad-top(mm) — iOS 인쇄 연습지 위쪽 패딩(22b 14.9 → 9, −5.9mm) */
+  var PJ_TOP_BASE = 60.5 + (PJ_PAD_TOP - 2);   /* 연습지 위 → 그리드 위 — 위쪽 패딩 2mm 기준 60.5 + (9−2) = 67.5 */
   var PJ_RE = 8.0, PJ_TIP2 = 4.7, PJ_TIP3 = 9.4;   /* ‘다시 연습’ 배지 / 선생님 한마디 2·3줄일 때 더 내려가는 값(mm) */
   function pjTop(hasRe, tip) {
     return PJ_TOP_BASE + (hasRe ? PJ_RE : 0) + (tip >= 3 ? PJ_TIP3 : (tip === 2 ? PJ_TIP2 : 0));
@@ -6094,10 +6114,10 @@ var NYONG_CHAR = {
       'font-size:14.5px;font-weight:900;letter-spacing:-.2px;box-shadow:0 8px 16px -10px rgba(222,111,62,.9)}' +
       '.pdf-main[disabled]{opacity:.6}' +
       '.pdf-prev{margin:0;border:1.5px solid #EADCCB;border-radius:12px;overflow:hidden;background:#FFFBF4;' +
-      'display:flex;justify-content:center}' +
+      'display:flex;justify-content:center;cursor:pointer;-webkit-tap-highlight-color:transparent}' +
       '.pdf-prev img{display:block;max-width:100%;max-height:44vh;width:auto;height:auto}' +
       '.pdf-cap{margin:1px 0 0;font-size:11px;font-weight:800;color:#9A8371;text-align:center;' +
-      'letter-spacing:-.1px}' +
+      'letter-spacing:-.1px;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}' +
       '.pdf-big{position:fixed;inset:0;z-index:9600;background:rgba(20,14,10,.82);display:flex;' +
       'align-items:center;justify-content:center;padding:10px}' +
       '.pdf-big img{max-width:100%;max-height:100%;background:#fff;border-radius:8px}';
@@ -6153,23 +6173,47 @@ var NYONG_CHAR = {
     document.getElementById('pdfTitle').textContent = '📄 PDF 준비 완료';
     pdfBody().innerHTML =
       '<button type="button" class="pdf-main" id="pdfGo">📤 인쇄 / PDF 저장하기</button>' +
-      '<div class="pdf-prev" id="pdfPrevBox"><img id="pdfPrev" src="' + res.preview + '" alt="연습지 미리보기"></div>' +
-      '<p class="pdf-cap">미리보기 — 눌러서 크게 보기</p>' +
+      '<div class="pdf-prev" id="pdfPrevBox" role="button" tabindex="0" aria-label="연습지 미리보기 크게 보기"><img id="pdfPrev" src="' + res.preview + '" alt="연습지 미리보기"></div>' +
+      '<p class="pdf-cap" id="pdfCap" role="button" tabindex="0">미리보기 — 눌러서 크게 보기</p>' +
       '<p class="pdf-note">버튼을 누르면 <b>프린트</b>·<b>파일에 저장</b>·<b>카톡 공유</b> 중에서 고를 수 있어요.</p>';
     m.style.display = 'flex';
     var go = document.getElementById('pdfGo');
     if (go) go.addEventListener('click', function () { shareSheetPdf(); });
-    var prev = document.getElementById('pdfPrev');
-    if (prev) prev.addEventListener('click', function () {
-      var big = document.createElement('div');
-      big.id = 'pdfBig';
-      big.className = 'pdf-big';
-      big.innerHTML = '<img src="' + res.preview + '" alt="연습지 크게 보기">';
-      big.addEventListener('click', function () {
-        if (big.parentNode) big.parentNode.removeChild(big);
+    /* 전역 CSS(img{pointer-events:none}) 때문에 그림(#pdfPrev) 자체는 클릭을 받지 않고
+       감싸는 판(#pdfPrevBox)이 클릭을 받습니다 — 판과 글자(#pdfCap) 둘 다 크게 보기를 엽니다. */
+    var prevBox = document.getElementById('pdfPrevBox');
+    if (prevBox) {
+      prevBox.addEventListener('click', function () { openBigPreview(res.preview); });
+      prevBox.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openBigPreview(res.preview); }
       });
-      document.body.appendChild(big);
+    }
+    var prev = document.getElementById('pdfPrev');
+    if (prev) prev.addEventListener('click', function () { openBigPreview(res.preview); });
+    var cap = document.getElementById('pdfCap');
+    if (cap) {
+      cap.addEventListener('click', function () { openBigPreview(res.preview); });
+      cap.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openBigPreview(res.preview); }
+      });
+    }
+  }
+  /* 미리보기 크게 보기 — 이미지(#pdfPrev)와 안내 글자(#pdfCap) 어느 쪽을 눌러도 같은 모달(#pdfBig)이 열리고,
+     모달을 누르면 닫힙니다. */
+  function openBigPreview(src) {
+    var old = document.getElementById('pdfBig');
+    if (old && old.parentNode) old.parentNode.removeChild(old);
+    var big = document.createElement('div');
+    big.id = 'pdfBig';
+    big.className = 'pdf-big';
+    big.setAttribute('role', 'button');
+    big.setAttribute('aria-label', '크게 보기 닫기');
+    big.innerHTML = '<img src="' + src + '" alt="연습지 크게 보기">';
+    big.addEventListener('click', function () {
+      if (big.parentNode) big.parentNode.removeChild(big);
     });
+    document.body.appendChild(big);
+    return big;
   }
   /* 준비된 PDF를 인쇄·저장·공유합니다 — 반드시 '새 클릭' 안에서 불러야 iOS가 공유 시트를 엽니다 */
   function shareSheetPdf() {
