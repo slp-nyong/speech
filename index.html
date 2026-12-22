@@ -885,7 +885,12 @@ body.drawer-open{overflow:hidden}
      Safari 자체 URL/날짜 꼬리말은 종이 위 285~290mm에 찍힙니다. 12/20의 목표 234mm는 가용 높이보다
      약 36mm 낮아 꼬리말 아래로 종이 50mm가 비었습니다("하단 여백이 너무 많아").
      → JS 목표 PJ_PAGE 258mm(내용 끝 ≈ 268~270mm · 인쇄 가능 영역 아래 끝 284.3mm에서 14mm+, 분절 경계 ≈284mm에서 8.8mm 여유),
-       1행 카드도 고정 128mm 대신 같은 공식으로 채워 꼬리말 높이를 맞춤. PC 판(190×274)은 그대로. */
+       1행 카드도 고정 128mm 대신 같은 공식으로 채워 꼬리말 높이를 맞춤. PC 판(190×274)은 그대로.
+   · 2026-12-22b 상·하단 여백 대칭("대칭으로 부탁해") — 258mm 판에서는 종이 위 → 로고 위 끝이 12.2~12.6mm,
+     꼬리말 글자 끝 → 종이 아래 끝이 28.2~28.4mm로 위가 16mm쯤 좁았습니다.
+     → iOS 인쇄 연습지에 위쪽 패딩 --pj-pad-top:14.9mm(전 2mm, +12.9mm)를 주어 내용 전체를 아래로 내리고,
+       목표 PJ_PAGE는 260mm로 조정. 상단 ≈26mm · 하단 ≈26mm로 대칭, 최악 케이스 끝 ≈272mm
+       (2페이지 경계 284.3mm에서 12mm 여유). PC 판은 --pj-pad-top:2mm 그대로라 무변화. */
 @page{size:A4 portrait;margin:10mm}
 @media print{
   html,body{background:#fff !important;margin:0 !important;padding:0 !important;width:100% !important}
@@ -894,13 +899,14 @@ body.drawer-open{overflow:hidden}
     width:100%;margin:0;padding:0}
   #printArea .sheet{
     /* 기본 = iOS 컴팩트 값. 아래 @supports not(…)에서 PC 값을 덮어씁니다 */
+    --pj-pad-top:14.9mm;   /* 연습지 위쪽 패딩 — 상·하단 여백 대칭(≈26mm)용. JS PJ_PAD_TOP 과 같은 값 */
     --pj-w:180mm;--pj-sheet-h:auto;--pj-sheet-overflow:visible;--pj-gap:3.2mm;--pj-tip-pad:2.2mm;
     --pj-body-gap:2.8mm;--pj-body-pad:1.2mm;
     --pj-body-flex:0 0 auto;--pj-grid-flex:0 0 auto;--pj-grid-height:auto;--pj-board-flex:0 0 auto;
     --pj-foot-margin:0;--pj-foot-pad:2mm;
     display:flex !important;position:static !important;flex:0 0 auto;
     width:var(--pj-w);max-width:var(--pj-w);height:var(--pj-sheet-h);min-height:0;max-height:none;overflow:var(--pj-sheet-overflow);
-    margin:0 auto !important;padding:2mm;
+    margin:0 auto !important;padding:var(--pj-pad-top) 2mm 2mm;
     border:0;border-radius:0;box-shadow:none;filter:none;
     gap:var(--pj-gap);
     page-break-after:avoid;break-after:avoid;
@@ -913,6 +919,7 @@ body.drawer-open{overflow:hidden}
   @media (hover: hover) and (pointer: fine){
   @supports not (-webkit-touch-callout: none){
     #printArea .sheet{
+      --pj-pad-top:2mm;
       --pj-w:190mm;--pj-sheet-h:274mm;--pj-sheet-overflow:hidden;--pj-gap:4.5mm;--pj-tip-pad:2.6mm;
       --pj-body-gap:3.4mm;--pj-body-pad:0mm;
       --pj-body-flex:1 1 0;--pj-grid-flex:1 1 0;--pj-grid-height:0;--pj-board-flex:0 1 auto;
@@ -928,13 +935,14 @@ body.drawer-open{overflow:hidden}
   }
   #printArea .sh-tip{padding:var(--pj-tip-pad) 3.4mm}
   /* 인쇄 계산용 값 — JS(markPrintSheet)가 줄 높이 --pj-row(mm)를 계산해 그리드에 바로 넣습니다.
-     컴팩트(iOS): 연습지 위 → 내용 끝 PJ_PAGE(258mm) 안에서 머리(--pj-top)와 그리드 아래 꼬리말 자리(--pj-foot·--pj-bbelow)를 뺍니다. */
-  #printArea .sheet{--pj-top:60.5mm;--pj-btop:64.0mm;--pj-foot:14.4mm;--pj-bbelow:48mm}
-  #printArea .sheet[data-re="1"]{--pj-top:68.5mm;--pj-btop:72.0mm}
-  #printArea .sheet[data-tip="2"]{--pj-top:65.2mm;--pj-btop:68.7mm}
-  #printArea .sheet[data-tip="3"]{--pj-top:69.9mm;--pj-btop:73.4mm}
-  #printArea .sheet[data-tip="2"][data-re="1"]{--pj-top:73.2mm;--pj-btop:76.7mm}
-  #printArea .sheet[data-tip="3"][data-re="1"]{--pj-top:77.9mm;--pj-btop:81.4mm}
+     컴팩트(iOS): 연습지 위 → 내용 끝 PJ_PAGE(260mm) 안에서 머리(--pj-top)와 그리드 아래 꼬리말 자리(--pj-foot·--pj-bbelow)를 뺍니다.
+     --pj-top 값에는 위쪽 패딩 --pj-pad-top(14.9mm)이 포함돼 있습니다(위쪽 패딩 2mm 기준 60.5 + 12.9). */
+  #printArea .sheet{--pj-top:73.4mm;--pj-btop:76.9mm;--pj-foot:14.4mm;--pj-bbelow:48mm}
+  #printArea .sheet[data-re="1"]{--pj-top:81.4mm;--pj-btop:84.9mm}
+  #printArea .sheet[data-tip="2"]{--pj-top:78.1mm;--pj-btop:81.6mm}
+  #printArea .sheet[data-tip="3"]{--pj-top:82.8mm;--pj-btop:86.3mm}
+  #printArea .sheet[data-tip="2"][data-re="1"]{--pj-top:86.1mm;--pj-btop:89.6mm}
+  #printArea .sheet[data-tip="3"][data-re="1"]{--pj-top:90.8mm;--pj-btop:94.3mm}
   /* 인쇄에서는 카드·쓰기·놀이판 판을 flex로 늘리지 않고 JS가 넣은 줄 높이(mm) 그대로 둡니다(iOS).
      PC(@supports not)에서는 --pj-body-flex·--pj-grid-flex와 그리드 줄 규칙이 바뀌어 남는 높이를 flex로 채웁니다. */
   #printArea .sh-body{flex:var(--pj-body-flex) !important;min-height:0 !important;gap:var(--pj-body-gap) !important;padding-bottom:var(--pj-body-pad)}
@@ -5182,10 +5190,19 @@ var NYONG_CHAR = {
        (284.3mm)에서 14mm+ 위, 페이지가 둘로 갈리는 경계(≈284mm)에서 약 8.8mm 여유.
        1행 카드도 고정 128mm 대신 같은 목표 공식으로 채워 모든 양식의 꼬리말 높이를 맞춥니다.
        PC(@supports not)는 이 값을 쓰지 않고 190×274mm 판에서 남는 높이를 flex로 채웁니다. */
-  var PJ_PAGE = 258;         /* 연습지 위 → 내용 끝(꼬리말 아래 패딩까지) 목표(mm) — A4 실측 가용(≈259mm CSS)에 8mm+ 여유 */
+  /* 2026-12-22b 상·하단 여백 대칭("대칭으로 부탁해") — 258mm 판의 실측 여백은 상단 12.2~12.6mm(종이 위 →
+     로고 위 끝) · 하단 28.2~28.4mm(꼬리말 글자 끝 → 종이 아래 끝)로 위가 16mm가량 좁았습니다.
+     · 연습지 위쪽 패딩을 2mm → 14.9mm(PJ_PAD_TOP)로 늘려 내용 전체를 종이 아래로 13.5mm 내리고,
+       목표 PJ_PAGE는 258 → 260mm로 조정합니다(위쪽 패딩이 늘어난 만큼 줄 높이 계산의 top도 함께 내려감).
+     · 결과(사진 보정 조건): 상단 ≈26mm · 하단 ≈26mm 대칭, 최악 케이스 내용 끝은 272mm 안팎으로
+       2페이지 경계(284.3mm)에서 12mm 여유. 9단어 카드 한 줄은 58.4 → 54.7mm 안팎.
+     · JSON/CSS --pj-pad-top 과 PJ_PAD_TOP 은 같은 값이어야 합니다. PC 판은 CSS에서 --pj-pad-top:2mm 로
+       되돌리고 PJ 값을 쓰지 않으므로 바뀌지 않습니다. */
+  var PJ_PAGE = 260;         /* 연습지 위 → 내용 끝(꼬리말 아래 패딩까지) 목표(mm) — 대칭 보정(상단 여백 +12.9mm) 반영 */
   var PJ_FOOT = 14.4;        /* 그리드 아래 예약(mm) — 본문 아래 1.2 + 간격 3.2 + 꼬리말 8 + 아래 패딩 2 */
   var PJ_BELOW = 48;         /* 놀이판 아래 보조 상자(규칙·칭찬·주사위·안내)+꼬리말+아래 패딩 예약(mm) — 실측 47.1 + 여유 0.9 */
-  var PJ_TOP_BASE = 60.5;    /* 연습지 위 → 그리드 위 — 실제 레이아웃 54.0 + 머리 부분 차이 여유 6.5 */
+  var PJ_PAD_TOP = 14.9;     /* CSS --pj-pad-top(mm) — iOS 인쇄 연습지 위쪽 패딩. 2mm였던 기준에서 늘어난 만큼 top 을 내립니다 */
+  var PJ_TOP_BASE = 60.5 + (PJ_PAD_TOP - 2);   /* 연습지 위 → 그리드 위 — 위쪽 패딩 2mm 기준 60.5 + 늘어난 패딩(12.9) = 73.4 */
   var PJ_RE = 8.0, PJ_TIP2 = 4.7, PJ_TIP3 = 9.4;   /* ‘다시 연습’ 배지 / 선생님 한마디 2·3줄일 때 더 내려가는 값(mm) */
   function pjTop(hasRe, tip) {
     return PJ_TOP_BASE + (hasRe ? PJ_RE : 0) + (tip >= 3 ? PJ_TIP3 : (tip === 2 ? PJ_TIP2 : 0));
