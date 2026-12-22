@@ -872,17 +872,20 @@ body.drawer-open{overflow:hidden}
    · 예전: @page 여백 0 + 연습지 210mm. 프린터가 종이 끝까지 인쇄하지 못하면 크롬 인쇄 미리보기가
      ‘용지에 맞추기’로 0.94쯤 줄이면서 왼쪽 위에 붙여, 활동지가 왼쪽으로 치우치고 오른쪽 여백만 넓게 남았습니다(은영 님 PC 인쇄 미리보기 확인).
    · 2026-12-17~18: 아이패드 Safari AirPrint 여백에 맞추느라 연습지 높이를 276→258→250→274→266→262→250mm로 오갔습니다.
-   · 2026-12-20 최종 — 인쇄 모드를 두 가지로 나눕니다.
-     ① iOS(아이폰·아이패드 사파리·홈 화면 앱) = 컴팩트 인쇄(기본값).
-        2026-12-20 실제 아이패드 인쇄 사진(camera-c7bb…)을 재어 보니, 아이패드 사파리는 종이(US Letter 279.4mm)의
-        위 여백 10mm 말고 아래에도 약 27mm를 남겨 실제로 쓸 수 있는 높이가 연습지 위에서 약 242mm였습니다(A4 종이에서는 약 260mm).
-        그런데 연습지는 250mm 고정 상자였고 꼬리말은 margin-top:auto로 그 상자 바닥(238~250mm)까지 밀려 있어,
-        242mm 경계에서 꼬리말 상자가 잘려 점선은 1페이지, 글자는 2페이지로 찢어졌습니다.
-        → 연습지 높이 auto(고정 상자 없음), 꼬리말은 margin-top:0으로 카드 바로 아래(약 4mm)에 붙이고 break-inside:avoid,
-          머리 부분 간격을 살짝 줄여 내용 전체가 연습지 위에서 234mm 안에 끝나게 합니다(8mm 이상 여유).
+   · 2026-12-20 1차 — 인쇄 모드를 두 가지로 나눕니다.
+     ① iOS(아이폰·아이패드 사파리·홈 화면 앱) = 컴팩트 인쇄(기본값): 연습지 높이 auto(고정 상자 없음),
+        꼬리말은 margin-top:0으로 카드 바로 아래 · break-inside:avoid, 머리 부분 간격을 살짝 줄임.
+        (12/20에 화면 사진을 잘못 재어 'US Letter · 가용 242mm'로 알고 목표를 234mm로 잡았습니다.)
      ② PC(마우스가 있는 데스크톱 크롬·엣지·파이어폭스) = 2026-12-18 “딱 좋아!”였던 190×274mm 판
         (A4 @page 10mm를 가득 채우고 카드 판이 남는 높이를 flex로 채웁니다).
-        터치 기기(아이패드·아이폰·안드로이드)는 hover:none·pointer:coarse라서 이 판을 쓰지 않고 ①로 남습니다. */
+        터치 기기(아이패드·아이폰·안드로이드)는 hover:none·pointer:coarse라서 이 판을 쓰지 않고 ①로 남습니다.
+   · 2026-12-22 최종 보정 — 실제 종이 인쇄 사진(IMG_5356)을 정방향으로 재 보니 종이는 A4(210×297mm)였습니다.
+     아이패드 Safari AirPrint는 A4의 0.5인치(12.7mm) 여백 안에 인쇄하고 내용을 폭 184.6mm(=210−2×12.7)로
+     1.049배 확대해 내보냅니다. 종이 위 → 아래 실제 가용 높이 ≈ 271.6mm(연습지 CSS mm ×1.049),
+     Safari 자체 URL/날짜 꼬리말은 종이 위 285~290mm에 찍힙니다. 12/20의 목표 234mm는 가용 높이보다
+     약 36mm 낮아 꼬리말 아래로 종이 50mm가 비었습니다("하단 여백이 너무 많아").
+     → JS 목표 PJ_PAGE 258mm(내용 끝 ≈ 268~270mm · 인쇄 가능 영역 아래 끝 284.3mm에서 14mm+, 분절 경계 ≈284mm에서 8.8mm 여유),
+       1행 카드도 고정 128mm 대신 같은 공식으로 채워 꼬리말 높이를 맞춤. PC 판(190×274)은 그대로. */
 @page{size:A4 portrait;margin:10mm}
 @media print{
   html,body{background:#fff !important;margin:0 !important;padding:0 !important;width:100% !important}
@@ -925,7 +928,7 @@ body.drawer-open{overflow:hidden}
   }
   #printArea .sh-tip{padding:var(--pj-tip-pad) 3.4mm}
   /* 인쇄 계산용 값 — JS(markPrintSheet)가 줄 높이 --pj-row(mm)를 계산해 그리드에 바로 넣습니다.
-     컴팩트(iOS): 연습지 위 → 내용 끝 234mm 안에서 머리(--pj-top)와 그리드 아래 꼬리말 자리(--pj-foot·--pj-bbelow)를 뺍니다. */
+     컴팩트(iOS): 연습지 위 → 내용 끝 PJ_PAGE(258mm) 안에서 머리(--pj-top)와 그리드 아래 꼬리말 자리(--pj-foot·--pj-bbelow)를 뺍니다. */
   #printArea .sheet{--pj-top:60.5mm;--pj-btop:64.0mm;--pj-foot:14.4mm;--pj-bbelow:48mm}
   #printArea .sheet[data-re="1"]{--pj-top:68.5mm;--pj-btop:72.0mm}
   #printArea .sheet[data-tip="2"]{--pj-top:65.2mm;--pj-btop:68.7mm}
@@ -5167,18 +5170,22 @@ var NYONG_CHAR = {
      아이패드 Safari AirPrint 인쇄에서는 flex ‘남는 높이만큼 줄어들기’가 동작하지 않아(실기기 사진),
      인쇄에서는 카드·쓰기·놀이판 줄 높이를 mm 계산식으로 못 박습니다. 그 식에 필요한
      줄 수(--pj-rows)·다시 연습 배지(data-re)·선생님 한마디 줄 수(data-tip)를 여기서 정합니다. */
-  /* 인쇄 줄 높이(mm) 계산값 — 2026-12-20 최종(iOS 컴팩트 인쇄).
-     · 아이패드 Safari AirPrint는 종이(US Letter 279.4mm) 위 여백 10mm 말고 아래에도 약 27mm를 남겨
-       실제로 쓸 수 있는 높이가 연습지 위에서 약 242mm뿐입니다(A4 종이에서는 약 260mm).
-       2026-12-20 실기기 인쇄 사진(camera-c7bb…)에서 꼬리말 글자가 2페이지로 찢어진 것은 연습지가
-       250mm 고정 상자로 꽉 차서 그 경계에 걸렸기 때문입니다.
-     · 그래서 iOS 인쇄(CSS 기본값)는 내용 전체가 연습지 위에서 234mm 안에 끝나도록 줄 높이를 계산합니다
-       (꼬리말은 margin-top:0으로 카드 바로 아래 · 연습지 높이 auto · 머리 부분 간격도 조금 좁힘).
+  /* 인쇄 줄 높이(mm) 계산값 — 2026-12-22 수정(iOS 컴팩트 인쇄 · 실제 종이 A4 실측).
+     · 2026-12-22 실제 종이 사진(IMG_5356)을 정방향으로 돌려 재어 보니 종이는 A4(210×297mm)였습니다.
+       아이패드 Safari AirPrint는 A4의 0.5인치(12.7mm) 기본 여백 안에 인쇄하고, 내용 폭을 184.6mm
+       (= 210 − 2×12.7)로 1.049배 확대해 내보냅니다. 종이 위 → 아래 실제 가용 높이는 약 271.6mm
+       (연습지 CSS mm × 1.049), Safari 자체 URL/날짜 꼬리말은 종이 위에서 285~290mm에 찍힙니다.
+       (12/20 메모의 'US Letter 279.4mm · 아래 여백 27mm · 가용 242mm'는 아이패드 화면 사진을 잘못 잰 값이었습니다.)
+     · 2026-12-20에 연습지를 height:auto로 바꾸고 목표를 234mm로 잡아 한 장에 들어갔지만, 그 목표가
+       실제 가용 높이보다 약 36mm 낮아 꼬리말 아래로 종이 50mm가 비었습니다("하단 여백이 너무 많아").
+     · 그래서 목표를 PJ_PAGE = 258mm로 올립니다 — 실제 내용 끝 ≈ 268~270mm로 인쇄 가능 영역 아래 끝
+       (284.3mm)에서 14mm+ 위, 페이지가 둘로 갈리는 경계(≈284mm)에서 약 8.8mm 여유.
+       1행 카드도 고정 128mm 대신 같은 목표 공식으로 채워 모든 양식의 꼬리말 높이를 맞춥니다.
        PC(@supports not)는 이 값을 쓰지 않고 190×274mm 판에서 남는 높이를 flex로 채웁니다. */
-  var PJ_PAGE = 234;         /* 연습지 위 → 내용 끝(꼬리말 아래 패딩까지) 목표(mm) — 아이패드 가용 242mm에 8mm 여유 */
+  var PJ_PAGE = 258;         /* 연습지 위 → 내용 끝(꼬리말 아래 패딩까지) 목표(mm) — A4 실측 가용(≈259mm CSS)에 8mm+ 여유 */
   var PJ_FOOT = 14.4;        /* 그리드 아래 예약(mm) — 본문 아래 1.2 + 간격 3.2 + 꼬리말 8 + 아래 패딩 2 */
   var PJ_BELOW = 48;         /* 놀이판 아래 보조 상자(규칙·칭찬·주사위·안내)+꼬리말+아래 패딩 예약(mm) — 실측 47.1 + 여유 0.9 */
-  var PJ_TOP_BASE = 60.5;    /* 연습지 위 → 그리드 위 — 아이패드 실기기 측정 59.7 + 여유 0.8 */
+  var PJ_TOP_BASE = 60.5;    /* 연습지 위 → 그리드 위 — 실제 레이아웃 54.0 + 머리 부분 차이 여유 6.5 */
   var PJ_RE = 8.0, PJ_TIP2 = 4.7, PJ_TIP3 = 9.4;   /* ‘다시 연습’ 배지 / 선생님 한마디 2·3줄일 때 더 내려가는 값(mm) */
   function pjTop(hasRe, tip) {
     return PJ_TOP_BASE + (hasRe ? PJ_RE : 0) + (tip >= 3 ? PJ_TIP3 : (tip === 2 ? PJ_TIP2 : 0));
@@ -5196,7 +5203,7 @@ var NYONG_CHAR = {
       var n = grid.querySelectorAll('.rcard').length;
       var cols = parseInt(grid.style.getPropertyValue('--cols'), 10) || 3;
       var rows = Math.max(1, Math.ceil(n / cols));
-      var rh = rows === 1 ? 128 : (PJ_PAGE - PJ_FOOT - top - (rows - 1) * 4) / rows;
+      var rh = (PJ_PAGE - PJ_FOOT - top - (rows - 1) * 4) / rows;   /* 1행(1~2단어)도 같은 목표로 채웁니다(예전 고정 128mm) */
       grid.style.setProperty('--pj-rows', String(rows));
       grid.style.setProperty('--pj-row', rh.toFixed(2) + 'mm');
       grid.setAttribute('data-pj-rows', String(rows));
