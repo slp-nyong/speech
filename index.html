@@ -1370,13 +1370,13 @@ body.drawer-open{overflow:hidden}
   #printArea .sheet{
     /* 기본 = iOS 컴팩트 값. 아래 @supports not(…)에서 PC 값을 덮어씁니다 */
     --pj-pad-top:9mm;   /* 연습지 위쪽 패딩 — 22c(14.9→9mm, −5.9mm). JS PJ_PAD_TOP 과 같은 값 */
-    --pj-w:180mm;--pj-sheet-h:auto;--pj-sheet-overflow:visible;--pj-gap:3.2mm;--pj-tip-pad:2.2mm;
+    --pj-w:172mm;--pj-pad-x:3mm;--pj-sheet-h:auto;--pj-sheet-overflow:visible;--pj-gap:3.2mm;--pj-tip-pad:2.2mm;
     --pj-body-gap:2.8mm;--pj-body-pad:1.2mm;
     --pj-body-flex:0 0 auto;--pj-grid-flex:0 0 auto;--pj-grid-height:auto;--pj-board-flex:0 0 auto;
     --pj-foot-margin:0;--pj-foot-pad:2mm;
     display:flex !important;position:static !important;flex:0 0 auto;
     width:var(--pj-w);max-width:var(--pj-w);height:var(--pj-sheet-h);min-height:0;max-height:none;overflow:var(--pj-sheet-overflow);
-    margin:0 auto !important;padding:var(--pj-pad-top) 2mm 2mm;
+    margin:0 auto !important;padding:var(--pj-pad-top) var(--pj-pad-x) 2mm;
     border:0;border-radius:0;box-shadow:none;filter:none;
     gap:var(--pj-gap);
     page-break-after:avoid;break-after:avoid;
@@ -1390,7 +1390,7 @@ body.drawer-open{overflow:hidden}
   @supports not (-webkit-touch-callout: none){
     #printArea .sheet{
       --pj-pad-top:2mm;
-      --pj-w:190mm;--pj-sheet-h:274mm;--pj-sheet-overflow:hidden;--pj-gap:4.5mm;--pj-tip-pad:2.6mm;
+      --pj-w:190mm;--pj-pad-x:2mm;--pj-sheet-h:274mm;--pj-sheet-overflow:hidden;--pj-gap:4.5mm;--pj-tip-pad:2.6mm;
       --pj-body-gap:3.4mm;--pj-body-pad:0mm;
       --pj-body-flex:1 1 0;--pj-grid-flex:1 1 0;--pj-grid-height:0;--pj-board-flex:0 1 auto;
       --pj-foot-margin:auto;--pj-foot-pad:2.4mm;
@@ -1430,6 +1430,18 @@ body.drawer-open{overflow:hidden}
   #printArea .mz-body{gap:2.2mm !important;padding-bottom:0 !important}
   #printArea .mz-stage{flex:0 0 auto !important;height:var(--mz-h, 140mm) !important;min-height:0 !important}
   #printArea .mz-wrap{max-width:100% !important;max-height:100% !important;min-height:0 !important}
+  /* 🌀 미로 인쇄(2026-12-24 긴급 수정) — 아래 두 상자(.mz-bottom)는 인쇄에서 CSS Grid를 쓰지 않고 flex 한 줄로 둡니다.
+     실제 아이패드 사파리 인쇄에서 flex 열 안의 grid 상자가 꼬리말을 덮고 2페이지로 뻗었습니다(실기기 사진).
+     높이는 내용대로(auto), 상자 통째로 같은 페이지에 남기고, 꼬리말은 글자를 살짝 줄여 172mm 폭에서도 한 줄에 들어가게 합니다. */
+  #printArea .mz-bottom{display:flex !important;flex-direction:row !important;align-items:stretch !important;gap:2.6mm !important;
+    flex:0 0 auto !important;height:auto !important;min-height:0 !important;max-height:none !important;overflow:visible !important;
+    break-inside:avoid !important;page-break-inside:avoid !important}
+  #printArea .mz-bottom > .mz-box{flex:1 1 0 !important;min-width:0 !important;height:auto !important;max-height:none !important;
+    overflow:visible !important;break-inside:avoid !important;page-break-inside:avoid !important}
+  #printArea .mz-bottom > .mz-box:first-child{flex:1.35 1 0 !important}
+  #printArea .mz-body > .mz-sechead,#printArea .mz-body > .instruction{flex:0 0 auto !important}
+  #printArea .sheet.maze .sh-foot{font-size:7.2pt !important;gap:3mm !important}
+  #printArea .sheet.maze .sh-tip{font-size:8.9pt !important}
   /* 💡 정답 길 보기는 화면 전용 — 인쇄 미리보기·출력물에는 어떤 경우에도 나오지 않습니다 */
   #printArea .mz-ans{display:none !important}
   #printArea .bcell{min-height:0 !important}
@@ -6464,6 +6476,12 @@ var NYONG_CHAR = {
   var PJ_FOOT = 14.4;        /* 그리드 아래 예약(mm) — 본문 아래 1.2 + 간격 3.2 + 꼬리말 8 + 아래 패딩 2 */
   var PJ_BELOW = 48;         /* 놀이판 아래 보조 상자(규칙·칭찬·주사위·안내)+꼬리말+아래 패딩 예약(mm) — 실측 47.1 + 여유 0.9 */
   var PJ_PAD_TOP = 9;        /* CSS --pj-pad-top(mm) — iOS 인쇄 연습지 위쪽 패딩(22b 14.9 → 9, −5.9mm) */
+  /* 🌀 미로 컴팩트 인쇄 전체 높이 예산(mm) — 2026-12-24: 인쇄 연습지 폭 172mm·안쪽 166mm·예산 236mm.
+     실기기 인쇄 사진에서 절단선(종이 위 ≈269mm ≈ CSS 247mm)을 넘어 아래 상자·꼬리말이 2페이지로 갈렸습니다.
+     top(pjTop)이 실제보다 6mm가량 크게 잡혀 있어 실제 내용 끝은 ≈228mm(종이 위 ≈250mm)에서 끝나
+     절단선보다 15mm+ 위. 아래 상자 높이는 인쇄 폭에서 잰 실제 mm(mazeBottomPrintMM)를 씁니다. */
+  var MZ_PAGE = 236;
+  var MZ_INNER_MM = 166;     /* 컴팩트 인쇄 연습지 안쪽 폭(172 − 2×3) */
   var PJ_TOP_BASE = 60.5 + (PJ_PAD_TOP - 2);   /* 연습지 위 → 그리드 위 — 위쪽 패딩 2mm 기준 60.5 + (9−2) = 67.5 */
   var PJ_RE = 8.0, PJ_TIP2 = 4.7, PJ_TIP3 = 9.4;   /* ‘다시 연습’ 배지 / 선생님 한마디 2·3줄일 때 더 내려가는 값(mm) */
   function pjTop(hasRe, tip) {
@@ -6508,13 +6526,16 @@ var NYONG_CHAR = {
     }
     var mz = ps.querySelector('.mz-stage');
     if (mz) {
-      /* 🌀 미로 — 컴팩트 인쇄(iOS)에서 미로 판에 줄 높이(mm). 목표 끝(PJ_PAGE) 안에
-         아래 두 상자와 꼬리말까지 들어가도록 남는 높이를 계산합니다. */
-      var mb = screenSheet ? screenSheet.querySelector('.mz-bottom') : null;
-      var mbMM = mb && mb.offsetHeight ? (mb.offsetHeight * 25.4 / 96) : 24;
-      var hM = Math.max(80, PJ_PAGE - top - PJ_FOOT - mbMM - 6.5);
+      /* 🌀 미로 — 컴팩트 인쇄(iOS)에서 미로 판 높이(mm).
+         2026-12-24 긴급 수정: 아래 두 상자 높이를 화면 미리보기(210mm 폭)가 아니라 인쇄 폭(안쪽 166mm)에서
+         실제로 재고(mazeBottomPrintMM), 전체 예산 MZ_PAGE(236mm) 안에서 판 높이를 정합니다.
+         판 아래: 간격 2.2 + 상자 mbMM + 시트 간격 3.2 + 꼬리말 한 줄 6.6 + 아래 패딩 2 + 여유 1.5. */
+      var mbMM = mazeBottomPrintMM(ps);
+      var tailMM = 2.2 + mbMM + 3.2 + 6.6 + 2 + 1.5;
+      var hM = Math.max(70, MZ_PAGE - top - tailMM);
       mz.style.setProperty('--mz-h', hM.toFixed(1) + 'mm');
       ps.setAttribute('data-mz-h', hM.toFixed(1));
+      ps.setAttribute('data-mb-h', mbMM.toFixed(1));
       fitPrintMazeBoard(ps);
     }
   }
@@ -6524,6 +6545,32 @@ var NYONG_CHAR = {
      · 컴팩트(iOS 사파리·아이패드·아이폰): .mz-stage 높이 --mz-h 안에 비율을 지켜 꽉 차게
      · PC: 190×274mm 판 안쪽 폭 186mm(화면 판과 같은 글줄 폭), 미로 판 높이는 화면 판이 차지하던 높이에서
        297→274mm 차이 7mm만 빼서 계산(여유 1.5mm) */
+  /* 인쇄 폭에서 아래 두 상자(.mz-bottom)의 높이(mm)를 실제로 잽니다.
+     인쇄 영역(#printArea)은 화면에서 display:none 이라 잴 수 없고, 화면 미리보기 연습지는 폭이 달라(210mm)
+     인쇄(172mm)에서 글자가 더 줄바꿈됩니다. 그래서 인쇄와 같은 폭·flex 배치의 복사본을 화면 밖에 잠깐 만들어 잽니다. */
+  function mazeBottomPrintMM(ps) {
+    try {
+      var mb = ps ? ps.querySelector('.mz-bottom') : null;
+      if (!mb) return 26;
+      var innerMM = mazePcPrintMode() ? 186 : MZ_INNER_MM;
+      var wrap = document.createElement('div');
+      wrap.style.cssText = 'position:absolute;left:-99999px;top:0;visibility:hidden;pointer-events:none;box-sizing:border-box;width:' +
+        innerMM + 'mm;display:flex;flex-direction:row;align-items:stretch;gap:2.6mm';
+      var clone = mb.cloneNode(true);
+      clone.style.cssText = 'display:flex;flex-direction:row;align-items:stretch;gap:2.6mm;flex:0 0 auto;height:auto;min-width:0;width:100%';
+      Array.prototype.forEach.call(clone.children, function (box, i) {
+        box.style.flex = (i === 0 ? '1.35' : '1') + ' 1 0';
+        box.style.minWidth = '0';
+        box.style.height = 'auto';
+      });
+      wrap.appendChild(clone);
+      document.body.appendChild(wrap);
+      var px = clone.offsetHeight || wrap.offsetHeight || 0;
+      document.body.removeChild(wrap);
+      if (!(px > 0)) return 26;
+      return Math.max(16, Math.min(64, px * 25.4 / 96));
+    } catch (e) { return 26; }
+  }
   function mazePcPrintMode() {
     try {
       if (!(window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches)) return false;
@@ -6549,7 +6596,7 @@ var NYONG_CHAR = {
       availH = Math.max(90, scrMm - 7 - 1.5);
     } else {
       var hM = parseFloat(ps.getAttribute('data-mz-h')) || 140;
-      availW = 175.5;
+      availW = MZ_INNER_MM - 0.5;   /* 연습지 안쪽 166mm — 좌우 잘림 없이 꼭 들어가게 */
       availH = Math.max(60, hM - 0.5);
     }
     var wmm = Math.min(availW, availH * ar);
@@ -6579,7 +6626,7 @@ var NYONG_CHAR = {
       /* 화면 미리보기 연습지는 transform으로 축소돼 있어 getBoundingClientRect는 축소된 값입니다.
          라벨 폭은 offsetWidth(축소 전 px)로 잽니다. */
       var labelPx = label ? label.offsetWidth : 0;
-      var avail = Math.max(60, (176 - 1.2 - 6.8 - 2.4) * mm - labelPx);
+      var avail = Math.max(60, (MZ_INNER_MM - 1.2 - 6.8 - 2.4) * mm - labelPx);
       /* 한글은 낱말 단위로 줄이 바뀌어 글자 폭 합계보다 줄이 더 늘어납니다(120자 3줄 실측).
          줄 수를 넉넉하게(가용 폭의 85% 기준) 잡아 남는 높이가 모자라지 않게 합니다. */
       if (w <= avail * 0.85) return 1;
@@ -11679,19 +11726,24 @@ var NYONG_CHAR = {
   };
   /* 시안 v4 무대 좌표(640×500 비율) — 화면 폭에 맞춰 s = 폭/640 배율로 환산합니다 */
   var FISH_DESIGN = { W: 640, H: 500, waterTop: 150, sandH: 26, boatW: 166, bobberY: 158, boatSpeed: 250 };
+  /* 🎣 물고기 6종 SILHOUETTE (2026-12-24 긴급 수정)
+     · 단어 그림 원(.fish-win)이 몸통 밖으로 튀어나오던 문제: 그림 원은 몸통 가운데에 두고,
+       몸통 실루엣을 원의 중심에 대해 좌우 대칭(타원/원)으로 만들어 좌우 어느 방향으로 헤엄쳐도
+       (SVG만 뒤집힘 · 그림 원은 고정) 원 + 테두리 + 4단위 여유가 100% 몸통 안쪽(진한 외곽선 안)에 있게 했습니다.
+       눈·입은 그림 원과 겹치지 않게 바깥쪽에 둡니다. */
   var FISH_SHAPES = [
-    { key: 'whale', vw: 166, vh: 104, circle: true, win: { l: 56, t: 24, w: 56, h: 56 },
-      svg: '<path d="M18,52 L2,30 L10,52 L2,74 Z" fill="#FF9B5C" stroke="#3A2A21" stroke-width="2.5" stroke-linejoin="round"/><path d="M74,17 Q94,2 108,19 Z" fill="#FF9B5C" stroke="#3A2A21" stroke-width="2.4" stroke-linejoin="round"/><ellipse cx="90" cy="52" rx="70" ry="39" fill="#FFD4AD" stroke="#3A2A21" stroke-width="2.8"/><circle cx="140" cy="40" r="4" fill="#3A2A21"/><path d="M147,57 Q152,62 158,56" fill="none" stroke="#3A2A21" stroke-width="2.3" stroke-linecap="round"/>' },
-    { key: 'angel', vw: 138, vh: 112, circle: true, nativeLeft: true, win: { l: 50, t: 29, w: 54, h: 54 },
-      svg: '<path d="M110,56 L134,34 L126,56 L134,78 Z" fill="#63B3ED" stroke="#3A2A21" stroke-width="2.4" stroke-linejoin="round"/><path d="M40,56 Q62,4 108,36 Q118,56 108,76 Q62,108 40,56 Z" fill="#C4E9FF" stroke="#3A2A21" stroke-width="2.8" stroke-linejoin="round"/><path d="M22,56 L48,40 L48,72 Z" fill="#C4E9FF" stroke="#3A2A21" stroke-width="2.8" stroke-linejoin="round"/><circle cx="42" cy="48" r="3.6" fill="#3A2A21"/><path d="M44,60 Q38,65 31,60" fill="none" stroke="#3A2A21" stroke-width="2.3" stroke-linecap="round"/>' },
-    { key: 'puffer', vw: 120, vh: 98, circle: true, win: { l: 31, t: 22, w: 56, h: 56 },
-      svg: '<path d="M22,49 L4,35 L10,49 L4,63 Z" fill="#F48FB1" stroke="#3A2A21" stroke-width="2.3" stroke-linejoin="round"/><circle cx="63" cy="49" r="41" fill="#FFE0EE" stroke="#3A2A21" stroke-width="2.8"/><path d="M42,20 L52,6 L64,14 Z" fill="#F48FB1" stroke="#3A2A21" stroke-width="2.2" stroke-linejoin="round"/><circle cx="90" cy="40" r="3.6" fill="#3A2A21"/><path d="M93,55 Q98,60 103,54" fill="none" stroke="#3A2A21" stroke-width="2.3" stroke-linecap="round"/>' },
-    { key: 'minnow', vw: 116, vh: 68, circle: true, nativeLeft: true, win: { l: 35, t: 11, w: 46, h: 46 },
-      svg: '<path d="M94,34 L114,18 L107,34 L114,50 Z" fill="#72C26C" stroke="#3A2A21" stroke-width="2.3" stroke-linejoin="round"/><ellipse cx="53" cy="34" rx="45" ry="26" fill="#D5F4D0" stroke="#3A2A21" stroke-width="2.6"/><circle cx="24" cy="29" r="3.2" fill="#3A2A21"/><path d="M26,41 Q20,46 13,41" fill="none" stroke="#3A2A21" stroke-width="2.2" stroke-linecap="round"/>' },
-    { key: 'long', vw: 150, vh: 100, circle: true, win: { l: 59, t: 23, w: 54, h: 54 },
-      svg: '<path d="M16,50 L2,30 L8,50 L2,70 Z" fill="#B794F4" stroke="#3A2A21" stroke-width="2.4" stroke-linejoin="round"/><path d="M64,16 Q82,2 98,18 Z" fill="#B794F4" stroke="#3A2A21" stroke-width="2.2"/><path d="M16,50 Q60,8 118,22 Q146,36 146,50 Q146,64 118,78 Q60,92 16,50 Z" fill="#EAE0FF" stroke="#3A2A21" stroke-width="2.6" stroke-linejoin="round"/><circle cx="128" cy="42" r="3.2" fill="#3A2A21"/><path d="M132,56 Q138,61 144,55" fill="none" stroke="#3A2A21" stroke-width="2.3" stroke-linecap="round"/>' },
-    { key: 'gold', vw: 122, vh: 82, circle: true, nativeLeft: true, win: { l: 34, t: 17, w: 48, h: 48 },
-      svg: '<path d="M98,41 L120,19 L112,41 L120,63 Z" fill="#F6C344" stroke="#3A2A21" stroke-width="2.3" stroke-linejoin="round"/><ellipse cx="57" cy="41" rx="45" ry="31" fill="#FFF3BF" stroke="#3A2A21" stroke-width="2.6"/><circle cx="28" cy="35" r="3.3" fill="#3A2A21"/><path d="M30,47 Q24,52 17,47" fill="none" stroke="#3A2A21" stroke-width="2.2" stroke-linecap="round"/>' }
+    { key: 'whale', vw: 166, vh: 104, circle: true, win: { l: 62, t: 24, w: 56, h: 56 },
+      svg: '<path d="M18,52 L2,30 L10,52 L2,74 Z" fill="#FF9B5C" stroke="#3A2A21" stroke-width="2.5" stroke-linejoin="round"/><path d="M74,15 Q94,0 108,17 Z" fill="#FF9B5C" stroke="#3A2A21" stroke-width="2.4" stroke-linejoin="round"/><ellipse cx="90" cy="52" rx="70" ry="39" fill="#FFD4AD" stroke="#3A2A21" stroke-width="2.8"/><circle cx="140" cy="40" r="4" fill="#3A2A21"/><path d="M147,57 Q152,62 158,56" fill="none" stroke="#3A2A21" stroke-width="2.3" stroke-linecap="round"/>' },
+    { key: 'angel', vw: 144, vh: 116, circle: true, nativeLeft: true, win: { l: 45, t: 31, w: 54, h: 54 },
+      svg: '<path d="M110,58 L136,34 L128,58 L136,82 Z" fill="#63B3ED" stroke="#3A2A21" stroke-width="2.4" stroke-linejoin="round"/><ellipse cx="72" cy="58" rx="46" ry="40" fill="#C4E9FF" stroke="#3A2A21" stroke-width="2.8"/><path d="M56,22 Q72,2 92,20 Z" fill="#63B3ED" stroke="#3A2A21" stroke-width="2.4" stroke-linejoin="round"/><path d="M30,58 L14,50 L22,58 L14,66 Z" fill="#63B3ED" stroke="#3A2A21" stroke-width="2.4" stroke-linejoin="round"/><circle cx="36" cy="50" r="3.6" fill="#3A2A21"/><path d="M40,70 Q36,74 31,70" fill="none" stroke="#3A2A21" stroke-width="2.3" stroke-linecap="round"/>' },
+    { key: 'puffer', vw: 126, vh: 104, circle: true, win: { l: 35, t: 24, w: 56, h: 56 },
+      svg: '<path d="M22,52 L4,37 L10,52 L4,67 Z" fill="#F48FB1" stroke="#3A2A21" stroke-width="2.3" stroke-linejoin="round"/><circle cx="63" cy="52" r="46" fill="#FFE0EE" stroke="#3A2A21" stroke-width="2.8"/><path d="M44,17 L54,3 L65,12 Z" fill="#F48FB1" stroke="#3A2A21" stroke-width="2.2" stroke-linejoin="round"/><circle cx="100" cy="38" r="3.6" fill="#3A2A21"/><path d="M96,64 Q100,68 104,63" fill="none" stroke="#3A2A21" stroke-width="2.3" stroke-linecap="round"/>' },
+    { key: 'minnow', vw: 124, vh: 84, circle: true, nativeLeft: true, win: { l: 34, t: 18, w: 48, h: 48 },
+      svg: '<path d="M102,42 L122,24 L114,42 L122,60 Z" fill="#72C26C" stroke="#3A2A21" stroke-width="2.3" stroke-linejoin="round"/><ellipse cx="58" cy="42" rx="48" ry="36" fill="#D5F4D0" stroke="#3A2A21" stroke-width="2.6"/><circle cx="22" cy="35" r="3.2" fill="#3A2A21"/><path d="M27,48 Q22,53 16,48" fill="none" stroke="#3A2A21" stroke-width="2.2" stroke-linecap="round"/>' },
+    { key: 'long', vw: 150, vh: 100, circle: true, win: { l: 57, t: 23, w: 54, h: 54 },
+      svg: '<path d="M24,50 L2,28 L10,50 L2,72 Z" fill="#B794F4" stroke="#3A2A21" stroke-width="2.4" stroke-linejoin="round"/><path d="M70,15 Q84,0 100,15 Z" fill="#B794F4" stroke="#3A2A21" stroke-width="2.2"/><ellipse cx="84" cy="50" rx="64" ry="36" fill="#EAE0FF" stroke="#3A2A21" stroke-width="2.6"/><circle cx="132" cy="42" r="3.2" fill="#3A2A21"/><path d="M133,57 Q138,61 143,56" fill="none" stroke="#3A2A21" stroke-width="2.3" stroke-linecap="round"/>' },
+    { key: 'gold', vw: 122, vh: 82, circle: true, nativeLeft: true, win: { l: 33, t: 17, w: 48, h: 48 },
+      svg: '<path d="M98,41 L120,19 L112,41 L120,63 Z" fill="#F6C344" stroke="#3A2A21" stroke-width="2.3" stroke-linejoin="round"/><ellipse cx="57" cy="41" rx="45" ry="31" fill="#FFF3BF" stroke="#3A2A21" stroke-width="2.6"/><circle cx="24" cy="34" r="3.2" fill="#3A2A21"/><path d="M28,47 Q23,52 17,47" fill="none" stroke="#3A2A21" stroke-width="2.2" stroke-linecap="round"/>' }
   ];
   var FISH_JUNK_DEF = {
     boot: { em: '🥾', label: '장화 꽝!', name: '낡은 장화', w: 62, h: 52, spd: 26, msg: '앗! 낡은 장화를 낚았어요! 1번 웃고 다시!' },
