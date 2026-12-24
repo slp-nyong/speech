@@ -764,6 +764,10 @@ main{display:flex;flex-direction:column;gap:18px;min-width:0}
   position:relative;width:100%;aspect-ratio:640/500;overflow:hidden;background:#C7E9FF;
   container-type:inline-size;touch-action:none;cursor:ew-resize;
 }
+@media (max-width:760px){
+  /* 📱 폰에서는 물을 조금 더 깊게(640/600) — 큰 물고기 5마리가 겹치지 않고 헤엄칠 자리를 만듭니다 */
+  .fish-pond{aspect-ratio:640/600}
+}
 .fish-sky{position:absolute;left:0;right:0;top:0;height:30%;z-index:1;overflow:hidden;background:linear-gradient(180deg,#C7E9FF 0%,#E7F6FF 78%,#F6FCFF 100%)}
 .fish-cloud{position:absolute;background:#FFF;border-radius:999px;opacity:.94}
 .fish-cloud.c1{left:4%;top:13%;width:11%;height:4.2%}
@@ -780,9 +784,16 @@ main{display:flex;flex-direction:column;gap:18px;min-width:0}
 }
 .fish-sand{position:absolute;left:0;right:0;bottom:0;height:7.6%;background:#E9CF99;border-top:2.5px solid #B59253;z-index:1}
 .fish-seabub{position:absolute;border-radius:50%;border:1.5px solid rgba(255,255,255,.55);background:rgba(255,255,255,.18);z-index:2}
+/* 남은 마리 수 배지 — 연못 위 얇은 바에 두어 보트·낚싯대·찌·바늘과 절대 겹치지 않습니다 */
+.fish-topbar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;background:#FFFDF8;border-bottom:2px solid #E7D6C1}
 .fish-hint{
-  position:absolute;top:4.6%;left:2.4%;right:auto;z-index:6;background:rgba(255,255,255,.92);border:2px solid #236B8E;
-  border-radius:999px;padding:2px 10px;font-size:clamp(9.5px,1.75cqw,12.5px);font-weight:800;color:#195675;white-space:nowrap;
+  display:inline-flex;align-items:center;gap:4px;flex:none;background:#E8F5FC;border:1.8px solid #236B8E;
+  border-radius:999px;padding:2px 11px;font-size:12.5px;font-weight:900;color:#195675;white-space:nowrap;line-height:1.25;
+}
+.fish-topbar-tip{font-size:11.5px;font-weight:800;color:#7C6653;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+@media (max-width:560px){
+  .fish-topbar{padding:5px 8px}
+  .fish-topbar-tip{display:none}
 }
 .fish-boat{position:absolute;left:0;top:0;width:25.9%;height:auto;z-index:3;pointer-events:none;-webkit-user-drag:none;will-change:transform}
 .fish-crest{position:absolute;left:0;top:27.2%;width:100%;height:auto;z-index:5;pointer-events:none;display:block}
@@ -793,20 +804,22 @@ main{display:flex;flex-direction:column;gap:18px;min-width:0}
 .fish-item.left .fish-in{transform:scaleX(-1)}
 .fish-item svg{position:absolute;inset:0;width:100%;height:100%;display:block}
 .fish-win{
-  position:absolute;background:#FFF;border:1.8px solid rgba(58,42,33,.24);
-  display:flex;align-items:center;justify-content:center;overflow:hidden;box-sizing:border-box;padding:7%;
+  position:absolute;background:#FFF;border:1px solid rgba(58,42,33,.26);
+  overflow:hidden;box-sizing:border-box;
 }
-.fish-win img{width:100%;height:100%;object-fit:contain;display:block;-webkit-user-drag:none}
+/* 그림이 흰 창 안을 가득 채웁니다(가장자리 여백 1px만) — flex 축소로 그림이 6~8px까지 작아지던 문제 수정 */
+.fish-win img{position:absolute;left:1px;top:1px;width:calc(100% - 2px);height:calc(100% - 2px);object-fit:contain;display:block;-webkit-user-drag:none;margin:0;padding:0}
 .fish-item.left .fish-win img{transform:scaleX(-1)}
-.fish-win .lc{font-size:clamp(12px,2.6cqw,20px);font-weight:900;color:var(--ink-2);line-height:1}
+.fish-win .lc{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:clamp(12px,2.6cqw,20px);font-weight:900;color:var(--ink-2);line-height:1}
 .fish-junk{
   position:absolute;left:0;top:0;z-index:4;pointer-events:none;box-sizing:border-box;
-  background:rgba(255,255,255,.16);border:2px dashed rgba(255,255,255,.7);border-radius:12px;
-  padding:2px 6px;display:flex;flex-direction:column;align-items:center;justify-content:center;
-  color:#FFF;font-weight:800;font-size:clamp(8.5px,1.65cqw,11.5px);line-height:1.2;white-space:nowrap;
-  text-shadow:0 1px 0 rgba(10,55,80,.35);will-change:transform;
+  width:auto;min-width:58px;height:auto;padding:5px 8px;gap:1px;
+  background:rgba(255,255,255,.2);border:2px dashed rgba(255,255,255,.8);border-radius:12px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  color:#FFF;font-weight:900;font-size:clamp(10px,1.65cqw,11.5px);line-height:1.15;white-space:nowrap;
+  text-shadow:0 1px 0 rgba(10,55,80,.4);will-change:transform;
 }
-.fish-junk .em{display:block;font-size:clamp(18px,3.5cqw,27px);line-height:1.05;text-shadow:none}
+.fish-junk .em{display:block;font-size:clamp(19px,3.3cqw,27px);line-height:1.02;text-shadow:none}
 .fish-float{
   position:absolute;left:50%;top:20%;z-index:8;transform:translate(-50%,-50%);opacity:0;pointer-events:none;
   background:#FFE46B;border:2px solid #3A2A21;border-radius:999px;padding:3px 12px;font-size:clamp(11px,1.9cqw,13.5px);
@@ -822,7 +835,7 @@ main{display:flex;flex-direction:column;gap:18px;min-width:0}
 .fish-steer:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
 .fish-cast-btn{
   flex:1 1 auto;min-width:0;background:#DE6F3E;color:#FFF;border:2.5px solid #3A2A21;border-radius:14px;
-  padding:10px 8px;font-size:clamp(12.5px,3.4vw,16px);font-weight:900;
+  padding:10px 8px;font-size:clamp(13.5px,3.6vw,16.5px);font-weight:900;
   box-shadow:0 3px 0 #3A2A21;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
 .fish-cast-btn:active{transform:translateY(2px);box-shadow:0 1px 0 #3A2A21}
@@ -960,6 +973,53 @@ button.fish-caught-item:hover{border-color:var(--primary);background:#FFFBF4}
   white-space:nowrap;transition:opacity .15s;max-width:94%;overflow:hidden;text-overflow:ellipsis;
 }
 .race-float.show{opacity:1}
+/* 🏁 출발선 · 출발 준비 오버레이 · 일시정지 배지 · 논블로킹 캐치 연출 (2026-12-24) */
+.race-startline{position:absolute;left:0;right:0;height:10px;z-index:4;pointer-events:none;
+  background:repeating-linear-gradient(90deg,#3A2A21 0 12px,#FFF 12px 24px);
+  border-top:2px solid #3A2A21;border-bottom:2px solid #3A2A21;opacity:.92}
+.race-ready{
+  position:absolute;inset:0;z-index:11;display:flex;align-items:center;justify-content:center;
+  padding:10px 12px 78px;
+  background:linear-gradient(180deg,rgba(255,251,244,.9) 0%,rgba(255,251,244,.9) 46%,rgba(255,251,244,0) 64%);
+}
+.race-ready-card{
+  display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;
+  background:linear-gradient(180deg,#FFFDF8,#FFF3E2);border:3px solid var(--ink);border-radius:22px;
+  padding:15px 20px 17px;box-shadow:0 14px 30px -14px rgba(58,42,33,.55);max-width:min(94%,360px);
+  animation:raceReadyIn .28s ease-out;
+}
+@keyframes raceReadyIn{0%{opacity:0;transform:scale(.92)}100%{opacity:1;transform:scale(1)}}
+.race-ready-title{font-size:clamp(18px,3.4vw,23px);font-weight:900;letter-spacing:-.5px;color:var(--ink);line-height:1.25}
+.race-ready-sub{font-size:12.5px;font-weight:900;color:#B44D20;background:#FBE3D3;border:1.8px solid #DE6F3E;border-radius:999px;padding:3px 12px;line-height:1.25;white-space:nowrap}
+.race-ready-hint{font-size:12.5px;font-weight:800;color:var(--ink-2);margin:0;line-height:1.4;word-break:keep-all}
+.race-go-btn{
+  margin-top:5px;background:#E8742F;color:#FFF;border:3px solid #3A2A21;border-radius:16px;
+  padding:10px 26px;font-size:clamp(17px,3.6vw,21px);font-weight:900;letter-spacing:-.3px;
+  box-shadow:0 4px 0 #3A2A21;cursor:pointer;white-space:nowrap;
+}
+.race-go-btn:active{transform:translateY(2px);box-shadow:0 2px 0 #3A2A21}
+.race-paused{
+  position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);z-index:10;pointer-events:none;
+  background:rgba(58,42,33,.84);color:#FFF6E9;border-radius:999px;padding:8px 18px;
+  font-size:clamp(12.5px,2.8vw,14.5px);font-weight:900;white-space:nowrap;
+  box-shadow:0 8px 20px -10px rgba(0,0,0,.5);
+}
+.race-catch-pill{
+  position:absolute;left:50%;top:8px;z-index:9;transform:translate(-50%,-8px);opacity:0;pointer-events:none;
+  background:#FFF7D6;border:2.5px solid #3A2A21;border-radius:999px;padding:3px 14px;
+  font-size:clamp(13px,2.8vw,15px);font-weight:900;color:#3A2A21;white-space:nowrap;
+  box-shadow:0 3px 0 rgba(58,42,33,.25);transition:opacity .3s ease,transform .3s ease;max-width:92%;overflow:hidden;text-overflow:ellipsis;
+}
+.race-catch-pill.show{opacity:1;transform:translate(-50%,0);transition:opacity .14s ease,transform .14s ease}
+.race-pop{
+  position:absolute;left:0;top:0;z-index:9;pointer-events:none;transform:translate(-50%,-50%);
+  display:flex;align-items:center;gap:2px;font-size:23px;font-weight:900;color:#FFF;white-space:nowrap;
+  text-shadow:0 2px 0 #3A2A21,0 0 9px rgba(255,228,107,.95);animation:racePopAnim .68s ease-out forwards;
+}
+.race-pop b{font-size:15px;color:#FFE46B;text-shadow:0 1px 0 #3A2A21}
+@keyframes racePopAnim{0%{opacity:0;transform:translate(-50%,-50%) scale(.5)}25%{opacity:1;transform:translate(-50%,-72%) scale(1.25)}100%{opacity:0;transform:translate(-50%,-140%) scale(1)}}
+.fish-caught-item.pop{border-color:#E7A938;background:#FFF7D6;box-shadow:0 0 0 3px rgba(247,201,72,.45);animation:raceCardPop .55s cubic-bezier(.2,1.3,.4,1)}
+@keyframes raceCardPop{0%{transform:scale(.55)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
 .race-steer{flex:none;display:grid;grid-template-columns:1fr minmax(0,1.15fr) 1fr;gap:8px;align-items:center;padding:8px 12px;background:#FFF;border-top:2.5px solid var(--ink)}
 .race-steer-btn{
   background:#FBE3D3;color:#9F3E19;border:2.5px solid #3A2A21;border-radius:13px;padding:10px 6px;
@@ -3455,6 +3515,10 @@ try { if (localStorage.getItem('nyong_ticket_code')) document.documentElement.cl
     <div class="fish-play">
       <div class="fish-main">
         <div class="fish-stage" id="fishStage">
+          <div class="fish-topbar">
+            <span class="fish-hint" id="fishHint">남은 6마리</span>
+            <span class="fish-topbar-tip" aria-hidden="true">◀ ▶ 로 보트를 옮겨 물고기 위에 바늘을 맞춰요!</span>
+          </div>
           <div class="fish-pond" id="fishPond" role="group" aria-label="단어 낚시 연못 놀이판" aria-describedby="fishHowto">
             <div class="fish-sky" aria-hidden="true">
               <span class="fish-cloud c1"></span>
@@ -3466,7 +3530,6 @@ try { if (localStorage.getItem('nyong_ticket_code')) document.documentElement.cl
             </div>
             <img class="fish-boat" id="fishBoat" alt="" draggable="false">
             <div class="fish-water" id="fishWater">
-              <span class="fish-hint" id="fishHint">남은 물고기 6마리 · 보트 좌우 이동!</span>
               <span class="fish-seabub" style="left:10%;top:22%;width:1.8%;aspect-ratio:1/1" aria-hidden="true"></span>
               <span class="fish-seabub" style="left:13%;top:16%;width:1%;aspect-ratio:1/1" aria-hidden="true"></span>
               <span class="fish-seabub" style="left:71%;top:34%;width:2%;aspect-ratio:1/1" aria-hidden="true"></span>
@@ -3502,7 +3565,7 @@ try { if (localStorage.getItem('nyong_ticket_code')) document.documentElement.cl
           </div>
           <div class="fish-castbar">
             <button class="fish-steer" type="button" id="fishLeft" aria-label="보트를 왼쪽으로">◀</button>
-            <button class="fish-cast-btn" type="button" id="fishCastBtn">🎣 낚싯바늘 내리기! (물고기 위로 톡!)</button>
+            <button class="fish-cast-btn" type="button" id="fishCastBtn">🎣 낚싯바늘 내리기!</button>
             <button class="fish-steer" type="button" id="fishRight" aria-label="보트를 오른쪽으로">▶</button>
           </div>
         </div>
@@ -3563,6 +3626,7 @@ try { if (localStorage.getItem('nyong_ticket_code')) document.documentElement.cl
         </div>
       </div>
       <div class="fish-grp fish-ctl-acts">
+        <button class="chip" type="button" id="racePauseBtn" aria-pressed="false" hidden>⏸ 일시정지</button>
         <button class="chip js-sound-chip" type="button" aria-pressed="true">🔊 소리 켜짐</button>
         <button class="btn btn-ghost" type="button" id="raceAgain">↻ 다시 하기</button>
       </div>
@@ -3583,6 +3647,7 @@ try { if (localStorage.getItem('nyong_ticket_code')) document.documentElement.cl
             <div class="race-asphalt" id="raceAsphalt">
               <div class="race-lane" style="left:33.33%" aria-hidden="true"></div>
               <div class="race-lane" style="left:66.66%" aria-hidden="true"></div>
+              <div class="race-startline" id="raceStartLine" hidden aria-hidden="true"></div>
               <div class="race-items" id="raceItems"></div>
               <div class="race-car" id="raceCar" style="--car:#E84F4F;--car-d:#D43B3B">
                 <svg class="race-car-svg" viewBox="0 0 80 120" aria-hidden="true">
@@ -3600,6 +3665,7 @@ try { if (localStorage.getItem('nyong_ticket_code')) document.documentElement.cl
                 </svg>
               </div>
               <div class="race-float" id="raceFloat" aria-hidden="true"></div>
+              <div class="race-catch-pill" id="raceCatchPill" aria-hidden="true"></div>
             </div>
             <div class="race-grass right" aria-hidden="true"><div class="race-scenery" id="raceSceneryR"></div></div>
             <div class="race-done" id="raceDone" hidden>
@@ -3608,6 +3674,15 @@ try { if (localStorage.getItem('nyong_ticket_code')) document.documentElement.cl
               <p id="raceDoneText"></p>
               <div class="race-done-words" id="raceDoneWords"></div>
               <button class="btn btn-primary" type="button" id="raceDoneAgain">↻ 다시 하기</button>
+            </div>
+            <div class="race-paused" id="racePaused" hidden>⏸ 잠깐 멈춤!</div>
+            <div class="race-ready" id="raceReady" hidden>
+              <div class="race-ready-card">
+                <b class="race-ready-title">🚗 레이싱 준비 완료!</b>
+                <span class="race-ready-sub" id="raceReadySub">자유 드라이브 · 6개 단어</span>
+                <p class="race-ready-hint">모드·차 색·속도를 고르고 출발하세요!</p>
+                <button class="race-go-btn" type="button" id="raceGoBtn">🏁 출발하기!</button>
+              </div>
             </div>
             <p class="sr-only" id="raceHowto">도로를 좌우로 자유롭게 달려 단어 카드를 잡습니다. 왼쪽·오른쪽 버튼을 누르고 있거나 도로를 손가락으로 끌거나 키보드 화살표로 차를 옮깁니다. 장애물에 부딪히면 잠깐 흔들리고 횟수만 올라갑니다.</p>
           </div>
@@ -11390,17 +11465,17 @@ var NYONG_CHAR = {
   /* 시안 v4 무대 좌표(640×500 비율) — 화면 폭에 맞춰 s = 폭/640 배율로 환산합니다 */
   var FISH_DESIGN = { W: 640, H: 500, waterTop: 150, sandH: 26, boatW: 166, bobberY: 158, boatSpeed: 250 };
   var FISH_SHAPES = [
-    { key: 'whale', vw: 166, vh: 104, circle: false, win: { l: 51, t: 26, w: 76, h: 52 },
+    { key: 'whale', vw: 166, vh: 104, circle: true, win: { l: 56, t: 24, w: 56, h: 56 },
       svg: '<path d="M18,52 L2,30 L10,52 L2,74 Z" fill="#FF9B5C" stroke="#3A2A21" stroke-width="2.5" stroke-linejoin="round"/><path d="M74,17 Q94,2 108,19 Z" fill="#FF9B5C" stroke="#3A2A21" stroke-width="2.4" stroke-linejoin="round"/><ellipse cx="90" cy="52" rx="70" ry="39" fill="#FFD4AD" stroke="#3A2A21" stroke-width="2.8"/><circle cx="140" cy="40" r="4" fill="#3A2A21"/>' },
-    { key: 'angel', vw: 138, vh: 112, circle: true, win: { l: 54, t: 30, w: 54, h: 52 },
+    { key: 'angel', vw: 138, vh: 112, circle: true, win: { l: 50, t: 29, w: 54, h: 54 },
       svg: '<path d="M110,56 L134,34 L126,56 L134,78 Z" fill="#63B3ED" stroke="#3A2A21" stroke-width="2.4" stroke-linejoin="round"/><path d="M40,56 Q62,4 108,36 Q118,56 108,76 Q62,108 40,56 Z" fill="#C4E9FF" stroke="#3A2A21" stroke-width="2.8" stroke-linejoin="round"/><path d="M22,56 L48,40 L48,72 Z" fill="#C4E9FF" stroke="#3A2A21" stroke-width="2.8" stroke-linejoin="round"/><circle cx="42" cy="48" r="3.6" fill="#3A2A21"/>' },
-    { key: 'puffer', vw: 120, vh: 98, circle: true, win: { l: 37, t: 23, w: 52, h: 52 },
+    { key: 'puffer', vw: 120, vh: 98, circle: true, win: { l: 31, t: 22, w: 56, h: 56 },
       svg: '<path d="M22,49 L4,35 L10,49 L4,63 Z" fill="#F48FB1" stroke="#3A2A21" stroke-width="2.3" stroke-linejoin="round"/><circle cx="63" cy="49" r="41" fill="#FFE0EE" stroke="#3A2A21" stroke-width="2.8"/><path d="M42,20 L52,6 L64,14 Z" fill="#F48FB1" stroke="#3A2A21" stroke-width="2.2" stroke-linejoin="round"/><circle cx="90" cy="40" r="3.6" fill="#3A2A21"/>' },
-    { key: 'minnow', vw: 116, vh: 68, circle: false, win: { l: 35, t: 15, w: 46, h: 38 },
+    { key: 'minnow', vw: 116, vh: 68, circle: true, win: { l: 35, t: 11, w: 46, h: 46 },
       svg: '<path d="M94,34 L114,18 L107,34 L114,50 Z" fill="#72C26C" stroke="#3A2A21" stroke-width="2.3" stroke-linejoin="round"/><ellipse cx="53" cy="34" rx="45" ry="26" fill="#D5F4D0" stroke="#3A2A21" stroke-width="2.6"/><circle cx="24" cy="29" r="3.2" fill="#3A2A21"/>' },
-    { key: 'long', vw: 170, vh: 68, circle: false, win: { l: 52, t: 16, w: 72, h: 36 },
-      svg: '<path d="M22,34 L3,16 L11,34 L3,52 Z" fill="#B794F4" stroke="#3A2A21" stroke-width="2.4" stroke-linejoin="round"/><path d="M68,14 Q86,2 104,14 Z" fill="#B794F4" stroke="#3A2A21" stroke-width="2.2"/><path d="M18,34 Q68,4 136,18 Q162,28 162,34 Q162,42 136,50 Q68,64 18,34 Z" fill="#EAE0FF" stroke="#3A2A21" stroke-width="2.6" stroke-linejoin="round"/><circle cx="142" cy="29" r="3.3" fill="#3A2A21"/>' },
-    { key: 'gold', vw: 122, vh: 82, circle: false, win: { l: 36, t: 19, w: 52, h: 44 },
+    { key: 'long', vw: 150, vh: 100, circle: true, win: { l: 59, t: 23, w: 54, h: 54 },
+      svg: '<path d="M16,50 L2,30 L8,50 L2,70 Z" fill="#B794F4" stroke="#3A2A21" stroke-width="2.4" stroke-linejoin="round"/><path d="M64,16 Q82,2 98,18 Z" fill="#B794F4" stroke="#3A2A21" stroke-width="2.2"/><path d="M16,50 Q60,8 118,22 Q146,36 146,50 Q146,64 118,78 Q60,92 16,50 Z" fill="#EAE0FF" stroke="#3A2A21" stroke-width="2.6" stroke-linejoin="round"/><circle cx="128" cy="42" r="3.2" fill="#3A2A21"/>' },
+    { key: 'gold', vw: 122, vh: 82, circle: true, win: { l: 34, t: 17, w: 48, h: 48 },
       svg: '<path d="M98,41 L120,19 L112,41 L120,63 Z" fill="#F6C344" stroke="#3A2A21" stroke-width="2.3" stroke-linejoin="round"/><ellipse cx="57" cy="41" rx="45" ry="31" fill="#FFF3BF" stroke="#3A2A21" stroke-width="2.6"/><circle cx="28" cy="35" r="3.3" fill="#3A2A21"/>' }
   ];
   var FISH_JUNK_DEF = {
@@ -11413,6 +11488,7 @@ var NYONG_CHAR = {
     target: 0, caught: [], cardWord: '', cardReview: false,
     junkCount: { boot: 0, weed: 0 }, junkTotal: 0,
     fishes: [], junks: [], time: 0,
+    grid: null, activeN: 0, activeMax: 6, queue: [], freeSlots: [], shapeBag: [], spawnSeq: 0,
     boatX: 0, dir: 0, keys: { l: false, r: false },
     hook: { state: 'idle', fish: null, junkItem: null, y: 0 },
     raf: 0, running: false, lastTs: 0, done: false, floatTimer: 0
@@ -11463,7 +11539,7 @@ var NYONG_CHAR = {
     var go = $('fishGoal'); if (go) go.textContent = String(g.target);
     var cc = $('fishCaughtCount'); if (cc) cc.textContent = g.caught.length + ' / ' + g.target;
     var hint = $('fishHint');
-    if (hint) hint.textContent = '남은 물고기 ' + Math.max(0, g.pool.length - g.caught.length) + '마리 · 보트 좌우 이동!';
+    if (hint) hint.textContent = '남은 ' + Math.max(0, g.pool.length - g.caught.length) + '마리';
     var notice = $('fishNotice');
     if (notice) {
       var noBasket = g.src !== 'basket' && !g.basketCount;
@@ -11488,29 +11564,75 @@ var NYONG_CHAR = {
   }
 
   /* ---------- 무대 좌표 ---------- */
+  /* ---------- 무대 좌표 ----------
+     세로 무대 높이(H)는 CSS aspect-ratio(폰 640/600 · 넓은 화면 640/500)에 따라 달라지므로
+     매번 실제 연못 높이로 디자인 높이 HD 를 구합니다. 폰에서는 물이 더 깊어 큰 물고기 5마리가 편히 헤엄칩니다. */
   function fishGeo() {
     var pond = $('fishPond');
     if (!pond) return null;
-    var W = pond.clientWidth, H = pond.clientHeight;
-    if (!W || !H) return null;
+    var W = pond.clientWidth, Hpx = pond.clientHeight;
+    if (!W || !Hpx) return null;
     var s = W / FISH_DESIGN.W;
+    var HD = Hpx / s;
+    var waterTop = HD * 0.30;
+    var sandHD = HD * 0.70 * 0.076;
     var rod = FISH_ROD[fishGame.char] || FISH_ROD.boy;
     var D = FISH_DESIGN;
     var boatHd = D.boatW * rod.ar;
-    var boatTopD = D.waterTop - boatHd * 0.85;
+    var boatTopD = waterTop - boatHd * 0.85;
     var tipOffD = D.boatW * rod.x / 100;
     var minLeftD = -0.06 * D.W;
     var maxLeftD = D.W - D.boatW * 0.94;
     return {
-      W: W, H: H, s: s, rod: rod,
-      waterTop: D.waterTop * s,
-      sandTop: (D.H - D.sandH) * s,
-      bobberY: D.bobberY * s,
-      maxDepth: (D.H - D.sandH - 14) * s,
+      W: W, H: Hpx, s: s, HD: HD, rod: rod,
+      waterTop: waterTop, sandTop: HD - sandHD, sandHD: sandHD,
+      bobberY: (waterTop + 8) * s,
+      maxDepth: (HD - sandHD - 14) * s,
       boatWd: D.boatW, boatHd: boatHd, boatTopD: boatTopD,
       tipOffD: tipOffD, minLeftD: minLeftD, maxLeftD: maxLeftD,
       hookMinD: minLeftD + tipOffD, hookMaxD: maxLeftD + tipOffD
     };
+  }
+
+  /* 폰(연못 폭 < 400px)은 큰 물고기 5마리, 넓은 화면은 6마리까지만 동시에 헤엄치고
+     나머지 단어 물고기는 한 마리 낚을 때마다 가장자리에서 헤엄쳐 들어옵니다 */
+  function fishActiveMax(geo) { return geo.W < 400 ? 5 : 6; }
+  function fishWantWinPx(geo) { return geo.W < 400 ? 32.5 : 54; }
+
+  function fishGrid(geo, activeN, junkHpx) {
+    var xLo = geo.hookMinD + 6, xHi = geo.hookMaxD - 6;
+    var yLo = geo.waterTop + 46;
+    var reserveD = ((junkHpx || 46) + 10) / geo.s;
+    var yHi = geo.HD - geo.sandHD - reserveD;
+    if (yHi < yLo + 80) yHi = yLo + 80;
+    var cols = activeN <= 1 ? 1 : activeN <= 4 ? 2 : 3;
+    var rows = Math.max(1, Math.ceil(activeN / cols));
+    var cellW = (xHi - xLo) / cols, cellH = (yHi - yLo) / rows;
+    var slots = [], r, c;
+    for (r = 0; r < rows; r++) for (c = 0; c < cols; c++) slots.push({ r: r, c: c });
+    return { xLo: xLo, xHi: xHi, yLo: yLo, yHi: yHi, cols: cols, rows: rows, cellW: cellW, cellH: cellH, slots: slots };
+  }
+
+  /* 물고기 한 마리의 크기 배율 — 그림 창이 폰에서 ~30px, 넓은 화면에서 ~54px 이 되도록 키우되
+     칸(cell)을 넘지 않게 맞춥니다 */
+  function fishShapeK(shape, geo, grid) {
+    var kPx = (fishWantWinPx(geo) / geo.s) / Math.min(shape.win.w, shape.win.h);
+    var kCell = Math.min(grid.cellW * 0.98 / shape.vw, grid.cellH * 0.94 / shape.vh);
+    return Math.max(0.3, Math.min(kCell, kPx));
+  }
+
+  function fishSlotBounds(slot, grid, fwD, fhD, geo) {
+    var D = FISH_DESIGN;
+    var cellL = grid.xLo + slot.c * grid.cellW;
+    var cellT = grid.yLo + slot.r * grid.cellH;
+    var slack = grid.cellW * 0.05;
+    var minX = Math.max(fwD / 2 + 4, geo.hookMinD + fwD * 0.36, cellL + fwD / 2 - slack);
+    var maxX = Math.min(D.W - fwD / 2 - 4, geo.hookMaxD - fwD * 0.36, cellL + grid.cellW - fwD / 2 + slack);
+    if (maxX < minX) { var mid = (minX + maxX) / 2; minX = maxX = Math.max(fwD / 2 + 4, Math.min(D.W - fwD / 2 - 4, mid)); }
+    var baseY = cellT + grid.cellH / 2;
+    baseY = Math.max(fhD / 2 + geo.waterTop + 4, Math.min(geo.HD - geo.sandHD - fhD / 2 - 4, baseY));
+    var cx = Math.max(minX, Math.min(maxX, cellL + grid.cellW / 2));
+    return { minX: minX, maxX: maxX, cellMin: cellL + fwD / 2 - slack, cellMax: cellL + grid.cellW - fwD / 2 + slack, baseY: baseY, cx: cx };
   }
 
   function fishPlaceBoat(geo) {
@@ -11573,7 +11695,7 @@ var NYONG_CHAR = {
     if (!f.el) return;
     /* f.yD 는 연못 전체 기준(수면 waterTop 포함) — #fishItems 는 물 상자 안이므로 waterTop 을 뺍니다 */
     f.el.style.transform = 'translate3d(' + ((f.xD - f.wD / 2) * geo.s).toFixed(1) + 'px,' +
-      ((f.yD - FISH_DESIGN.waterTop - f.hD / 2) * geo.s).toFixed(1) + 'px,0)';
+      ((f.yD - geo.waterTop - f.hD / 2) * geo.s).toFixed(1) + 'px,0)';
     var left = f.dir < 0;
     if (f.wasLeft !== left) { f.wasLeft = left; f.el.classList.toggle('left', left); }
   }
@@ -11581,92 +11703,126 @@ var NYONG_CHAR = {
     if (!jk || !jk.el) return;
     jk.el.hidden = !fishGame.junk || jk.gone;
     if (jk.el.hidden) return;
-    jk.el.style.width = (jk.wD * geo.s).toFixed(1) + 'px';
-    jk.el.style.height = (jk.hD * geo.s).toFixed(1) + 'px';
-    jk.el.style.transform = 'translate3d(' + ((jk.xD - jk.wD / 2) * geo.s).toFixed(1) + 'px,' +
-      ((jk.yD - FISH_DESIGN.waterTop - jk.hD / 2) * geo.s).toFixed(1) + 'px,0)';
+    /* 배지 크기는 CSS(width:auto · min-width 58px · padding 5px 8px)가 정합니다 — 글자가 프레임 밖으로
+       잘리지 않게 실제로 잰 크기를 히트박스와 바닥 여유에 씁니다 */
+    var pw = jk.el.offsetWidth, ph = jk.el.offsetHeight;
+    if (pw && ph) { jk.pw = pw; jk.ph = ph; }
+    var wD = jk.pw ? jk.pw / geo.s : jk.wD, hD = jk.ph ? jk.ph / geo.s : jk.hD;
+    jk.wD = wD; jk.hD = hD;
+    jk.xD = Math.max(wD / 2 + 6, Math.min(FISH_DESIGN.W - wD / 2 - 6, jk.xD));
+    jk.yD = Math.min(jk.yD, geo.HD - geo.sandHD - hD / 2 - 3);
+    jk.yD = Math.max(jk.yD, geo.waterTop + hD / 2 + 6);
+    jk.el.style.transform = 'translate3d(' + (jk.xD * geo.s).toFixed(1) + 'px,' +
+      ((jk.yD - geo.waterTop) * geo.s).toFixed(1) + 'px,0) translate(-50%,-50%)';
   }
 
   function fishSyncRanges() {
     var geo = fishGeo();
     if (!geo) return;
     var g = fishGame, D = FISH_DESIGN;
+    var junkH = 0;
+    g.junks.forEach(function (jk) { if (jk.ph) junkH = Math.max(junkH, jk.ph); });
+    g.activeMax = fishActiveMax(geo);
+    var activeN = g.activeN || Math.min(g.pool.length || g.fishes.length, g.activeMax);
+    if (activeN) g.grid = fishGrid(geo, activeN, junkH || 46);
     g.fishes.forEach(function (f) {
-      f.minX = Math.max(f.wD / 2 + 4, geo.hookMinD + f.wD * 0.36);
-      f.maxX = Math.min(D.W - f.wD / 2 - 4, geo.hookMaxD - f.wD * 0.36);
-      if (typeof f.cellMin === 'number') { f.minX = Math.max(f.minX, f.cellMin); f.maxX = Math.min(f.maxX, f.cellMax); }
-      if (f.maxX < f.minX) f.maxX = f.minX;
-      f.xD = Math.max(f.minX, Math.min(f.maxX, f.xD));
+      if (g.grid && f.slot) {
+        var shape = FISH_SHAPES[f.shape] || FISH_SHAPES[0];
+        var k = fishShapeK(shape, geo, g.grid);
+        f.wD = shape.vw * k; f.hD = shape.vh * k;
+        var b = fishSlotBounds(f.slot, g.grid, f.wD, f.hD, geo);
+        f.minX = b.minX; f.maxX = b.maxX; f.cellMin = b.cellMin; f.cellMax = b.cellMax; f.cx = b.cx; f.baseY = b.baseY;
+        if (f.enter) {
+          var leftSide = f.enter.sx < D.W / 2;
+          f.enter.sx = leftSide ? -(f.wD * 0.58) : D.W + f.wD * 0.58;
+          f.enter.tx = b.cx; f.enter.ty = b.baseY;
+          f.xD = f.enter.sx; f.yD = b.baseY;
+          f.dir = leftSide ? 1 : -1;
+        } else {
+          f.xD = Math.max(f.minX, Math.min(f.maxX, f.xD));
+          f.yD = b.baseY;
+        }
+      } else {
+        f.minX = Math.max(f.wD / 2 + 4, geo.hookMinD + f.wD * 0.36);
+        f.maxX = Math.min(D.W - f.wD / 2 - 4, geo.hookMaxD - f.wD * 0.36);
+        if (f.maxX < f.minX) f.maxX = f.minX;
+        f.xD = Math.max(f.minX, Math.min(f.maxX, f.xD));
+      }
       fishSize(f, geo);
+      f.wasLeft = null;
       fishPaintPos(f, geo);
     });
-    g.junks.forEach(function (jk) { fishPaintJunk(jk, geo); });
+    g.junks.forEach(function (jk) { jk.pw = 0; jk.ph = 0; fishPaintJunk(jk, geo); });
   }
 
   /* 물고기·꽝 아이템을 무대에 새로 만듭니다 */
+  /* 물고기 한 마리를 만들어 무대에 올립니다. entering=true 면 연못 밖에서 자기 칸으로 헤엄쳐 들어옵니다 */
+  function fishAddFish(word, slot, geo, entering) {
+    var g = fishGame, D = FISH_DESIGN, grid = g.grid;
+    if (!grid) return null;
+    var sIdx = g.shapeBag[g.spawnSeq % g.shapeBag.length];
+    g.spawnSeq += 1;
+    var shape = FISH_SHAPES[sIdx];
+    var k = fishShapeK(shape, geo, grid);
+    var fwD = shape.vw * k, fhD = shape.vh * k;
+    var b = fishSlotBounds(slot, grid, fwD, fhD, geo);
+    var sp = FISH_SPEED[g.speed] || FISH_SPEED.normal;
+    var el = document.createElement('div');
+    el.className = 'fish-item';
+    el.innerHTML = fishElHTML(shape, word);
+    var box = $('fishItems');
+    if (box) box.appendChild(el);
+    var f = {
+      word: word, shape: sIdx, el: el, slot: slot,
+      wD: fwD, hD: fhD, xD: b.cx, yD: b.baseY, baseY: b.baseY,
+      minX: b.minX, maxX: b.maxX, cellMin: b.cellMin, cellMax: b.cellMax, cx: b.cx,
+      dir: Math.random() < 0.5 ? -1 : 1,
+      spd: sp.fish * (0.78 + Math.random() * 0.5),
+      ph: Math.random() * 6.28, taken: false, wasLeft: null, enter: null
+    };
+    if (entering) {
+      /* 자기 칸에서 가까운 쪽 가장자리에서 헤엄쳐 들어옵니다 */
+      var fromLeft = b.cx <= D.W / 2;
+      var sx = fromLeft ? -(fwD * 0.58) : D.W + fwD * 0.58;
+      f.xD = sx; f.yD = b.baseY;
+      f.dir = fromLeft ? 1 : -1;
+      f.enter = { sx: sx, tx: b.cx, ty: b.baseY };
+    }
+    fishSize(f, geo);
+    fishPaintPos(f, geo);
+    g.fishes.push(f);
+    return f;
+  }
+
+  /* 기다리던 다음 단어 물고기가 빈 칸으로 가장자리에서 헤엄쳐 들어옵니다 */
+  function fishSpawnNext(geo) {
+    var g = fishGame;
+    if (!g.queue.length || !g.grid) return null;
+    geo = geo || fishGeo();
+    if (!geo) return null;
+    var slot = g.freeSlots.length ? g.freeSlots.splice(Math.floor(Math.random() * g.freeSlots.length), 1)[0] : null;
+    if (!slot) slot = g.grid.slots[Math.floor(Math.random() * g.grid.slots.length)];
+    var word = g.queue.shift();
+    return fishAddFish(word, slot, geo, true);
+  }
+
+  /* 물고기·꽝 아이템을 무대에 새로 만듭니다 — 한 번에 읽히는 만큼(폰 5 · 넓은 화면 6마리)만 헤엄치고
+     나머지 단어는 queue 에 기다렸다가 낚은 자리로 차례로 헤엄쳐 들어옵니다 */
   function fishBuildItems() {
     var g = fishGame, geo = fishGeo();
     if (!geo) return;
-    var D = FISH_DESIGN;
     var box = $('fishItems');
     if (box) box.innerHTML = '';
     g.fishes = [];
     g.junks = [];
+    g.queue = [];
+    g.freeSlots = [];
+    g.spawnSeq = 0;
+    g.grid = null;
     var n = g.pool.length;
     if (!n) return;
 
-    var cols = n <= 2 ? n : n <= 4 ? 2 : n <= 6 ? 3 : n <= 8 ? 4 : n === 9 ? 3 : 4;
-    var rows = Math.max(1, Math.ceil(n / cols));
-    var xLo = geo.hookMinD + 6, xHi = geo.hookMaxD - 6;
-    var yLo = D.waterTop + 58, yHi = D.H - D.sandH - 58;
-    var cellW = (xHi - xLo) / cols, cellH = (yHi - yLo) / rows;
-
-    var cells = [], r, c;
-    for (r = 0; r < rows; r++) for (c = 0; c < cols; c++) cells.push([r, c]);
-    cells = shuffleList(cells);
-    var shapes = shuffleList([0, 1, 2, 3, 4, 5]);
-    var words = shuffleList(g.pool);
-    var sp = FISH_SPEED[g.speed] || FISH_SPEED.normal;
-
-    for (var i = 0; i < n; i++) {
-      var word = words[i];
-      var sIdx = shapes[i % shapes.length];
-      var shape = FISH_SHAPES[sIdx];
-      var cell = cells[i % cells.length];
-      var fitK = Math.min(cellW * 0.90 / shape.vw, cellH * 0.78 / shape.vh, 1);
-      var fwD = shape.vw * fitK, fhD = shape.vh * fitK;
-      var cxD = xLo + (cell[1] + 0.5) * cellW + (Math.random() - 0.5) * cellW * 0.26;
-      var cyD = yLo + (cell[0] + 0.5) * cellH + (Math.random() - 0.5) * cellH * 0.08;
-      var minX = Math.max(fwD / 2 + 4, geo.hookMinD + fwD * 0.36);
-      var maxX = Math.min(D.W - fwD / 2 - 4, geo.hookMaxD - fwD * 0.36);
-      /* 제 줄(칸) 근처를 왕복하도록 헤엄 범위를 좁혀 — 물고기끼리 겹쳐 보이지 않고 고르게 퍼져 헤엄쳐요 */
-      var cellL = xLo + cell[1] * cellW;
-      var slack = cellW * 0.06;
-      var cellMin = cellL + fwD / 2 - slack, cellMax = cellL + cellW - fwD / 2 + slack;
-      if (cellMax < cellMin) { var midC = (cellMin + cellMax) / 2; cellMin = cellMax = midC; }
-      minX = Math.max(minX, cellMin);
-      maxX = Math.min(maxX, cellMax);
-      if (maxX < minX) { var mid2 = (minX + maxX) / 2; minX = maxX = Math.max(fwD / 2 + 4, Math.min(D.W - fwD / 2 - 4, mid2)); }
-      cxD = Math.max(minX, Math.min(maxX, cxD));
-      cyD = Math.max(fhD / 2 + D.waterTop + 4, Math.min(D.H - D.sandH - fhD / 2 - 4, cyD));
-      var el = document.createElement('div');
-      el.className = 'fish-item';
-      el.innerHTML = fishElHTML(shape, word);
-      if (box) box.appendChild(el);
-      var f = {
-        word: word, shape: sIdx, el: el,
-        wD: fwD, hD: fhD, xD: cxD, yD: cyD, baseY: cyD,
-        minX: minX, maxX: maxX, cellMin: cellMin, cellMax: cellMax,
-        dir: Math.random() < 0.5 ? -1 : 1,
-        spd: sp.fish * (0.78 + Math.random() * 0.5),
-        ph: Math.random() * 6.28, taken: false, wasLeft: null
-      };
-      fishSize(f, geo);
-      fishPaintPos(f, geo);
-      g.fishes.push(f);
-    }
-
-    /* 꽝 장화·해초 — 모래 위를 천천히 떠다닙니다 */
+    /* 꽝 장화·해초 — 모래 위를 천천히 떠다닙니다 (물고기보다 먼저 만들어 배지 높이를 잽니다) */
     ['boot', 'weed'].forEach(function (key, idx) {
       var def = FISH_JUNK_DEF[key];
       var el2 = document.createElement('div');
@@ -11674,13 +11830,29 @@ var NYONG_CHAR = {
       el2.innerHTML = '<span class="em">' + def.em + '</span><span class="tx">' + esc(def.label) + '</span>';
       if (box) box.appendChild(el2);
       var jk = {
-        key: key, def: def, el: el2, wD: def.w, hD: def.h,
-        xD: 90 + idx * 300 + Math.random() * 140, yD: D.H - D.sandH - def.h / 2 - 4,
+        key: key, def: def, el: el2, wD: def.w, hD: def.h, pw: 0, ph: 0,
+        xD: 90 + idx * 300 + Math.random() * 140, yD: geo.HD - geo.sandHD - def.h / 2 - 4,
         dir: Math.random() < 0.5 ? -1 : 1, spd: def.spd, gone: false, respawnAt: 0
       };
       fishPaintJunk(jk, geo);
       g.junks.push(jk);
     });
+    var junkH = 0;
+    g.junks.forEach(function (jk) { if (jk.ph) junkH = Math.max(junkH, jk.ph); });
+
+    g.activeMax = fishActiveMax(geo);
+    var activeN = Math.min(n, g.activeMax);
+    g.activeN = activeN;
+    g.grid = fishGrid(geo, activeN, junkH || 46);
+    g.shapeBag = shuffleList([0, 1, 2, 3, 4, 5]);
+    var slots = shuffleList(g.grid.slots.slice());
+    var words = shuffleList(g.pool);
+    g.queue = words.slice(activeN);
+    g.freeSlots = slots.slice(activeN);
+    for (var i = 0; i < activeN; i++) {
+      fishAddFish(words[i], slots[i], geo, false);
+    }
+    g.junks.forEach(function (jk) { fishPaintJunk(jk, geo); });
   }
 
   function fishFloat(text, x, y) {
@@ -11773,7 +11945,7 @@ var NYONG_CHAR = {
   }
   function fishOpen() {
     fishSetup(false);
-    if (!fishGame.fishes.length && fishGame.pool.length) fishResetRound();
+    if (!fishGame.fishes.length && fishGame.pool.length && !fishGame.done) fishResetRound();
     else fishStart();
   }
 
@@ -11782,7 +11954,8 @@ var NYONG_CHAR = {
     var best = null, bestDx = 1e9, i;
     for (i = 0; i < g.fishes.length; i++) {
       var f = g.fishes[i];
-      if (f.taken) continue;
+      if (f.taken || f.enter) continue;
+      if (f.xD < f.wD * 0.3 || f.xD > FISH_DESIGN.W - f.wD * 0.3) continue;
       var fx = f.xD * s, fy = f.yD * s, fw = f.wD * s, fh = f.hD * s;
       var dx = Math.abs(hx - fx);
       if (dx > fw * 0.42) continue;
@@ -11816,9 +11989,14 @@ var NYONG_CHAR = {
     if (!f || f.taken) return;
     f.taken = true;
     if (f.el && f.el.parentNode) f.el.parentNode.removeChild(f.el);
+    var idx = g.fishes.indexOf(f);
+    if (idx >= 0) g.fishes.splice(idx, 1);
+    /* 낚은 자리는 비워 두고, 기다리던 다음 단어 물고기가 가장자리에서 헤엄쳐 들어옵니다 */
+    if (f.slot) g.freeSlots.push(f.slot);
     sfx.catchIt();
     sfx.ding();
     fishOpenCard(f.word, false);
+    fishSpawnNext(fishGeo());
   }
   function fishTakeJunk(jk, geo) {
     var g = fishGame;
@@ -11846,7 +12024,8 @@ var NYONG_CHAR = {
     var tipX = (g.boatX + geo.tipOffD) * s;
     var hk = g.hook;
 
-    /* 물고기 헤엄 — 좌우로 오가며 깊이에서 살짝 위아래로 둥둥 */
+    /* 물고기 헤엄 — 좌우로 오가며 깊이에서 살짝 위아래로 둥둥
+       새로 들어오는 물고기는 가장자리에서 자기 칸으로 매끄럽게 헤엄쳐 들어옵니다 */
     var i;
     for (i = 0; i < g.fishes.length; i++) {
       var f = g.fishes[i];
@@ -11854,11 +12033,17 @@ var NYONG_CHAR = {
       if (hk.state === 'reel' && hk.fish === f) {
         f.xD = g.boatX + geo.tipOffD;
         f.yD = (hk.y / s) + f.hD * 0.36;
+      } else if (f.enter) {
+        var stepIn = Math.max(f.spd * 2.2, 130) * dt;
+        var dxIn = f.enter.tx - f.xD;
+        if (Math.abs(dxIn) <= stepIn) { f.xD = f.enter.tx; f.yD = f.enter.ty; f.enter = null; }
+        else f.xD += (dxIn > 0 ? 1 : -1) * stepIn;
+        f.yD = f.baseY;
       } else {
         f.xD += f.dir * f.spd * dt;
         if (f.xD <= f.minX) { f.xD = f.minX; f.dir = 1; }
         else if (f.xD >= f.maxX) { f.xD = f.maxX; f.dir = -1; }
-        f.yD = f.baseY + Math.sin(g.time * 1.7 + f.ph) * 2.6;
+        f.yD = f.baseY + Math.sin(g.time * 1.7 + f.ph) * 3.0;
       }
       fishPaintPos(f, geo);
     }
@@ -11870,7 +12055,8 @@ var NYONG_CHAR = {
       if (jk.gone) {
         if (g.time >= jk.respawnAt) {
           jk.gone = false;
-          jk.xD = 70 + Math.random() * (D.W - 140);
+          var hw = Math.max(30, jk.wD / 2 + 6);
+          jk.xD = hw + Math.random() * (D.W - hw * 2);
           jk.dir = Math.random() < 0.5 ? -1 : 1;
           fishPaintJunk(jk, geo);
         }
@@ -11881,9 +12067,10 @@ var NYONG_CHAR = {
         jk.xD = g.boatX + geo.tipOffD;
         jk.yD = (hk.y / s) + jk.hD * 0.30;
       } else {
+        var halfW = Math.max(30, jk.wD / 2 + 6);
         jk.xD += jk.dir * jk.spd * dt;
-        if (jk.xD <= 42) { jk.xD = 42; jk.dir = 1; }
-        else if (jk.xD >= D.W - 42) { jk.xD = D.W - 42; jk.dir = -1; }
+        if (jk.xD <= halfW) { jk.xD = halfW; jk.dir = 1; }
+        else if (jk.xD >= D.W - halfW) { jk.xD = D.W - halfW; jk.dir = -1; }
       }
       fishPaintJunk(jk, geo);
     }
@@ -12171,7 +12358,9 @@ var NYONG_CHAR = {
     carXD: 0, dir: 0, keys: { l: false, r: false },
     time: 0, scroll: 0, scenery: 0,
     cardWord: '', cardReview: false, pending: null,
-    raf: 0, running: false, lastTs: 0, done: false, wobTimer: 0, floatTimer: 0, bumpCool: 0
+    /* ready → 출발하기! → running ↔ paused → done. 잡아도 멈추지 않고 달리는 논블로킹 흐름 */
+    state: 'ready', paused: false, reviewRunning: false, lastCaught: '',
+    raf: 0, running: false, lastTs: 0, done: false, wobTimer: 0, floatTimer: 0, pillTimer: 0, bumpCool: 0
   };
 
   /* 한국어 받침에 따라 ‘을/를’·‘이에요/예요’를 고릅니다 (‘를(을)’ 같은 자리표시 없이) */
@@ -12292,15 +12481,17 @@ var NYONG_CHAR = {
         ? '🎯 <b>미션 드라이브</b> — 제시된 1개 단어만 골라 잡아요! 다른 단어는 살짝 튕기고 끝이에요.'
         : '💡 <b>자유 드라이브</b> — 나오는 단어는 <b>전부 다 잡아요!</b> 장애물만 쏙 피하면 돼요.';
     }
+    var rsub = $('raceReadySub');
+    if (rsub) rsub.textContent = (g.mode === 'mission' ? '미션 드라이브' : '자유 드라이브') + ' · ' + g.pool.length + '개 단어';
   }
 
-  function raceRenderCaught() {
+  function raceRenderCaught(popWord) {
     var g = raceGame, box = $('raceCaught');
     if (!box) return;
     var html = '';
     g.pool.forEach(function (w) {
       if (g.caught.indexOf(w) >= 0) {
-        html += '<button class="fish-caught-item" type="button" data-word="' + esc(w) + '" aria-label="' +
+        html += '<button class="fish-caught-item' + (w === popWord ? ' pop' : '') + '" type="button" data-word="' + esc(w) + '" aria-label="' +
           esc(baseWord(w)) + ' 다시 보기"><span class="im">' + gamePicHTML(w) + '</span><span class="tx">' +
           esc(baseWord(w)) + '</span></button>';
       } else {
@@ -12349,6 +12540,13 @@ var NYONG_CHAR = {
     if (!o || !o.el) return;
     o.el.style.transform = 'translate3d(' + (o.x - o.w / 2).toFixed(1) + 'px,' + (o.y - o.h / 2).toFixed(1) + 'px,0)';
   }
+  function racePlaceStartLine(geo) {
+    geo = geo || raceGeo();
+    var line = $('raceStartLine');
+    if (!geo || !line) return;
+    /* 바퀴가 닿는 자리(차 높이의 약 83% 지점)에 출발선이 놓이도록 */
+    line.style.bottom = Math.max(2, geo.carBottom + geo.carH * 0.167 - 5).toFixed(1) + 'px';
+  }
   function racePlaceCar(geo) {
     geo = geo || raceGeo();
     if (!geo) return;
@@ -12360,6 +12558,7 @@ var NYONG_CHAR = {
     car.style.height = geo.carH.toFixed(1) + 'px';
     car.style.transform = 'translate3d(' + (g.carXD - geo.carW / 2).toFixed(1) + 'px,' +
       (geo.carY - geo.carH / 2).toFixed(1) + 'px,0)';
+    racePlaceStartLine(geo);
   }
 
   function raceBoxes(ax, ay, aw, ah, bx, by, bw, bh, padX, padY) {
@@ -12509,6 +12708,81 @@ var NYONG_CHAR = {
     raceGame.wobTimer = setTimeout(function () { car.classList.remove('wob'); }, 460);
   }
 
+  /* 논블로킹 캐치 연출 — 잡은 자리에서 ✨+1 팝, 도로 위쪽에 🎉 단어 토스트(약 1.4초) */
+  function racePop(x, y) {
+    var box = $('raceItems');
+    if (!box) return;
+    var el = document.createElement('div');
+    el.className = 'race-pop';
+    el.innerHTML = '✨<b>+1</b>';
+    el.style.left = x.toFixed(1) + 'px';
+    el.style.top = y.toFixed(1) + 'px';
+    box.appendChild(el);
+    setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 720);
+  }
+  function raceCatchPill(word) {
+    var el = $('raceCatchPill');
+    if (!el) return;
+    el.textContent = '🎉 ' + baseWord(word) + '!';
+    el.classList.remove('show');
+    void el.offsetWidth;
+    el.classList.add('show');
+    if (raceGame.pillTimer) clearTimeout(raceGame.pillTimer);
+    raceGame.pillTimer = setTimeout(function () { el.classList.remove('show'); }, 1400);
+  }
+  function raceClearWorld() {
+    var box = $('raceItems');
+    if (box) box.innerHTML = '';
+    raceGame.toks = []; raceGame.obs = []; raceGame.spawnQ = [];
+  }
+  /* ready · paused · running · done 상태를 화면(출발 오버레이 · 일시정지 배지 · 버튼)에 반영 */
+  function raceApplyStateUI() {
+    var g = raceGame;
+    g.paused = (g.state === 'paused');
+    var ready = $('raceReady'), paused = $('racePaused'), pauseBtn = $('racePauseBtn'), line = $('raceStartLine');
+    if (ready) ready.hidden = g.state !== 'ready';
+    if (paused) paused.hidden = g.state !== 'paused';
+    if (line) line.hidden = g.state !== 'ready';
+    if (pauseBtn) {
+      pauseBtn.hidden = !(g.state === 'running' || g.state === 'paused');
+      pauseBtn.textContent = g.state === 'paused' ? '▶ 계속' : '⏸ 일시정지';
+      pauseBtn.setAttribute('aria-pressed', String(g.state === 'paused'));
+    }
+  }
+  /* 🏁 출발하기! — 준비 상태에서만 출발합니다 */
+  function raceGo() {
+    var g = raceGame, geo = raceGeo();
+    if (!g.pool.length || g.state !== 'ready') return;
+    soundUnlock();
+    g.state = 'running';
+    g.time = 0; g.scroll = 0; g.scenery = 0; g.bumpCool = 0; g.dir = 0;
+    g.caught = []; g.bumps = 0; g.streak = 0; g.lastCaught = '';
+    /* g.order · g.ti · g.cur 는 준비 단계에서 정해 둔 그대로 출발합니다 */
+    raceRenderCaught();
+    raceBuildWorld();
+    racePlaceCar(geo);
+    raceUpdateMeta();
+    raceApplyStateUI();
+    sfx.ding();
+    raceStart();
+  }
+  /* ⏸ 일시정지 / ▶ 계속 */
+  function racePauseSet(paused) {
+    var g = raceGame;
+    if (paused) {
+      if (g.state !== 'running') return;
+      g.state = 'paused';
+      g.dir = 0; g.keys.l = false; g.keys.r = false;
+      raceStopLoop();
+    } else {
+      if (g.state !== 'paused') return;
+      g.state = 'running';
+      raceStart();
+    }
+    raceApplyStateUI();
+    raceUpdateMeta();
+  }
+
   function raceStopLoop() {
     var g = raceGame;
     g.running = false;
@@ -12516,41 +12790,46 @@ var NYONG_CHAR = {
   }
   function raceStart() {
     var g = raceGame;
-    if (!g.pool.length || g.running || g.done) return;
+    if (!g.pool.length || g.running || g.done || g.state !== 'running') return;
     g.running = true; g.lastTs = 0;
     if (g.raf) cancelAnimationFrame(g.raf);
     g.raf = requestAnimationFrame(raceLoop);
   }
   function racePause() {
+    /* 탭을 떠날 때 — 달리던 상태(state='running')는 유지해서 돌아오면 이어서 달립니다 */
     var g = raceGame;
     g.dir = 0; g.keys.l = false; g.keys.r = false;
     raceStopLoop();
   }
 
+  /* 다시 하기·모드 변경·처음 열기 → 달리지 않고 ‘준비 완료’ 오버레이에서 기다립니다 */
   function raceResetRound() {
     var g = raceGame, geo = raceGeo();
     raceStopLoop();
+    g.state = 'ready';
     g.caught = []; g.bumps = 0; g.streak = 0; g.time = 0; g.scroll = 0; g.scenery = 0; g.bumpCool = 0;
     g.dir = 0; g.keys = { l: false, r: false }; g.done = false;
-    g.cardWord = ''; g.cardReview = false; g.pending = null;
+    g.cardWord = ''; g.cardReview = false; g.pending = null; g.lastCaught = ''; g.reviewRunning = false;
     g.order = shuffleList(g.pool);
     g.ti = 0;
     g.cur = g.mode === 'mission' ? (g.order[0] || '') : '';
     var modal = $('raceModal'); if (modal) modal.hidden = true;
     var done = $('raceDone'); if (done) done.hidden = true;
+    var pill = $('raceCatchPill'); if (pill) pill.classList.remove('show');
+    raceClearWorld();
     if (geo) g.carXD = (geo.carMinX + geo.carMaxX) / 2;
-    raceBuildWorld();
+    if (geo) { raceBuildScenery(geo); raceScrollScenery(geo); }
     racePlaceCar(geo);
     raceRenderCaught();
     raceUpdateMeta();
-    raceStart();
+    raceApplyStateUI();
   }
 
   function raceSetup(force) {
     var asph = $('raceAsphalt');
     if (!asph) return;
     var sig = cardSig();
-    if (!force && raceGame.sig === sig && raceGame.pool.length && raceGame.toks.length) {
+    if (!force && raceGame.sig === sig && raceGame.pool.length) {
       raceUpdateMeta();
       return;
     }
@@ -12564,23 +12843,24 @@ var NYONG_CHAR = {
   }
   function raceOpen() {
     raceSetup(false);
-    if (!raceGame.toks.length && raceGame.pool.length) raceResetRound();
-    else raceStart();
+    if (raceGame.state === 'running') raceStart();
+    raceApplyStateUI();
   }
 
-  function raceOpenCard(word, review, mission) {
+  /* 잡은 단어 다시 보기(큰 카드) — 달리는 중에 눌렀으면 닫을 때 이어서 달립니다 */
+  function raceOpenCard(word, review) {
     var g = raceGame;
-    g.cardWord = word; g.cardReview = !!review;
+    g.cardWord = word; g.cardReview = true;
+    g.reviewRunning = (g.state === 'running');
     raceStopLoop();
     var card = $('raceModalCard');
     if (card) {
       card.innerHTML = gameCardHTML({
-        badge: review ? '🏁 잡은 단어' : (mission ? '🎯 미션 성공!' : '🏁 잡았다!'),
+        badge: '🏁 잡은 단어',
         word: word,
-        streak: (!review && mission) ? g.streak : null,
         prompts: false,
         btnId: 'raceContinueBtn',
-        btnText: review ? '닫기' : '계속 달리기 →'
+        btnText: '닫기'
       });
       card.classList.remove('show');
       void card.offsetWidth;
@@ -12593,31 +12873,19 @@ var NYONG_CHAR = {
   }
 
   function raceContinue() {
-    var g = raceGame, w = g.cardWord, review = g.cardReview;
+    var g = raceGame;
     var modal = $('raceModal');
     if (modal) modal.hidden = true;
     g.cardWord = ''; g.cardReview = false;
-    if (!w || review) {
-      if (!g.done) raceStart();
-      return;
-    }
-    if (g.caught.indexOf(w) < 0) g.caught.push(w);
-    if (g.mode === 'mission') {
-      g.ti += 1;
-      while (g.ti < g.order.length && g.caught.indexOf(g.order[g.ti]) >= 0) g.ti += 1;
-      g.cur = g.ti < g.order.length ? g.order[g.ti] : '';
-    }
-    g.pending = null;
-    raceRenderCaught();
-    raceUpdateMeta();
-    if (g.caught.length >= g.pool.length) { raceFinish(); return; }
-    raceStart();
+    if (g.reviewRunning && g.state === 'running' && !g.done) raceStart();
+    g.reviewRunning = false;
   }
 
   function raceFinish() {
     var g = raceGame;
     if (g.done) return;
     g.done = true;
+    g.state = 'done';
     raceStopLoop();
     g.dir = 0;
     sfx.win();
@@ -12632,18 +12900,34 @@ var NYONG_CHAR = {
     }
     var dw = $('raceDoneWords');
     if (dw) dw.innerHTML = g.caught.map(function (w) { return '<span class="fish-missed-chip">' + esc(baseWord(w)) + '</span>'; }).join('');
+    raceApplyStateUI();
   }
 
-  function raceCatchTok(t, geo) {
+  /* 단어를 잡아도 게임을 멈추지 않습니다(논블로킹) — 소리·팝·토스트·‘잡은 단어’ 추가까지 한 번에 하고
+     차는 그대로 달립니다. 미션은 잡는 순간 바로 다음 목표로 넘어갑니다 */
+  function raceCatchTok(t) {
     var g = raceGame;
     if (t.state !== 'alive') return;
     t.state = 'caught';
     t.el.style.display = 'none';
-    g.pending = t.word;
-    if (g.mode === 'mission') g.streak += 1; else g.streak = 0;
+    var w = t.word;
+    if (g.caught.indexOf(w) < 0) g.caught.push(w);
+    if (g.mode === 'mission') {
+      g.streak += 1;
+      g.ti += 1;
+      while (g.ti < g.order.length && g.caught.indexOf(g.order[g.ti]) >= 0) g.ti += 1;
+      g.cur = g.ti < g.order.length ? g.order[g.ti] : '';
+    } else {
+      g.streak = 0;
+    }
     sfx.catchIt();
     sfx.ding();
-    raceOpenCard(t.word, false, g.mode === 'mission');
+    racePop(t.x, t.y);
+    raceCatchPill(w);
+    g.lastCaught = w;
+    raceRenderCaught(w);
+    raceUpdateMeta();
+    if (g.caught.length >= g.pool.length) raceFinish();
   }
 
   function raceCheckHits(geo) {
@@ -12678,7 +12962,7 @@ var NYONG_CHAR = {
       if (!(Math.abs(t.x - carX) < (t.w * 0.46 + geo.carW * 0.36) &&
             Math.abs(t.y - carY) < (t.h * 0.46 + geo.carH * 0.38))) continue;
       if (g.mode === 'free' || t.word === g.cur) {
-        raceCatchTok(t, geo);
+        raceCatchTok(t);
         return;
       }
       if (g.time >= t.bumpUntil) {
@@ -12744,11 +13028,12 @@ var NYONG_CHAR = {
 
   function raceRelayout() {
     var g = raceGame, geo = raceGeo();
-    if (!geo || !g.toks.length) return;
+    if (!geo) return;
     raceBuildScenery(geo);
     raceScrollScenery(geo);
     g.carXD = Math.max(geo.carMinX, Math.min(geo.carMaxX, g.carXD || (geo.carMinX + geo.carMaxX) / 2));
     racePlaceCar(geo);
+    if (!g.toks.length) return;
     g.toks.forEach(function (t) {
       t.w = geo.tokW; t.h = geo.tokW;
       t.el.style.width = geo.tokW.toFixed(1) + 'px';
@@ -12770,6 +13055,10 @@ var NYONG_CHAR = {
     if (ag) ag.addEventListener('click', function () { raceResetRound(); });
     var da = $('raceDoneAgain');
     if (da) da.addEventListener('click', function () { raceResetRound(); });
+    var gb = $('raceGoBtn');
+    if (gb) gb.addEventListener('click', raceGo);
+    var pb = $('racePauseBtn');
+    if (pb) pb.addEventListener('click', function () { racePauseSet(raceGame.state === 'running'); });
 
     var mc = $('raceModeChips');
     if (mc) mc.addEventListener('click', function (e) {
@@ -12779,7 +13068,8 @@ var NYONG_CHAR = {
       if (!RACE_MODE[v] || raceGame.mode === v) return;
       raceGame.mode = v;
       raceGame.streak = 0;
-      if (raceGame.toks.length && gameTab === 'racing') raceResetRound();
+      /* 모드를 바꾸면 달리지 않고 다시 ‘준비 완료’ 상태에서 출발을 기다립니다 */
+      if (gameTab === 'racing') raceResetRound();
       else raceUpdateMeta();
       toast(v === 'mission' ? '🎯 미션 드라이브 — 제시된 1개 단어만 골라 잡아요!' : '🚗 자유 드라이브 — 보이는 단어를 전부 다 잡아요!');
     });
@@ -12809,7 +13099,7 @@ var NYONG_CHAR = {
       var b = e.target.closest('[data-word]');
       if (!b) return;
       var w = b.getAttribute('data-word');
-      if (w && gameTab === 'racing') raceOpenCard(w, true, false);
+      if (w && gameTab === 'racing') raceOpenCard(w, true);
     });
 
     /* ◀ 왼쪽으로 / 오른쪽으로 ▶ — 누르고 있으면 이어서 달려요 */
