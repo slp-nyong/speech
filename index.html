@@ -469,7 +469,7 @@ main{display:flex;flex-direction:column;gap:18px;min-width:0}
 .field textarea{resize:vertical;min-height:58px;line-height:1.5;font-weight:600}
 .field input:focus,.field textarea:focus{border-color:var(--ink);outline:none}
 .field input::placeholder,.field textarea::placeholder{color:#BBA795;font-weight:600}
-.formats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.formats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .fmt{
   border:2.5px solid var(--edge);border-radius:14px;padding:9px 8px;text-align:left;background:#fff;
   display:flex;gap:8px;align-items:center;
@@ -629,6 +629,91 @@ main{display:flex;flex-direction:column;gap:18px;min-width:0}
 .dice-row{display:flex;gap:2.4mm;align-items:center;font-size:8.4pt;font-weight:800;color:#6B5546}
 .dice-row svg,.dice-row img{width:7mm;height:7mm;object-fit:contain}
 .ic,.bpic,.dice-ic{display:block;-webkit-user-drag:none}
+
+/* ---------- sheet: 🌀 미로 길찾기형 (2026-12-24) ----------
+   원본 art/*.webp 1,684장은 1픽셀도 고치지 않고, 미로 안에서만 mix-blend-mode:multiply로
+   그림의 흰 배경을 체크 바닥에 자연스럽게 녹입니다(열린 선 그림도 안쪽이 뚫리지 않음).
+   미로 판은 비율이 고정된 판(.mz-wrap) 안에서 SVG(바닥·벽·화살표)와
+   HTML 카드(그림·단어·발음·○)가 같은 좌표를 나눠 쓰므로 폰·패드·PC·인쇄에서 어긋나지 않습니다. */
+.sheet.maze .sh-badge{
+  flex:none;background:#FBE3D3;border:1.4pt solid #DE6F3E;color:#B44D20;
+  border-radius:999px;padding:.8mm 3.2mm;font-size:8.4pt;font-weight:900;white-space:nowrap;letter-spacing:-.1pt;
+}
+.mz-body{gap:2.2mm}
+.mz-sechead{display:flex;align-items:center;justify-content:space-between;gap:3mm;flex:0 0 auto;min-width:0}
+.mz-sechead h3{min-width:0;white-space:nowrap}
+.mz-diffpill{
+  flex:none;font-size:7.8pt;font-weight:900;color:#9F3E19;background:#FCE6D6;
+  border:1.2pt solid #DE6F3E;border-radius:999px;padding:.5mm 2.6mm;white-space:nowrap;
+}
+.mz-body .instruction{flex:0 0 auto;font-size:8.8pt;color:#6B5546;font-weight:700;line-height:1.38;margin:0}
+.mz-body .instruction b{font-weight:900;color:var(--ink)}
+.mz-stage{
+  flex:1 1 0;min-height:0;width:100%;position:relative;
+  container-type:size;display:flex;align-items:center;justify-content:center;
+}
+.mz-wrap{
+  position:relative;flex:none;container-type:size;
+  width:min(100cqw, calc(100cqh * var(--mzar, 1)));
+  aspect-ratio:var(--mzvw, 729) / var(--mzvh, 710);
+}
+.mz-svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.mz-overlay{position:absolute;inset:0}
+.mz-cell{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:.45cqw .3cqw .55cqw}
+.mz-sticker{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.32cqw;min-width:0}
+.mz-pic{width:var(--mzpic,6.3cqw);height:var(--mzpic,6.3cqw);flex:none;display:flex;align-items:center;justify-content:center}
+/* ★ 원본 그림의 순백 배경을 multiply로 체크 바닥에 녹입니다 — 흰 네모가 생기지 않고, 열린 선 그림 안쪽도 뚫리지 않습니다 */
+.mz-pic img{display:block;width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain;mix-blend-mode:multiply}
+.mz-pic .lp{
+  display:grid;place-items:center;width:80%;height:80%;border:1.2pt dashed #D8C2A9;border-radius:2mm;background:#FFF9F0;
+  font-size:var(--mzword,1.4cqw);font-weight:900;color:#7A6553;
+}
+.mz-word{flex:none;font-weight:900;letter-spacing:-.02em;line-height:1.08;text-align:center;white-space:nowrap;color:var(--ink)}
+.mz-pron{flex:none;font-size:var(--mzpron,1.05cqw);color:#C45B2C;line-height:1;font-weight:900;margin-top:-.12cqw}
+.mz-dots{flex:none;display:flex;gap:calc(var(--mzdot,.86cqw) * .5);margin-top:.15cqw}
+.mz-dot{
+  width:var(--mzdot,.86cqw);height:var(--mzdot,.86cqw);border-radius:50%;
+  border:calc(var(--mzdot,.86cqw) * .17) solid #B69574;background:rgba(255,255,255,.92);
+}
+.mz-redo{position:absolute;top:.35cqw;right:.6cqw;font-size:var(--mzpron,1.05cqw);font-weight:900;color:#B4571F;line-height:1}
+.sg-pill{
+  font-size:var(--mzpill,1.37cqw);font-weight:900;padding:.2cqw 1.05cqw;border-radius:999px;
+  border:calc(var(--mzpill,1.37cqw) * .17) solid #3A2A21;line-height:1.2;white-space:nowrap;
+}
+.sg-pill.start{background:#6AA84F;color:#fff}
+.sg-pill.goal{background:#EEB04A;color:#3A2A21}
+.sg-emo{font-size:var(--mzemo,4.1cqw);line-height:1.05;margin-top:.45cqw}
+.mz-bottom{display:grid;grid-template-columns:1.35fr 1fr;gap:2.6mm;flex:0 0 auto;min-width:0}
+.mz-box{border:1.4pt solid #EADCCC;border-radius:3.4mm;background:#FFFAF3;padding:2.2mm 3mm;min-width:0}
+.mz-box h4{font-size:8.6pt;font-weight:900;line-height:1.3;margin:0 0 1.2mm}
+.mz-box p{font-size:7.9pt;color:#6B5546;line-height:1.45;font-weight:700;margin:0;word-break:keep-all}
+.mz-stars{font-size:12.5pt;color:#D7B88F;letter-spacing:1.1mm;margin-top:1mm;line-height:1.2;white-space:nowrap}
+.mz-checklist{display:flex;flex-wrap:wrap;gap:1.1mm 1.4mm;margin-top:.6mm}
+.mz-chip{
+  font-size:7.6pt;background:#fff;border:1.1pt solid #E4D4C0;border-radius:1.8mm;padding:.4mm 1.7mm;
+  display:inline-flex;align-items:center;gap:1mm;font-weight:700;line-height:1.25;white-space:nowrap;color:var(--ink);
+}
+.mz-chip::before{content:"";width:2mm;height:2mm;border-radius:.5mm;border:1pt solid #C7B3A0;display:inline-block;flex:none}
+/* 🌀 미로 난이도 · 🔀 미로 섞기 조작줄 */
+.maze-ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px}
+.mz-ctl-label{font-size:11.5px;font-weight:900;color:var(--ink-2);letter-spacing:.2px}
+.mz-diffs{display:inline-flex;gap:6px;flex-wrap:wrap}
+.mz-diff{
+  border:2px solid var(--edge);border-radius:999px;padding:7px 12px;background:#fff;
+  font-size:12.5px;font-weight:900;color:var(--ink-2);display:inline-flex;align-items:baseline;gap:5px;line-height:1.1;
+}
+.mz-diff small{font-size:10px;font-weight:800;color:var(--ink-3)}
+.mz-diff[aria-pressed="true"]{border-color:var(--ink);background:var(--cream);color:var(--ink);box-shadow:2px 2px 0 rgba(58,42,33,.14)}
+.mz-diff[aria-pressed="true"] small{color:var(--ink-2)}
+.mz-shuffle{margin-left:auto;padding:8px 14px;font-size:12.5px}
+@media (max-width:480px){
+  .mz-ctl-label{flex:1 1 100%}
+  .mz-shuffle{margin-left:0;flex:1 1 100%}
+}
+@media (max-width:900px){
+  .formats{grid-template-columns:repeat(2,1fr)}
+}
+
 @media print{.wcard .pic img,.rcard .rpic img,.wrow .wpic img,.bcell .bpic img,.basket-item .thumb img{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 
 /* ---------- toast / mobile bar ---------- */
@@ -938,6 +1023,8 @@ body.drawer-open{overflow:hidden}
     #printArea .sheet .wgrid{grid-auto-rows:var(--rowh, minmax(0,1fr)) !important}
     #printArea .sheet .wlist{grid-auto-rows:1fr !important}
     #printArea .sheet .board{grid-auto-rows:var(--brow, 34mm) !important}
+    /* 🌀 미로 길찾기형 — PC 인쇄는 남는 높이를 flex로 채우고 미로 판이 비율을 지켜 가운데 놓입니다 */
+    #printArea .sheet .mz-stage{flex:1 1 0 !important;height:auto !important;min-height:0 !important}
   }
   }
   #printArea .sh-tip{padding:var(--pj-tip-pad) 3.4mm}
@@ -959,6 +1046,9 @@ body.drawer-open{overflow:hidden}
   #printArea .wgrid{grid-auto-rows:var(--pj-row, 50mm) !important}
   #printArea .wlist{grid-auto-rows:var(--pj-row, 30mm) !important}
   #printArea .board{grid-auto-rows:var(--pj-row, 28mm) !important}
+  /* 🌀 미로 길찾기형 — 컴팩트(iOS) 인쇄: JS가 계산한 높이(--mz-h)만큼 미로 판이 차지합니다 */
+  #printArea .mz-body{gap:2.2mm !important;padding-bottom:0 !important}
+  #printArea .mz-stage{flex:0 0 auto !important;height:var(--mz-h, 140mm) !important;min-height:0 !important}
   #printArea .bcell{min-height:0 !important}
   #printArea .bcell.start .bpic,#printArea .bcell.end .bpic{width:18.5mm;height:18.5mm;max-width:18.5mm;max-height:18.5mm}
   /* 4행 놀이판(한 칸 27~30mm)에서 출발·도착 깃발을 조금 줄여 글자까지 칸 안에 꼭 들어가게 */
@@ -2163,6 +2253,24 @@ try { if (localStorage.getItem('nyong_ticket_code')) document.documentElement.cl
           </span>
           <span><b>놀이 보드게임형</b><span>주사위로 집에서 놀이</span></span>
         </button>
+        <button class="fmt" data-format="maze" aria-pressed="false">
+          <span class="mini" aria-hidden="true">
+            <svg viewBox="0 0 40 40" fill="none" stroke="#3A2A21" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="5" y="5" width="30" height="30" rx="3"/>
+              <path d="M5 14h12M17 14v11M17 25h12M29 25V13M29 13h6M11 20v15M23 20v15"/>
+            </svg>
+          </span>
+          <span><b>🌀 미로 길찾기형</b><span>미로를 찾으며 3번 말해요</span></span>
+        </button>
+      </div>
+      <div class="maze-ctl" id="mazeCtl" hidden>
+        <span class="mz-ctl-label">🌀 미로 난이도</span>
+        <div class="mz-diffs" role="group" aria-label="미로 난이도">
+          <button type="button" class="mz-diff" data-maze-diff="easy" aria-pressed="false">쉬움 <small>5×4</small></button>
+          <button type="button" class="mz-diff" data-maze-diff="med" aria-pressed="true">보통 <small>9×7</small></button>
+          <button type="button" class="mz-diff" data-maze-diff="hard" aria-pressed="false">어려움 <small>12×10</small></button>
+        </div>
+        <button type="button" class="btn mz-shuffle" id="mazeShuffle">🔀 미로 섞기</button>
       </div>
     </div>
 
@@ -4067,6 +4175,8 @@ var NYONG_CHAR = {
     pos: 'head',
     syl: 'all',
     format: 'repeat',
+    mazeDiff: 'med',   /* 🌀 미로 난이도 — easy(5×4) · med(9×7) · hard(12×10) */
+    mazeSeed: 0,       /* 🌀 미로 씨앗 — 🔀 미로 섞기·단어 변경 때마다 새로 */
     name: '',
     date: '',
     tip: '',
@@ -5125,6 +5235,383 @@ var NYONG_CHAR = {
       '</div>';
   }
 
+  /* ==========================================================
+     🌀 미로 길찾기형 (2026-12-24)
+     · 원본 art/*.webp 1,684장은 1픽셀도 건드리지 않습니다.
+     · 미로 안에서만 CSS mix-blend-mode:multiply (자체 PDF 캔버스는
+       globalCompositeOperation='multiply')로 흰 배경을 체크 바닥에 자연스럽게 녹입니다.
+       열린 선 그림(손·깃털)도 안쪽이 뚫리지 않고, 흰 그림(우유·눈사람)도 그대로 보입니다.
+     · 🔀 미로 섞기 · 난이도 변경 · 단어가 바뀔 때마다 벽·정답 경로와
+       단어 자리(정답 길/막다른 길)가 모두 새로 랜덤으로 섞입니다.
+     ========================================================== */
+  var MAZE_DIFFS = {
+    easy: { key: 'easy', label: '쉬움', cols: 5, rows: 4, cw: 138, ch: 172, wall: 7.5,
+            padL: 18, padT: 12, padR: 18, padB: 12,
+            pic: 84, word: 15, dot: 11.5, pron: 10.5, pill: 13, emo: 46,
+            prim: 0.35, minSol: 10, minFork: 2, minDead: 2, tries: 150, onRatio: 0.58 },
+    med: { key: 'med', label: '보통', cols: 9, rows: 7, cw: 77, ch: 98, wall: 5.2,
+           padL: 18, padT: 12, padR: 18, padB: 12,
+           pic: 46, word: 10.8, dot: 8, pron: 7.8, pill: 10, emo: 30,
+           prim: 0.55, minSol: 22, minFork: 8, minDead: 12, tries: 90, onRatio: 0.58 },
+    hard: { key: 'hard', label: '어려움', cols: 12, rows: 10, cw: 58, ch: 70, wall: 4.2,
+            padL: 18, padT: 12, padR: 18, padB: 12,
+            pic: 32, word: 8.6, dot: 6.2, pron: 6.4, pill: 8.5, emo: 22,
+            prim: 0.55, minSol: 30, minFork: 10, minDead: 18, tries: 70, onRatio: 0.58 }
+  };
+  function mazeDiffCfg() { return MAZE_DIFFS[state.mazeDiff] || MAZE_DIFFS.med; }
+  function newMazeSeed() { state.mazeSeed = ((Math.random() * 0x7fffffff) | 0) || 1; }
+  /* 작은 씨앗 RNG (mulberry32) */
+  function mazeRand(seed) {
+    var a = (seed >>> 0) || 1;
+    return function () {
+      a |= 0; a = a + 0x6D2B79F5 | 0;
+      var t = Math.imul(a ^ a >>> 15, 1 | a);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+  function mazeKey(r, c) { return r + ',' + c; }
+  function mazeEdgeKey(a, b) { return a < b ? a + '|' + b : b + '|' + a; }
+  function mazeHasEdge(edges, r1, c1, r2, c2) {
+    return !!edges[mazeEdgeKey(mazeKey(r1, c1), mazeKey(r2, c2))];
+  }
+  function mzCqw(units, vw) { return +(units / vw * 100).toFixed(3); }
+
+  /* 씨앗 하나로 미로 벽·정답 경로를 만듭니다 (무작위 DFS — prim 확률이 높을수록 갈림길이 많아짐) */
+  function mazeCarve(d, seed) {
+    var C = d.cols, R = d.rows, rng = mazeRand(seed);
+    var edges = {}, seen = {}, active = [[0, 0]];
+    var DIRS = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+    seen[mazeKey(0, 0)] = true;
+    while (active.length) {
+      var idx = (rng() < d.prim) ? Math.floor(rng() * active.length) : active.length - 1;
+      var cur = active[idx], r = cur[0], c = cur[1], nb = [];
+      for (var i = 0; i < 4; i++) {
+        var nr = r + DIRS[i][0], nc = c + DIRS[i][1];
+        if (nr < 0 || nr >= R || nc < 0 || nc >= C) continue;
+        if (seen[mazeKey(nr, nc)]) continue;
+        nb.push([nr, nc]);
+      }
+      if (nb.length) {
+        var nx = nb[Math.floor(rng() * nb.length)];
+        edges[mazeEdgeKey(mazeKey(r, c), mazeKey(nx[0], nx[1]))] = true;
+        seen[mazeKey(nx[0], nx[1])] = true;
+        active.push(nx);
+      } else {
+        active.splice(idx, 1);
+      }
+    }
+    var adj = {}, rr, cc;
+    for (rr = 0; rr < R; rr++) for (cc = 0; cc < C; cc++) adj[mazeKey(rr, cc)] = [];
+    Object.keys(edges).forEach(function (ek) {
+      var p = ek.split('|');
+      adj[p[0]].push(p[1]); adj[p[1]].push(p[0]);
+    });
+    /* 출발(0,0) → 도착(R-1,C-1) 경로 — 완전 미로(나무)라 경로가 하나뿐이라 BFS로 찾습니다 */
+    var startId = 0, goalId = (R - 1) * C + (C - 1);
+    var visited = {}, from = {}, q = [startId];
+    visited[startId] = true;
+    while (q.length) {
+      var curId = q.shift();
+      if (curId === goalId) break;
+      var cr = Math.floor(curId / C), cc2 = curId % C;
+      var list = adj[mazeKey(cr, cc2)];
+      for (i = 0; i < list.length; i++) {
+        var np = list[i].split(','), nid = (+np[0]) * C + (+np[1]);
+        if (visited[nid]) continue;
+        visited[nid] = true; from[nid] = curId; q.push(nid);
+      }
+    }
+    var sol = [], walk = goalId, guard = 0;
+    while (walk !== undefined && guard++ < R * C + 5) {
+      sol.unshift([Math.floor(walk / C), walk % C]);
+      if (walk === startId) break;
+      walk = from[walk];
+    }
+    var solSet = {};
+    sol.forEach(function (p) { solSet[mazeKey(p[0], p[1])] = true; });
+    var offDead = [];
+    for (rr = 0; rr < R; rr++) for (cc = 0; cc < C; cc++) {
+      if ((rr === 0 && cc === 0) || (rr === R - 1 && cc === C - 1)) continue;
+      var k = mazeKey(rr, cc);
+      if (adj[k].length === 1 && !solSet[k]) offDead.push([rr, cc]);
+    }
+    var forks = 0;
+    for (i = 1; i < sol.length - 1; i++) {
+      if (adj[mazeKey(sol[i][0], sol[i][1])].length >= 3) forks += 1;
+    }
+    return { d: d, seed: seed, edges: edges, adj: adj, sol: sol, solSet: solSet, offDead: offDead, forks: forks };
+  }
+
+  /* 씨앗에서 여러 미로를 만들어 조건(경로 길이·갈림길·막다른 길)을 채운 가장 좋은 하나를 고릅니다 */
+  function mazeBest(d, baseSeed) {
+    var best = null;
+    for (var t = 0; t < d.tries; t++) {
+      var sd = (Math.imul((baseSeed >>> 0) || 1, 2654435761) + Math.imul(t + 1, 40503)) >>> 0;
+      var m = mazeCarve(d, sd);
+      var ok = m.sol.length >= d.minSol && m.forks >= d.minFork && m.offDead.length >= d.minDead;
+      var sc = (ok ? 1000 : 0) + m.forks * 12 + m.offDead.length * 6 + m.sol.length;
+      if (!best || sc > best.sc) best = { sc: sc, m: m };
+    }
+    return best.m;
+  }
+
+  /* 단어 자리 — 정답 길 위(길 전체에 고루) + 막다른 길 + 나머지 길이 아닌 칸을
+     서로 최대한 멀리 떨어뜨려 판 전체(위·아래·왼쪽·오른쪽)에 고르게 퍼지게 놓습니다.
+     자리 고르기와 단어 배정 모두 랜덤이라 매번 새 판이 됩니다. */
+  function mazePlace(m, d, items, rng) {
+    var C = d.cols, R = d.rows;
+    var n = Math.min(items.length, C * R - 2);
+    if (n <= 0) return {};
+    var solCands = m.sol.slice(1, -1);
+    var nOn = Math.min(solCands.length, n, Math.max(1, Math.round(n * d.onRatio)));
+    var rem = n - nOn;
+    var offDead = m.offDead.filter(function (p) { return !m.solSet[mazeKey(p[0], p[1])]; });
+    var others = [], rr, cc;
+    for (rr = 0; rr < R; rr++) for (cc = 0; cc < C; cc++) {
+      if ((rr === 0 && cc === 0) || (rr === R - 1 && cc === C - 1)) continue;
+      var k = mazeKey(rr, cc);
+      if (m.solSet[k]) continue;
+      if (offDead.some(function (p) { return p[0] === rr && p[1] === cc; })) continue;
+      others.push([rr, cc]);
+    }
+    function mDist(a, b) { return Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]); }
+    function nearest(p, arr) {
+      var md = 99;
+      for (var i = 0; i < arr.length; i++) md = Math.min(md, mDist(p, arr[i]));
+      return md;
+    }
+    function has(list, p) {
+      for (var i = 0; i < list.length; i++) if (list[i][0] === p[0] && list[i][1] === p[1]) return true;
+      return false;
+    }
+    var bestTrial = null, TRIALS = 36, tr, i, j;
+    for (tr = 0; tr < TRIALS; tr++) {
+      var picks = [];
+      /* ① 정답 길 — 경로를 nOn 등분해 구간마다 하나씩 */
+      var L = solCands.length;
+      for (i = 0; i < nOn && L > 0; i++) {
+        var a0 = Math.floor(i * L / nOn);
+        var a1 = Math.min(L, Math.max(a0 + 1, Math.floor((i + 1) * L / nOn)));
+        picks.push(solCands[a0 + Math.floor(rng() * (a1 - a0))]);
+      }
+      /* ② 막다른 길 — 남는 단어의 75%까지, 고른 칸·출발·도착에서 먼 곳부터 */
+      var needDead = Math.min(offDead.length, Math.round(rem * 0.75));
+      for (i = 0; i < needDead; i++) {
+        var bp = null, bs = -1;
+        for (j = 0; j < offDead.length; j++) {
+          if (has(picks, offDead[j])) continue;
+          var s = nearest(offDead[j], picks.concat([[0, 0], [R - 1, C - 1]])) + rng() * 0.8;
+          if (s > bs) { bs = s; bp = offDead[j]; }
+        }
+        if (!bp) break;
+        picks.push(bp);
+      }
+      /* ③ 나머지 — 길이 아닌 칸 중 가장 먼 곳 */
+      var restNeed = rem - (picks.length - nOn);
+      for (i = 0; i < restNeed; i++) {
+        var bp2 = null, bs2 = -1;
+        for (j = 0; j < others.length; j++) {
+          if (has(picks, others[j])) continue;
+          var s2 = nearest(others[j], picks) + rng() * 1.5;
+          if (s2 > bs2) { bs2 = s2; bp2 = others[j]; }
+        }
+        if (!bp2) break;
+        picks.push(bp2);
+      }
+      /* ④ 아주 좁은 판에서 자리가 모자라면 남은 칸 아무거나 */
+      if (picks.length < n) {
+        var rest = [];
+        for (rr = 0; rr < R; rr++) for (cc = 0; cc < C; cc++) {
+          if ((rr === 0 && cc === 0) || (rr === R - 1 && cc === C - 1)) continue;
+          if (!has(picks, [rr, cc])) rest.push([rr, cc]);
+        }
+        while (picks.length < n && rest.length) picks.push(rest.splice(Math.floor(rng() * rest.length), 1)[0]);
+      }
+      picks = picks.slice(0, n);
+      /* 퍼짐 점수 — 칸 사이 최소 거리 + 행·열 커버리지 − 행별 개수 치우침 */
+      var rows = new Array(R).fill(0), cols = new Array(C).fill(0), minD = 99;
+      picks.forEach(function (p) { rows[p[0]] += 1; cols[p[1]] += 1; });
+      for (i = 0; i < picks.length; i++) for (j = i + 1; j < picks.length; j++) minD = Math.min(minD, mDist(picks[i], picks[j]));
+      if (picks.length < 2) minD = 4;
+      var rowCov = rows.filter(function (v) { return v > 0; }).length;
+      var colCov = cols.filter(function (v) { return v > 0; }).length;
+      var rowSpread = Math.max.apply(null, rows) - Math.min.apply(null, rows);
+      var score = minD * 2.2 + rowCov * 2.4 + colCov * 0.8 - rowSpread * 1.6;
+      if (!bestTrial || score > bestTrial.score) bestTrial = { score: score, picks: picks };
+    }
+    var slots = bestTrial.picks;
+    /* 단어 배정도 완전히 섞습니다 */
+    var pool = items.slice(0, n);
+    for (i = pool.length - 1; i > 0; i--) { j = Math.floor(rng() * (i + 1)); var tmp = pool[i]; pool[i] = pool[j]; pool[j] = tmp; }
+    var order = slots.map(function (_, idx) { return idx; });
+    for (i = order.length - 1; i > 0; i--) { j = Math.floor(rng() * (i + 1)); var tm2 = order[i]; order[i] = order[j]; order[j] = tm2; }
+    var cellWords = {};
+    for (i = 0; i < slots.length; i++) cellWords[mazeKey(slots[i][0], slots[i][1])] = pool[i];
+    return cellWords;
+  }
+
+  var mazeState = { baseKey: '', sig: '', layout: null };
+  function mazeBaseKey() {
+    return state.mazeDiff + '|' + basket.map(function (b) { return b.w; }).join(',');
+  }
+  function mazeBuild(words) {
+    var d = mazeDiffCfg();
+    var seed = (state.mazeSeed >>> 0) || 1;
+    var m = mazeBest(d, seed);
+    var rng = mazeRand((seed ^ 0x5bd1e995) >>> 0);
+    var cellWords = mazePlace(m, d, words, rng);
+    var placed = Object.keys(cellWords).map(function (k) { return cellWords[k]; });
+    return {
+      diff: d, seed: seed, maze: m,
+      vw: d.padL + d.cols * d.cw + d.padR,
+      vh: d.padT + d.rows * d.ch + d.padB,
+      cellWords: cellWords, words: placed
+    };
+  }
+  /* 지금 판에 맞는 미로 배치 — 이름·한마디를 고쳐 다시 그릴 때는 그대로, 단어·난이도가 바뀌면 새로 */
+  function ensureMazeLayout() {
+    var base = mazeBaseKey();
+    if (mazeState.baseKey !== base) {
+      mazeState.baseKey = base;
+      newMazeSeed();
+    }
+    var sig = base + '#' + state.mazeSeed;
+    if (!mazeState.layout || mazeState.sig !== sig) {
+      mazeState.sig = sig;
+      mazeState.layout = mazeBuild(basket);
+    }
+    return mazeState.layout;
+  }
+
+  function mazeSvgHTML(lay) {
+    var d = lay.diff, m = lay.maze, C = d.cols, R = d.rows, VW = lay.vw, VH = lay.vh;
+    var s = [];
+    var r, c, x, y, bg;
+    /* 바탕 + 둥근 테두리 (크기 비율이 고정된 SVG 안에 넣어 폰·패드·PC 인쇄에서도 좌표가 어긋나지 않습니다) */
+    s.push('<rect x="1.2" y="1.2" width="' + (VW - 2.4) + '" height="' + (VH - 2.4) + '" rx="16" fill="#FFFDF9" stroke="#E5D4BE" stroke-width="2.4"/>');
+    for (r = 0; r < R; r++) for (c = 0; c < C; c++) {
+      x = d.padL + c * d.cw; y = d.padT + r * d.ch;
+      if (r === 0 && c === 0) bg = '#DDF0D8';
+      else if (r === R - 1 && c === C - 1) bg = '#FFECB8';
+      else bg = ((r + c) % 2 === 0) ? '#FDF8EE' : '#F6EDE0';
+      s.push('<rect x="' + x + '" y="' + y + '" width="' + d.cw + '" height="' + d.ch + '" fill="' + bg + '"/>');
+    }
+    /* 벽 — 바깥벽 포함, 출발 왼쪽과 도착 오른쪽만 뚫려 있음 */
+    var wl = '<g stroke="#402C1F" stroke-width="' + d.wall + '" stroke-linecap="round" fill="none">';
+    for (r = 0; r < R; r++) for (c = 0; c < C; c++) {
+      x = d.padL + c * d.cw; y = d.padT + r * d.ch;
+      if (r === 0 || !mazeHasEdge(m.edges, r, c, r - 1, c)) wl += '<line x1="' + x + '" y1="' + y + '" x2="' + (x + d.cw) + '" y2="' + y + '"/>';
+      if (c === 0) {
+        if (!(r === 0 && c === 0)) wl += '<line x1="' + x + '" y1="' + y + '" x2="' + x + '" y2="' + (y + d.ch) + '"/>';
+      } else if (!mazeHasEdge(m.edges, r, c, r, c - 1)) {
+        wl += '<line x1="' + x + '" y1="' + y + '" x2="' + x + '" y2="' + (y + d.ch) + '"/>';
+      }
+      if (r === R - 1) wl += '<line x1="' + x + '" y1="' + (y + d.ch) + '" x2="' + (x + d.cw) + '" y2="' + (y + d.ch) + '"/>';
+      if (c === C - 1 && !(r === R - 1 && c === C - 1)) wl += '<line x1="' + (x + d.cw) + '" y1="' + y + '" x2="' + (x + d.cw) + '" y2="' + (y + d.ch) + '"/>';
+    }
+    wl += '</g>';
+    s.push(wl);
+    /* 출발·도착 입구 화살표 */
+    var arrow = '<path d="M-5,-7 L8,0 L-5,7 L-1.5,0 Z" stroke="#3A2A21" stroke-width="1.5" stroke-linejoin="round"/>';
+    s.push('<g transform="translate(' + (d.padL - 8) + ',' + (d.padT + d.ch / 2) + ')" fill="#6AA84F">' + arrow + '</g>');
+    s.push('<g transform="translate(' + (d.padL + (C - 1) * d.cw + d.cw + 8) + ',' + (d.padT + (R - 1) * d.ch + d.ch / 2) + ')" fill="#EEB04A">' + arrow + '</g>');
+    return '<svg class="mz-svg" viewBox="0 0 ' + VW + ' ' + VH + '" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' + s.join('') + '</svg>';
+  }
+
+  function mazeCellsHTML(lay) {
+    var d = lay.diff, C = d.cols, R = d.rows, VW = lay.vw, VH = lay.vh;
+    var out = [], r, c;
+    for (r = 0; r < R; r++) for (c = 0; c < C; c++) {
+      var x = d.padL + c * d.cw, y = d.padT + r * d.ch;
+      var pos = 'left:' + (x / VW * 100).toFixed(3) + '%;top:' + (y / VH * 100).toFixed(3) +
+        '%;width:' + (d.cw / VW * 100).toFixed(3) + '%;height:' + (d.ch / VH * 100).toFixed(3) + '%;';
+      if (r === 0 && c === 0) {
+        out.push('<div class="mz-cell" style="' + pos + '"><div class="sg-pill start">출발</div><div class="sg-emo">🐢</div></div>');
+      } else if (r === R - 1 && c === C - 1) {
+        out.push('<div class="mz-cell" style="' + pos + '"><div class="sg-pill goal">도착</div><div class="sg-emo">🏆</div></div>');
+      } else {
+        var b = lay.cellWords[mazeKey(r, c)];
+        if (!b) continue;
+        var w = baseWord(b.w), it = findByWord(b.w);
+        var imgKey = it && it.img && ART[it.img] ? it.img : '';
+        var pron = (it && it.p && it.p !== w) ? '<div class="mz-pron">[' + esc(it.p) + ']</div>' : '';
+        var redo = b.mark === 'redo' ? '<span class="mz-redo" aria-label="다시 연습">▲</span>' : '';
+        /* 긴 단어는 칸 너비에 맞춰 글자를 살짝 줄입니다 */
+        var fsUnits = Math.min(d.word, (d.cw - 6) * 0.96 / Math.max(1, w.length));
+        var picHTML = imgKey ? artHTML(imgKey, 'ic', '') : '<span class="lp">' + esc(w.charAt(0)) + '</span>';
+        out.push('<div class="mz-cell" style="' + pos + '">' + redo +
+          '<div class="mz-sticker">' +
+          '<div class="mz-pic">' + picHTML + '</div>' +
+          '<div class="mz-word" style="font-size:' + mzCqw(fsUnits, VW) + 'cqw">' + esc(w) + '</div>' + pron +
+          '<div class="mz-dots"><span class="mz-dot"></span><span class="mz-dot"></span><span class="mz-dot"></span></div>' +
+          '</div></div>');
+      }
+    }
+    return out.join('');
+  }
+
+  function mazeSheetHTML() {
+    var lay = ensureMazeLayout();
+    var d = lay.diff, m = lay.maze;
+    var nameHTML = state.name.trim()
+      ? '<span class="v">' + esc(state.name.trim()) + '</span>'
+      : '<span class="sh-blank" aria-label="이름 칸"></span>';
+    var tip = state.tip.trim() ? state.tip.trim() : defaultTip();
+    var sorted = lay.words.slice().sort(function (a, b) {
+      var x = baseWord(a.w), y = baseWord(b.w);
+      return x < y ? -1 : x > y ? 1 : 0;
+    });
+    var VW = lay.vw, VH = lay.vh;
+    var vars = '--mzvw:' + VW + ';--mzvh:' + VH + ';--mzar:' + (VW / VH).toFixed(4) + ';' +
+      '--mzpic:' + mzCqw(d.pic, VW) + 'cqw;--mzdot:' + mzCqw(d.dot, VW) + 'cqw;' +
+      '--mzpron:' + mzCqw(d.pron, VW) + 'cqw;--mzpill:' + mzCqw(d.pill, VW) + 'cqw;' +
+      '--mzemo:' + mzCqw(d.emo, VW) + 'cqw;--mzword:' + mzCqw(d.word, VW) + 'cqw;';
+    var chips = sorted.map(function (b) { return '<span class="mz-chip">' + esc(baseWord(b.w)) + '</span>'; }).join('');
+    return '<article class="sheet maze' + (state.mono ? ' mono' : '') + '" id="sheet">' +
+      '<header class="sh-head">' +
+      '<div class="sh-brand"><span class="sh-mark" aria-hidden="true">' + BRAND_IMG + '</span>' +
+      '<div><div class="sh-title">뇽이쌤의 또박톡</div>' +
+      '<div class="sh-sub">가정연계 발음 연습지 · 미로 길찾기형</div></div></div>' +
+      '<div class="sh-badge">' + d.label + ' · ' + d.cols + '×' + d.rows + '</div>' +
+      '</header>' +
+      '<div class="sh-info">' +
+      '<div class="item"><span class="k">이름</span>' + nameHTML + '</div>' +
+      '<div class="item"><span class="k">날짜</span><span class="v">' + formatDate(state.date) + '</span></div>' +
+      '<div class="item"><span class="k">목표 소리</span><span class="v">' + soundSummary() + '</span></div>' +
+      '</div>' +
+      '<div class="sh-tip"><span class="k">선생님 한마디</span><span class="sh-tip-txt">' + esc(tip) + '</span></div>' +
+      '<div class="sh-body mz-body">' +
+      '<div class="mz-sechead"><h3>🌀 말소리 미로 탈출하기 <span class="cnt">단어 ' + lay.words.length + '개</span></h3>' +
+      '<span class="mz-diffpill">' + d.cols + '×' + d.rows + ' · 갈림길 ' + m.forks + '곳 · 막다른 길 ' + m.offDead.length + '곳</span></div>' +
+      '<p class="instruction">연필로 <b>출발 → 도착</b> 길을 찾아보세요! 길에서 만나는 그림 단어를 <b>3번씩</b> 또박또박 말하고 ○에 색칠해요.</p>' +
+      '<div class="mz-stage"><div class="mz-wrap" style="' + vars + '">' +
+      mazeSvgHTML(lay) + '<div class="mz-overlay">' + mazeCellsHTML(lay) + '</div>' +
+      '</div></div>' +
+      '<div class="mz-bottom">' +
+      '<div class="mz-box"><h4>✅ 오늘 미로에서 만난 단어 (체크!)</h4><div class="mz-checklist">' + chips + '</div></div>' +
+      '<div class="mz-box"><h4>🌟 보호자와 함께해요</h4><p>아이가 길을 헤매도 괜찮아요! 막다른 길의 단어도 신나게 말해 보세요. 끝나면 별을 색칠해 주세요.</p>' +
+      '<div class="mz-stars">☆ ☆ ☆ ☆ ☆</div></div>' +
+      '</div>' +
+      '</div>' +
+      '<footer class="sh-foot"><span>© 뇽이쌤과 함께하는 소통의 즐거움 • 무단배포 및 2차 재가공을 엄격히 금지합니다.</span><span class="sign">하루 3번, 천천히 따라 말해 보세요.</span></footer>' +
+      '</article>';
+  }
+
+  function syncMazeCtl() {
+    var ctl = $('mazeCtl');
+    if (ctl) ctl.hidden = state.format !== 'maze';
+    document.querySelectorAll('.mz-diff').forEach(function (x) {
+      x.setAttribute('aria-pressed', String(x.getAttribute('data-maze-diff') === state.mazeDiff));
+    });
+  }
+  function saveSettings() {
+    store.set('settings', {
+      name: state.name, date: state.date, tip: state.tip, format: state.format,
+      mono: state.mono, mazeDiff: state.mazeDiff
+    });
+  }
+
   function renderSheet() {
     var mount = $('sheetMount');
     if (!basket.length) {
@@ -5136,6 +5623,13 @@ var NYONG_CHAR = {
       ? '<span class="v">' + esc(state.name.trim()) + '</span>'
       : '<span class="sh-blank" aria-label="이름 칸"></span>';
     var tip = state.tip.trim() ? state.tip.trim() : defaultTip();
+    if (state.format === 'maze') {
+      /* 🌀 미로 길찾기형 — 머리글(난이도 배지)·이름/날짜/목표 소리·미로 판·아래 두 상자를 이 양식에 맞게 그립니다 */
+      mount.innerHTML = mazeSheetHTML();
+      fitPreview();
+      scheduleSyncPrint();
+      return;
+    }
     var redoN = redoCount();
     var body = state.format === 'repeat' ? repeatHTML(basket)
       : state.format === 'write' ? writeHTML(basket) : boardHTML(basket);
@@ -5263,6 +5757,16 @@ var NYONG_CHAR = {
       bd.style.setProperty('--pj-rows', String(rows3));
       bd.style.setProperty('--pj-row', rh3.toFixed(2) + 'mm');
       bd.setAttribute('data-pj-rows', String(rows3));
+    }
+    var mz = ps.querySelector('.mz-stage');
+    if (mz) {
+      /* 🌀 미로 — 컴팩트 인쇄(iOS)에서 미로 판에 줄 높이(mm). 목표 끝(PJ_PAGE) 안에
+         아래 두 상자와 꼬리말까지 들어가도록 남는 높이를 계산합니다. */
+      var mb = screenSheet ? screenSheet.querySelector('.mz-bottom') : null;
+      var mbMM = mb && mb.offsetHeight ? (mb.offsetHeight * 25.4 / 96) : 24;
+      var hM = Math.max(80, PJ_PAGE - top - PJ_FOOT - mbMM - 6.5);
+      mz.style.setProperty('--mz-h', hM.toFixed(1) + 'mm');
+      ps.setAttribute('data-mz-h', hM.toFixed(1));
     }
   }
 
@@ -5663,6 +6167,7 @@ var NYONG_CHAR = {
 
   /* ---------- 연습지 그리기 ---------- */
   function drawPdfSheet(ctx, imgByKey, brand) {
+    if (state.format === 'maze') { drawPdfSheetMaze(ctx, imgByKey, brand); return; }
     var X = mm(SH_PAD_R), CW = mm(210 - SH_PAD_R * 2);
     var yTop = mm(SH_PAD_T), yBot = mm(SH_H - SH_PAD_B);
     var y;
@@ -6007,6 +6512,375 @@ var NYONG_CHAR = {
     }
   }
 
+  /* ---------- 🌀 미로 길찾기형 — 자체 A4 PDF(Canvas 200dpi) 그리기 ----------
+     화면 연습지와 같은 값(mm·pt·색)을 쓰고, 그림의 흰 배경은 globalCompositeOperation='multiply'로
+     바닥에 녹입니다(원본 그림은 그대로). 모든 좌표는 미로 viewBox 단위로 그린 뒤 scale(s)로 맞춥니다. */
+  function drawMazeCanvas(ctx, lay, x0, y0, s, imgByKey) {
+    var d = lay.diff, m = lay.maze, C = d.cols, R = d.rows, VW = lay.vw, VH = lay.vh;
+    var r, c, i;
+    function cxu(col) { return d.padL + col * d.cw; }
+    function cyu(row) { return d.padT + row * d.ch; }
+    ctx.save();
+    ctx.translate(x0, y0);
+    ctx.scale(s, s);
+    /* 바탕 + 둥근 테두리 */
+    ctx.save();
+    roundPath(ctx, 1.2, 1.2, VW - 2.4, VH - 2.4, 16);
+    ctx.fillStyle = '#FFFDF9'; ctx.fill();
+    ctx.strokeStyle = '#E5D4BE'; ctx.lineWidth = 2.4; ctx.stroke();
+    ctx.restore();
+    /* 바닥 체크 */
+    for (r = 0; r < R; r++) for (c = 0; c < C; c++) {
+      var bg;
+      if (r === 0 && c === 0) bg = '#DDF0D8';
+      else if (r === R - 1 && c === C - 1) bg = '#FFECB8';
+      else bg = ((r + c) % 2 === 0) ? '#FDF8EE' : '#F6EDE0';
+      ctx.fillStyle = bg;
+      ctx.fillRect(cxu(c), cyu(r), d.cw, d.ch);
+    }
+    /* 벽 */
+    ctx.save();
+    ctx.strokeStyle = '#402C1F'; ctx.lineWidth = d.wall; ctx.lineCap = 'round';
+    ctx.beginPath();
+    for (r = 0; r < R; r++) for (c = 0; c < C; c++) {
+      var x = cxu(c), y = cyu(r);
+      if (r === 0 || !mazeHasEdge(m.edges, r, c, r - 1, c)) { ctx.moveTo(x, y); ctx.lineTo(x + d.cw, y); }
+      if (c === 0) {
+        if (!(r === 0 && c === 0)) { ctx.moveTo(x, y); ctx.lineTo(x, y + d.ch); }
+      } else if (!mazeHasEdge(m.edges, r, c, r, c - 1)) {
+        ctx.moveTo(x, y); ctx.lineTo(x, y + d.ch);
+      }
+      if (r === R - 1) { ctx.moveTo(x, y + d.ch); ctx.lineTo(x + d.cw, y + d.ch); }
+      if (c === C - 1 && !(r === R - 1 && c === C - 1)) { ctx.moveTo(x + d.cw, y); ctx.lineTo(x + d.cw, y + d.ch); }
+    }
+    ctx.stroke();
+    ctx.restore();
+    /* 출발·도착 입구 화살표 */
+    function arrow(tx, ty, fill) {
+      ctx.save(); ctx.translate(tx, ty);
+      ctx.beginPath(); ctx.moveTo(-5, -7); ctx.lineTo(8, 0); ctx.lineTo(-5, 7); ctx.lineTo(-1.5, 0); ctx.closePath();
+      ctx.fillStyle = fill; ctx.fill();
+      ctx.strokeStyle = '#3A2A21'; ctx.lineWidth = 1.5; ctx.lineJoin = 'round'; ctx.stroke();
+      ctx.restore();
+    }
+    arrow(cxu(0) - 8, cyu(0) + d.ch / 2, '#6AA84F');
+    arrow(cxu(C - 1) + d.cw + 8, cyu(R - 1) + d.ch / 2, '#EEB04A');
+    /* 글자 도우미 (viewBox 단위 px) */
+    function mfont(px, weight) { ctx.font = (weight || 900) + ' ' + px.toFixed(2) + 'px ' + PDF_FONT_STACK; }
+    function mtext(str, tx, ty, fill) {
+      ctx.fillStyle = fill; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(str, tx, ty);
+    }
+    /* 출발·도착 칸 — 알약 + 이모지 */
+    function startGoal(rr, cc, label, fill, color, emoji) {
+      var mx = cxu(cc) + d.cw / 2, my = cyu(rr) + d.ch / 2;
+      var pFs = d.pill;
+      mfont(pFs, 900);
+      var tw = ctx.measureText(label).width;
+      var padX = pFs * 0.85, pH = pFs * 1.24 + 2.4, pW = tw + padX * 2;
+      var eH = d.emo * 1.08, gap = 4;
+      var top = my - (pH + gap + eH) / 2;
+      ctx.save();
+      roundPath(ctx, mx - pW / 2, top, pW, pH, pH / 2);
+      ctx.fillStyle = fill; ctx.fill();
+      ctx.strokeStyle = '#3A2A21'; ctx.lineWidth = Math.max(1.1, pFs * 0.13); ctx.stroke();
+      ctx.restore();
+      mfont(pFs, 900);
+      mtext(label, mx, top + pH / 2 + pFs * 0.04, color);
+      mfont(d.emo, 400);
+      mtext(emoji, mx, top + pH + gap + eH / 2, '#3A2A21');
+    }
+    startGoal(0, 0, '출발', '#6AA84F', '#FFFFFF', '🐢');
+    startGoal(R - 1, C - 1, '도착', '#EEB04A', '#3A2A21', '🏆');
+    /* 단어 칸 */
+    Object.keys(lay.cellWords).forEach(function (key) {
+      var rc = key.split(','), r2 = +rc[0], c2 = +rc[1];
+      var b = lay.cellWords[key];
+      var x = cxu(c2), y = cyu(r2), cxm = x + d.cw / 2;
+      var wTxt = baseWord(b.w), it = findByWord(b.w);
+      var imgKey = it && it.img ? it.img : '';
+      var im = imgKey ? imgByKey[imgKey] : null;
+      var pronTxt = (it && it.p && it.p !== wTxt) ? '[' + it.p + ']' : '';
+      var maxW = d.cw - 6;
+      var wf = d.word;
+      mfont(wf, 900);
+      var tw = ctx.measureText(wTxt).width;
+      if (tw > maxW) wf = wf * maxW / tw;
+      var gap = 2.5, wordLH = wf * 1.1;
+      var pronLH = pronTxt ? d.pron * 1.08 : 0;
+      var total = d.pic + gap + wordLH + (pronTxt ? pronLH : 0) + 1 + d.dot;
+      var top = y + (d.ch - total) / 2;
+      if (im && im.naturalWidth) {
+        var boxS = d.pic;
+        var sc2 = Math.min(boxS / im.naturalWidth, boxS / im.naturalHeight);
+        var dw = im.naturalWidth * sc2, dh = im.naturalHeight * sc2;
+        ctx.save();
+        ctx.globalCompositeOperation = 'multiply';
+        ctx.imageSmoothingEnabled = true;
+        if ('imageSmoothingQuality' in ctx) ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(im, cxm - dw / 2, top + (boxS - dh) / 2, dw, dh);
+        ctx.restore();
+      } else {
+        /* 그림 없는 직접 추가 단어 — 점선 글자 칸 */
+        ctx.save();
+        ctx.setLineDash([2.4, 2]);
+        roundPath(ctx, cxm - d.pic / 2, top, d.pic, d.pic, 5);
+        ctx.fillStyle = '#FFF9F0'; ctx.fill();
+        ctx.strokeStyle = '#D8C2A9'; ctx.lineWidth = 1.4; ctx.stroke();
+        ctx.restore();
+        mfont(d.word * 1.5, 900);
+        mtext(wTxt.charAt(0), cxm, top + d.pic / 2, '#7A6553');
+      }
+      mfont(wf, 900);
+      mtext(wTxt, cxm, top + d.pic + gap + wordLH / 2, '#3A2A21');
+      var next = top + d.pic + gap + wordLH;
+      if (pronTxt) {
+        var pf = d.pron;
+        mfont(pf, 900);
+        var pw = ctx.measureText(pronTxt).width;
+        if (pw > maxW) { pf = pf * maxW / pw; mfont(pf, 900); }
+        mtext(pronTxt, cxm, next + pronLH / 2, '#C45B2C');
+        next += pronLH;
+      }
+      /* ○○○ 말하기 횟수 칸 */
+      var dotGap = d.dot * 0.5;
+      var totalDots = d.dot * 3 + dotGap * 2;
+      var dyc = next + 1 + d.dot / 2;
+      ctx.save();
+      ctx.fillStyle = 'rgba(255,255,255,0.92)';
+      ctx.strokeStyle = '#B69574';
+      ctx.lineWidth = Math.max(1, d.dot * 0.17);
+      for (i = 0; i < 3; i++) {
+        var dcx = cxm - totalDots / 2 + d.dot / 2 + i * (d.dot + dotGap);
+        ctx.beginPath(); ctx.arc(dcx, dyc, d.dot / 2, 0, Math.PI * 2);
+        ctx.fill(); ctx.stroke();
+      }
+      ctx.restore();
+      if (b.mark === 'redo') {
+        mfont(d.pron, 900);
+        ctx.fillStyle = '#B4571F'; ctx.textAlign = 'right'; ctx.textBaseline = 'top';
+        ctx.fillText('▲', x + d.cw - 2.5, y + 2);
+      }
+    });
+    ctx.restore();
+  }
+
+  function drawPdfSheetMaze(ctx, imgByKey, brand) {
+    var lay = ensureMazeLayout();
+    var d = lay.diff, mmaze = lay.maze;
+    var X = mm(SH_PAD_R), CW = mm(210 - SH_PAD_R * 2);
+    var yTop = mm(SH_PAD_T), yBot = mm(SH_H - SH_PAD_B);
+    var y, i;
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, PDF_W, PDF_H);
+
+    /* ===== 머리글 ===== */
+    var markS = mm(11);
+    var titleLH = pp(12.4) * 1.2, subLH = pp(7.6) * 1.35;
+    var brandH = titleLH + mm(0.6) + subLH;
+    var headH = Math.max(markS, brandH);
+    box(ctx, X, yTop, markS, markS, mm(3.4), '#fff', CO.ink, 2);
+    pdfDrawImg(ctx, brand, X + mm(0.7), yTop + mm(0.7), markS - mm(1.4), markS - mm(1.4));
+    var tx = X + markS + mm(3);
+    var bt = yTop + (headH - brandH) / 2;
+    txt(ctx, '뇽이쌤의 또박톡', tx, bt + titleLH / 2, 12.4, 900, CO.ink);
+    txt(ctx, '가정연계 발음 연습지 · 미로 길찾기형', tx, bt + titleLH + mm(0.6) + subLH / 2, 7.6, 800, CO.mute);
+    /* 난이도 배지 */
+    var badge = d.label + ' · ' + d.cols + '×' + d.rows;
+    var bFs = 8.2, bTw = txtW(ctx, badge, bFs, 900);
+    var bPadX = mm(3.4), bH = pp(bFs) + mm(2.6), bW = bTw + bPadX * 2;
+    var bX = X + CW - bW, bY = yTop + (headH - bH) / 2;
+    box(ctx, bX, bY, bW, bH, bH / 2, '#FBE3D3', '#DE6F3E', 1.4);
+    txt(ctx, badge, bX + bW / 2, bY + bH / 2, bFs, 900, '#B44D20', 'center');
+    y = yTop + headH + mm(2.6);
+    ctx.save();
+    ctx.strokeStyle = CO.ink; ctx.lineWidth = pp(2.2);
+    ctx.beginPath(); ctx.moveTo(X, y); ctx.lineTo(X + CW, y); ctx.stroke();
+    ctx.restore();
+    y += mm(SH_GAP);
+
+    /* ===== 이름 · 날짜 · 목표 소리 ===== */
+    var rowH = mm(5.63), gapK = mm(2), gapItem = mm(7);
+    var cx = X, rowY = y;
+    function infoItem(label, value, valueW, blank) {
+      var kw = txtW(ctx, label, 8.4, 800);
+      var w = kw + gapK + valueW;
+      if (cx > X && cx + w > X + CW) { cx = X; rowY += rowH; }
+      var yc = rowY + rowH / 2;
+      txt(ctx, label, cx, yc, 8.4, 800, CO.mute);
+      if (blank) {
+        ctx.save();
+        ctx.strokeStyle = CO.nameLine; ctx.lineWidth = pp(1);
+        ctx.setLineDash([mm(1.2), mm(1.2)]);
+        ctx.beginPath();
+        ctx.moveTo(cx + kw + gapK, rowY + mm(4.6));
+        ctx.lineTo(cx + kw + gapK + valueW, rowY + mm(4.6));
+        ctx.stroke();
+        ctx.restore();
+      } else {
+        txt(ctx, value, cx + kw + gapK, yc, 9.4, 900, CO.ink);
+      }
+      cx += w + gapItem;
+    }
+    var nm = state.name.trim();
+    infoItem('이름', nm, nm ? txtW(ctx, nm, 9.4, 900) : mm(24), !nm);
+    var dtTxt = formatDate(state.date);
+    infoItem('날짜', dtTxt, txtW(ctx, dtTxt, 9.4, 900));
+    var ss = soundSummary();
+    infoItem('목표 소리', ss, txtW(ctx, ss, 9.4, 900));
+    y = rowY + rowH + mm(SH_GAP - 0.5);
+
+    /* ===== 선생님 한마디 ===== */
+    var tip = state.tip.trim() || defaultTip();
+    var padX = mm(3.4), padY = mm(2.6), tipLH = pp(9.2) * 1.45;
+    var kLabel = '선생님 한마디';
+    var kw2 = txtW(ctx, kLabel, 9.2, 900);
+    fnt(ctx, 9.2, 700);
+    var lines = pdfWrap(ctx, tip, CW - padX * 2 - kw2 - mm(2.4));
+    var tipH = lines.length * tipLH + padY * 2;
+    box(ctx, X, y, CW, tipH, mm(3.4), CO.tipBg, CO.tipEdge, 1.6);
+    txt(ctx, kLabel, X + padX, y + padY + tipLH / 2, 9.2, 900, CO.primary);
+    for (i = 0; i < lines.length; i++) {
+      txt(ctx, lines[i], X + padX + kw2 + mm(2.4), y + padY + tipLH * (i + 0.5), 9.2, 700, CO.ink);
+    }
+    y += tipH;
+
+    /* ===== 바닥글 ===== */
+    var footLH = pp(7.8) * 1.35;
+    var footTop = yBot - footLH;
+    ctx.save();
+    ctx.strokeStyle = CO.footEdge; ctx.lineWidth = pp(1);
+    ctx.setLineDash([mm(1.1), mm(1.1)]);
+    ctx.beginPath();
+    ctx.moveTo(X, footTop - mm(2.4));
+    ctx.lineTo(X + CW, footTop - mm(2.4));
+    ctx.stroke();
+    ctx.restore();
+    txt(ctx, '© 뇽이쌤과 함께하는 소통의 즐거움 • 무단배포 및 2차 재가공을 엄격히 금지합니다.',
+      X, footTop + footLH / 2, 7.8, 700, CO.mute);
+    txt(ctx, '하루 3번, 천천히 따라 말해 보세요.', X + CW, footTop + footLH / 2, 7.8, 700, CO.mute, 'right');
+
+    /* ===== 본문 — 제목 + 난이도 알약 ===== */
+    var bodyTop = y + mm(SH_GAP), bodyBot = footTop - mm(2.4) - mm(SH_GAP);
+    var h3LH = pp(10.4) * 1.35, instLH = pp(8.8) * 1.35;
+    var hT = '🌀 말소리 미로 탈출하기';
+    var hTw = txtW(ctx, hT, 10.4, 900);
+    txt(ctx, hT, X, bodyTop + h3LH / 2, 10.4, 900, CO.ink);
+    txt(ctx, '단어 ' + lay.words.length + '개', X + hTw + mm(2), bodyTop + h3LH / 2, 8.6, 800, CO.mute);
+    var pillT = d.cols + '×' + d.rows + ' · 갈림길 ' + mmaze.forks + '곳 · 막다른 길 ' + mmaze.offDead.length + '곳';
+    var pFs = 7.8, pTw = txtW(ctx, pillT, pFs, 900);
+    var pPadX = mm(3), pH = pp(pFs) + mm(2.4), pW = pTw + pPadX * 2;
+    var pX = X + CW - pW, pY = bodyTop + (h3LH - pH) / 2;
+    box(ctx, pX, pY, pW, pH, pH / 2, '#FCE6D6', '#DE6F3E', 1.2);
+    txt(ctx, pillT, pX + pW / 2, pY + pH / 2, pFs, 900, '#9F3E19', 'center');
+    /* 안내 문장 — 굵게 강조할 부분만 진하게 */
+    var iy = bodyTop + h3LH + instLH / 2;
+    var segs = [['연필로 ', 700, CO.ink2], ['출발 → 도착', 900, CO.ink],
+      [' 길을 찾아보세요! 길에서 만나는 그림 단어를 ', 700, CO.ink2], ['3번씩', 900, CO.ink],
+      [' 또박또박 말하고 ○에 색칠해요.', 700, CO.ink2]];
+    var ix0 = X;
+    for (i = 0; i < segs.length; i++) {
+      txt(ctx, segs[i][0], ix0, iy, 8.8, segs[i][1], segs[i][2]);
+      ix0 += txtW(ctx, segs[i][0], 8.8, segs[i][1]);
+    }
+    var innerTop = bodyTop + h3LH + instLH + mm(1.8);
+
+    /* ===== 아래 두 상자 (높이를 먼저 재서 미로에 남는 높이를 정합니다) ===== */
+    var boxGap = mm(3), bPadX = mm(3), bPadY = mm(2.2);
+    var col1W = (CW - boxGap) * 1.35 / 2.35, col2W = CW - boxGap - col1W;
+    var h4Fs = 8.6, h4LH = pp(h4Fs) * 1.3;
+    var chipFs = 7.6, chipH = pp(chipFs) * 1.3 + mm(1.2), chipGapX = mm(1.4), chipGapY = mm(1);
+    var sorted = lay.words.slice().sort(function (a, b) {
+      var x1 = baseWord(a.w), y1 = baseWord(b.w);
+      return x1 < y1 ? -1 : x1 > y1 ? 1 : 0;
+    });
+    var chipBox = pp(chipFs) * 0.95, chipPadX = mm(1.8), chipInGap = mm(1.2);
+    var availChip = col1W - bPadX * 2;
+    var rowsChips = [], curRow = [], curW = 0;
+    for (i = 0; i < sorted.length; i++) {
+      var cTxt = baseWord(sorted[i].w);
+      var cw2 = chipPadX * 2 + chipBox + chipInGap + txtW(ctx, cTxt, chipFs, 700);
+      if (curW > 0 && curW + chipGapX + cw2 > availChip) { rowsChips.push(curRow); curRow = []; curW = 0; }
+      if (curRow.length) curW += chipGapX;
+      curRow.push({ w: cTxt, W: cw2 });
+      curW += cw2;
+    }
+    if (curRow.length) rowsChips.push(curRow);
+    var box1H = bPadY * 2 + h4LH + mm(1.2) + rowsChips.length * chipH + Math.max(0, rowsChips.length - 1) * chipGapY;
+    fnt(ctx, 7.9, 700);
+    var gLines = pdfWrap(ctx, '아이가 길을 헤매도 괜찮아요! 막다른 길의 단어도 신나게 말해 보세요. 끝나면 별을 색칠해 주세요.', col2W - bPadX * 2);
+    var gLH = pp(7.9) * 1.45;
+    var starS = pp(11), starGap = mm(2.4);
+    var starsLH = mm(1.2) + starS;
+    var box2H = bPadY * 2 + h4LH + mm(0.8) + gLines.length * gLH + starsLH;
+    var bottomH = Math.max(box1H, box2H);
+    var bottomTop = bodyBot - bottomH;
+
+    /* ===== 미로 — 남은 공간에 비율을 지켜 가운데 ===== */
+    var gapAbove = mm(2.2);
+    var availH = bottomTop - gapAbove - innerTop;
+    var availW = CW;
+    var VW = lay.vw, VH = lay.vh;
+    var sc = Math.min(availW / VW, availH / VH);
+    var mw = VW * sc, mh = VH * sc;
+    var mx = X + (CW - mw) / 2, my = innerTop + (availH - mh) / 2;
+    drawMazeCanvas(ctx, lay, mx, my, sc, imgByKey);
+
+    /* ===== 아래 두 상자 ===== */
+    var b1x = X, b1y = bottomTop;
+    box(ctx, b1x, b1y, col1W, box1H, mm(3.2), '#FFFAF3', '#EADCCC', 1.4);
+    txt(ctx, '✅ 오늘 미로에서 만난 단어 (체크!)', b1x + bPadX, b1y + bPadY + h4LH / 2, h4Fs, 900, CO.ink);
+    var ry = b1y + bPadY + h4LH + mm(1.2);
+    for (i = 0; i < rowsChips.length; i++) {
+      var rx = b1x + bPadX;
+      for (var k2 = 0; k2 < rowsChips[i].length; k2++) {
+        var ch = rowsChips[i][k2];
+        box(ctx, rx, ry, ch.W, chipH, mm(1.7), '#fff', '#E4D4C0', 1.1);
+        box(ctx, rx + chipPadX, ry + (chipH - chipBox) / 2, chipBox, chipBox, mm(0.5), null, '#C7B3A0', 1);
+        txt(ctx, ch.w, rx + chipPadX + chipBox + chipInGap, ry + chipH / 2, chipFs, 700, CO.ink);
+        rx += ch.W + chipGapX;
+      }
+      ry += chipH + chipGapY;
+    }
+    var b2x = X + col1W + boxGap, b2y = bottomTop;
+    box(ctx, b2x, b2y, col2W, box2H, mm(3.2), '#FFFAF3', '#EADCCC', 1.4);
+    txt(ctx, '🌟 보호자와 함께해요', b2x + bPadX, b2y + bPadY + h4LH / 2, h4Fs, 900, CO.ink);
+    var ty0 = b2y + bPadY + h4LH + mm(0.8);
+    for (i = 0; i < gLines.length; i++) {
+      txt(ctx, gLines[i], b2x + bPadX, ty0 + gLH * (i + 0.5), 7.9, 700, '#6B5546');
+    }
+    /* 별 5개 — 금색 테두리 */
+    var sx0 = b2x + bPadX + starS / 2;
+    var sy0 = ty0 + gLines.length * gLH + mm(1.2) + starS / 2;
+    ctx.save();
+    ctx.strokeStyle = '#D7B88F';
+    ctx.lineWidth = pp(1.6);
+    ctx.lineJoin = 'round';
+    for (i = 0; i < 5; i++) {
+      var ccx = sx0 + i * (starS + starGap), r2 = starS / 2;
+      ctx.beginPath();
+      for (var pi = 0; pi < 10; pi++) {
+        var ang = -Math.PI / 2 + pi * Math.PI / 5;
+        var rr2 = (pi % 2) ? r2 * 0.42 : r2;
+        var px2 = ccx + Math.cos(ang) * rr2, py2 = sy0 + Math.sin(ang) * rr2;
+        if (pi === 0) ctx.moveTo(px2, py2); else ctx.lineTo(px2, py2);
+      }
+      ctx.closePath(); ctx.stroke();
+    }
+    ctx.restore();
+
+    /* 홑빛(mono) — 화면의 .sheet.mono 필터와 같게 전체를 회색으로 */
+    if (state.mono) {
+      var dd = ctx.getImageData(0, 0, PDF_W, PDF_H), p2 = dd.data, i2;
+      for (i2 = 0; i2 < p2.length; i2 += 4) {
+        var g2 = 0.299 * p2[i2] + 0.587 * p2[i2 + 1] + 0.114 * p2[i2 + 2];
+        g2 = (g2 - 128) * 1.06 + 128;
+        p2[i2] = p2[i2 + 1] = p2[i2 + 2] = g2 < 0 ? 0 : g2 > 255 ? 255 : g2;
+      }
+      ctx.putImageData(dd, 0, 0);
+    }
+  }
+
   /* ---------- PDF 1.4 빌더 (JPEG 1장 = A4 1페이지) ---------- */
   function pdfDataUrlBytes(url) {
     var b64 = url.split(',')[1], bin = atob(b64);
@@ -6048,9 +6922,10 @@ var NYONG_CHAR = {
 
   /* ---------- 연습지 → PDF ---------- */
   function buildSheetPdf() {
-    var items = basket.slice(0, 12);
+    var items = state.format === 'maze' ? basket : basket.slice(0, 12);
     var keys = [];
     function addKey(k) { if (k && keys.indexOf(k) < 0) keys.push(k); }
+    if (state.format === 'maze') ensureMazeLayout();
     if (state.format === 'board') { addKey('flag'); addKey('flagcheck'); addKey('dice'); }
     items.forEach(function (b) { addKey(pdfImgKey(b)); });
     var jobs = [pdfBrandSrc()];
@@ -6093,6 +6968,7 @@ var NYONG_CHAR = {
   /* 연습지 내용(담은 단어·양식·홑빛·이름·한마디·날짜)이 그대로면 만들어 둔 PDF를 다시 씁니다 */
   function pdfSig() {
     return basket.map(function (b) { return b.w + (b.mark || ''); }).join('|') + '#' + state.format +
+      (state.format === 'maze' ? '#' + state.mazeDiff + '#' + state.mazeSeed : '') +
       (state.mono ? '#mono' : '') + '#' + state.name + '#' + state.tip + '#' + state.date;
   }
   function pdfInjectStyle() {
@@ -10310,34 +11186,59 @@ var NYONG_CHAR = {
 
     $('childName').addEventListener('input', function () {
       state.name = this.value;
-      store.set('settings', { name: state.name, date: state.date, tip: state.tip, format: state.format, mono: state.mono });
+      saveSettings();
       renderSheet();
     });
     $('sessionDate').addEventListener('change', function () {
       state.date = this.value || todayISO();
-      store.set('settings', { name: state.name, date: state.date, tip: state.tip, format: state.format, mono: state.mono });
+      saveSettings();
       renderSheet();
     });
     $('teacherTip').addEventListener('input', function () {
       state.tip = this.value;
-      store.set('settings', { name: state.name, date: state.date, tip: state.tip, format: state.format, mono: state.mono });
+      saveSettings();
       renderSheet();
     });
     $('monoPrint').addEventListener('change', function () {
       state.mono = this.checked;
-      store.set('settings', { name: state.name, date: state.date, tip: state.tip, format: state.format, mono: state.mono });
+      saveSettings();
       renderSheet();
     });
 
     document.querySelectorAll('.fmt').forEach(function (b) {
       b.addEventListener('click', function () {
-        state.format = b.getAttribute('data-format');
+        var nextFmt = b.getAttribute('data-format');
+        /* 🌀 미로 버튼을 누를 때마다 새 미로 — 벽·정답 경로·단어 자리가 모두 새로 섞입니다 */
+        if (nextFmt === 'maze') { newMazeSeed(); mazeState.sig = ''; }
+        state.format = nextFmt;
         document.querySelectorAll('.fmt').forEach(function (x) {
           x.setAttribute('aria-pressed', String(x === b));
         });
-        store.set('settings', { name: state.name, date: state.date, tip: state.tip, format: state.format, mono: state.mono });
+        syncMazeCtl();
+        saveSettings();
         renderSheet();
       });
+    });
+
+    /* 🌀 미로 난이도 (쉬움 5×4 · 보통 9×7 · 어려움 12×10)와 🔀 미로 섞기 */
+    document.querySelectorAll('.mz-diff').forEach(function (b) {
+      b.addEventListener('click', function () {
+        state.mazeDiff = b.getAttribute('data-maze-diff');
+        document.querySelectorAll('.mz-diff').forEach(function (x) {
+          x.setAttribute('aria-pressed', String(x === b));
+        });
+        newMazeSeed();
+        mazeState.sig = '';
+        saveSettings();
+        renderSheet();
+      });
+    });
+    var mzShuffle = $('mazeShuffle');
+    if (mzShuffle) mzShuffle.addEventListener('click', function () {
+      newMazeSeed();
+      mazeState.sig = '';
+      renderSheet();
+      toast('새 미로로 섞었어요!');
     });
 
     $('printBtn').addEventListener('click', function () {
@@ -10401,7 +11302,9 @@ var NYONG_CHAR = {
     var savedSettings = store.get('settings', {});
     if (savedSettings.name) state.name = savedSettings.name;
     if (savedSettings.tip) state.tip = savedSettings.tip;
-    if (savedSettings.format) state.format = savedSettings.format;
+    if (savedSettings.format && document.querySelector('.fmt[data-format="' + savedSettings.format + '"]')) state.format = savedSettings.format;
+    if (savedSettings.mazeDiff && MAZE_DIFFS[savedSettings.mazeDiff]) state.mazeDiff = savedSettings.mazeDiff;
+    if (!state.mazeSeed) newMazeSeed();
     if (savedSettings.mono) state.mono = savedSettings.mono;
     state.date = savedSettings.date || todayISO();
 
@@ -10412,6 +11315,7 @@ var NYONG_CHAR = {
     document.querySelectorAll('.fmt').forEach(function (b) {
       b.setAttribute('aria-pressed', String(b.getAttribute('data-format') === state.format));
     });
+    syncMazeCtl();
 
     var custom = store.get('customWords', []);
     custom.forEach(function (w) {
