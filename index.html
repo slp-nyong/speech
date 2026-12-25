@@ -828,15 +828,13 @@ main{display:flex;flex-direction:column;gap:18px;min-width:0}
 /* 그림이 흰 창 안을 가득 채웁니다(가장자리 여백 1px만) — flex 축소로 그림이 6~8px까지 작아지던 문제 수정 */
 .fish-win img{position:absolute;left:1px;top:1px;width:calc(100% - 2px);height:calc(100% - 2px);object-fit:contain;display:block;-webkit-user-drag:none;margin:0;padding:0}
 .fish-win .lc{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:clamp(12px,calc(var(--fish-w, 640px) * .026),20px);font-weight:900;color:var(--ink-2);line-height:1}
+/* 꽝 장화·해초 — 점선 테두리·배경·글자 없이 그림(이모지)만 물속에 둥둥 (2026-12-25) */
 .fish-junk{
   position:absolute;left:0;top:0;z-index:1;pointer-events:none;box-sizing:border-box;
-  width:auto;min-width:58px;height:auto;padding:5px 8px;gap:1px;
-  background:rgba(255,255,255,.2);border:2px dashed rgba(255,255,255,.8);border-radius:12px;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;
-  color:#FFF;font-weight:900;font-size:clamp(10px,calc(var(--fish-w, 640px) * .0165),11.5px);line-height:1.15;white-space:nowrap;
-  text-shadow:0 1px 0 rgba(10,55,80,.4);will-change:transform;
+  width:auto;height:auto;padding:0;background:none;border:0;border-radius:0;
+  display:flex;align-items:center;justify-content:center;will-change:transform;
 }
-.fish-junk .em{display:block;font-size:clamp(19px,calc(var(--fish-w, 640px) * .033),27px);line-height:1.02;text-shadow:none}
+.fish-junk .em{display:block;font-size:clamp(26px,calc(var(--fish-w, 640px) * .048),40px);line-height:1;text-shadow:none;filter:drop-shadow(0 2px 3px rgba(10,55,80,.35))}
 .fish-float{
   position:absolute;left:50%;top:20%;z-index:8;transform:translate(-50%,-50%);opacity:0;pointer-events:none;
   background:#FFE46B;border:2px solid #3A2A21;border-radius:999px;padding:3px 12px;font-size:clamp(11px,calc(var(--fish-w, 640px) * .019),13.5px);
@@ -884,6 +882,9 @@ button.fish-caught-item:hover{border-color:var(--primary);background:#FFFBF4}
 .fish-caught-item .im .lc{font-size:24px;font-weight:900;color:var(--ink-2)}
 .fish-caught-item .tx{font-size:11.5px;font-weight:900;color:var(--ink);line-height:1.15;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fish-caught-item.empty{border-style:dashed;background:#FFFDF9;height:76px;color:#CCB9A5;font-size:19px}
+/* 😅 놓친 단어 칸 — 잡은 단어와 같은 그림 카드, 은은하게 놓침 구분 (2026-12-25) */
+.race-missed-grid .fish-caught-item.is-missed{border-color:#E2C4B8;background:#FFFCFA}
+.race-missed-grid button.fish-caught-item.is-missed:hover{border-color:#DE6F3E;background:#FFF4EC}
 .fish-missed{display:flex;flex-wrap:wrap;gap:6px;font-size:12px;font-weight:800;color:var(--ink-3)}
 .fish-missed-chip{display:inline-flex;align-items:center;gap:4px;background:#FFF7EC;border:1.5px solid #E8D5BC;border-radius:999px;padding:3px 9px;font-size:11.5px;font-weight:900;color:var(--ink-2);white-space:nowrap}
 .fish-missed-chip b{color:#B44D20}
@@ -1054,6 +1055,11 @@ button.fish-caught-item:hover{border-color:var(--primary);background:#FFFBF4}
 .race-over-counts .rc-pill.miss{border-color:#EBC3B2;color:#B44D20;background:#FFF0EA}
 .fish-missed-chip.miss{background:#FFF0EA;border-color:#EBC3B2;color:#B44D20}
 .race-done-words{max-height:128px;overflow-y:auto}
+/* 🏁 달리기 끝 요약 — 통계는 한 줄(nowrap), ‘완벽해요! 🏆’는 바로 아래 별도 줄 (2026-12-25) */
+#raceDoneText{width:100%;max-width:min(100%,440px);font-size:inherit;line-height:1.35}
+#raceDoneText .race-done-stats{display:block;font-size:clamp(9.4px,2.55vw,12.5px);font-weight:900;letter-spacing:-.3px;line-height:1.45;color:var(--ink-2);white-space:nowrap}
+#raceDoneText .race-done-sub{display:block;margin-top:1px;font-size:clamp(11px,2.8vw,13px);font-weight:900;letter-spacing:-.2px;line-height:1.35;color:#A9621B;white-space:nowrap}
+#raceDone .race-done-words{flex:0 0 auto}  /* 요약 단어 칩이 눌려 아래 줄이 잘리지 않게 자연 높이 유지 */
 .race-pop{
   position:absolute;left:0;top:0;z-index:9;pointer-events:none;transform:translate(-50%,-50%);
   display:flex;align-items:center;gap:2px;font-size:23px;font-weight:900;color:#FFF;white-space:nowrap;
@@ -3778,7 +3784,7 @@ try { if (localStorage.getItem('nyong_ticket_code')) document.documentElement.cl
         </div>
         <div class="fish-side-card" id="raceMissedCard" hidden>
           <h3 class="fish-side-title">😅 놓친 단어 <span class="fish-count" id="raceMissedCount">0</span></h3>
-          <div class="fish-missed" id="raceMissed"></div>
+          <div class="fish-caught race-missed-grid" id="raceMissed" role="group" aria-label="놓친 단어"></div>
         </div>
         <p class="fish-tip" id="raceTip">💡 <b>자유 드라이브</b> — 나오는 단어는 <b>전부 다 잡아요!</b> 장애물만 쏙 피하면 돼요. 미션 드라이브는 제시된 1개 단어만 골라 잡아요.</p>
       </div>
@@ -11982,8 +11988,8 @@ var NYONG_CHAR = {
     if (!jk || !jk.el) return;
     jk.el.hidden = !fishGame.junk || jk.gone;
     if (jk.el.hidden) return;
-    /* 배지 크기는 CSS(width:auto · min-width 58px · padding 5px 8px)가 정합니다 — 글자가 프레임 밖으로
-       잘리지 않게 실제로 잰 크기를 히트박스와 바닥 여유에 씁니다 */
+    /* 그림(이모지) 크기는 CSS(font-size)가 정합니다 — 테두리·글자 없이 그림만이라
+       실제로 잰 그림 크기를 히트박스와 바닥 여유에 씁니다 */
     var pw = jk.el.offsetWidth, ph = jk.el.offsetHeight;
     if (pw && ph) { jk.pw = pw; jk.ph = ph; }
     var wD = jk.pw ? jk.pw / geo.s : jk.wD, hD = jk.ph ? jk.ph / geo.s : jk.hD;
@@ -12110,7 +12116,10 @@ var NYONG_CHAR = {
       var def = FISH_JUNK_DEF[key];
       var el2 = document.createElement('div');
       el2.className = 'fish-junk';
-      el2.innerHTML = '<span class="em">' + def.em + '</span><span class="tx">' + esc(def.label) + '</span>';
+      el2.title = def.label;
+      el2.setAttribute('role', 'img');
+      el2.setAttribute('aria-label', def.label);
+      el2.innerHTML = '<span class="em" aria-hidden="true">' + def.em + '</span>';
       if (box) box.appendChild(el2);
       var jk = {
         key: key, def: def, el: el2, wD: def.w, hD: def.h, pw: 0, ph: 0,
@@ -12809,8 +12818,11 @@ var NYONG_CHAR = {
 
   function raceRenderMissed() {
     var g = raceGame, card = $('raceMissedCard'), box = $('raceMissed'), cnt = $('raceMissedCount');
+    /* 잡은 단어(raceRenderCaught)와 같은 그림 카드 버튼 — 누르면 큰 카드로 따라 말하기 연습 */
     if (box) box.innerHTML = g.missed.map(function (w) {
-      return '<span class="fish-missed-chip miss">😅 ' + esc(baseWord(w)) + '</span>';
+      return '<button class="fish-caught-item is-missed" type="button" data-word="' + esc(w) + '" aria-label="' +
+        esc(baseWord(w)) + ' 다시 보기"><span class="im">' + gamePicHTML(w) + '</span><span class="tx">' +
+        esc(baseWord(w)) + '</span></button>';
     }).join('');
     if (cnt) cnt.textContent = String(g.missed.length);
     if (card) card.hidden = !g.missed.length;
@@ -13285,8 +13297,10 @@ var NYONG_CHAR = {
     raceStopLoop();
     var card = $('raceModalCard');
     if (card) {
+      /* 놓친 단어 카드에서 열면 배지도 ‘😅 놓친 단어’로 */
+      var isMissedWord = g.missed.indexOf(word) >= 0 && g.caught.indexOf(word) < 0;
       card.innerHTML = gameCardHTML({
-        badge: '🏁 잡은 단어',
+        badge: isMissedWord ? '😅 놓친 단어' : '🏁 잡은 단어',
         word: word,
         prompts: false,
         btnId: 'raceContinueBtn',
@@ -13326,15 +13340,18 @@ var NYONG_CHAR = {
     var missedN = g.missed.length;
     var title = $('raceDoneTitle');
     if (title) {
+      /* 놓친 단어가 있으면 제목은 ‘🏁 달리기 끝!’만 단독 줄로 — 요약 숫자는 아래 통계 한 줄이 맡습니다 */
       title.textContent = missedN
-        ? '🏁 달리기 끝! 잡은 단어 ' + g.caught.length + '개 · 놓친 단어 ' + missedN + '개'
+        ? '🏁 달리기 끝!'
         : (g.mode === 'mission' ? '🎯 미션 드라이브 완주!' : '🏁 모든 단어를 다 잡았어요!');
     }
     var dt = $('raceDoneText');
     if (dt) {
-      dt.textContent = '잡은 단어 ' + g.caught.length + '개' + (missedN ? ' · 놓친 단어 ' + missedN + '개' : '') +
-        '! ❤️ ' + g.lives + '/' + RACE_LIVES_MAX + '개 남김' +
-        (g.bumps ? ' (장애물 ' + g.bumps + '번 쿵!)' : ' · 장애물 0번 쿵! 완벽해요! 🏆');
+      /* 통계는 한 줄(nowrap) — ‘완벽해요! 🏆’는 그 아래 별도 줄로 내려 한 줄 통계를 밀지 않게 합니다 */
+      var statsTxt = '잡은 단어 ' + g.caught.length + '개' + (missedN ? ' · 놓친 단어 ' + missedN + '개' : '') +
+        '! ❤️ ' + g.lives + '/' + RACE_LIVES_MAX + '개 남김 · 장애물 ' + g.bumps + '번 쿵!';
+      dt.innerHTML = '<span class="race-done-stats">' + statsTxt + '</span>' +
+        (g.bumps ? '' : '<span class="race-done-sub">완벽해요! 🏆</span>');
     }
     var dw = $('raceDoneWords');
     if (dw) {
@@ -13623,6 +13640,13 @@ var NYONG_CHAR = {
     });
     var cl = $('raceCaught');
     if (cl) cl.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-word]');
+      if (!b) return;
+      var w = b.getAttribute('data-word');
+      if (w && gameTab === 'racing') raceOpenCard(w, true);
+    });
+    var ml = $('raceMissed');
+    if (ml) ml.addEventListener('click', function (e) {
       var b = e.target.closest('[data-word]');
       if (!b) return;
       var w = b.getAttribute('data-word');
