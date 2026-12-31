@@ -3662,7 +3662,7 @@ try { if (localStorage.getItem('nyong_ticket_code')) document.documentElement.cl
   <section id="gameRacing" class="race-view no-print" role="tabpanel" data-game-panel="racing" aria-label="레이싱 단어 잡기" hidden>
     <div class="rl-hero">
       <h2>🚗 레이싱 단어 잡기</h2>
-      <p class="desc">도로를 달리며 앞에 나타나는 그림 단어를 잡아요. <b>자유 드라이브</b>는 보이는 단어를 전부 다 잡고, <b>미션 드라이브</b>는 그림과 함께 제시된 1개 단어만 골라 잡아요. 놓친 단어는 화면에서 사라지고, 장애물에 부딪히면 하트가 하나씩 줄어요. <b>하트 5개</b>를 모두 잃으면 게임 아웃! (부딪힌 뒤 1.1초는 깜빡이는 무적 시간이에요)</p>
+      <p class="desc">도로를 달리며 앞에 나타나는 그림 단어를 잡아요. <b>자유 드라이브</b>는 보이는 단어를 전부 다 잡고, <b>미션 드라이브</b>는 그림과 함께 제시된 1개 단어만 골라 잡아요. 놓친 단어는 하트가 남아 있는 동안 다시 나와요! 장애물에 부딪히면 하트가 하나씩 줄어요. <b>하트 5개</b>를 모두 잃으면 게임 아웃! (부딪힌 뒤 1.1초는 깜빡이는 무적 시간이에요)</p>
       <div class="rl-status">
         <span class="rl-pill" id="raceSourcePill">/ㅁ/ 단어에서 골랐어요</span>
         <span class="rl-pill">잡은 단어 <b id="raceScore">0</b> / <b id="raceGoal">6</b>개</span>
@@ -3689,8 +3689,8 @@ try { if (localStorage.getItem('nyong_ticket_code')) document.documentElement.cl
       </div>
       <div class="fish-grp"><b>속도</b>
         <div class="chips" id="raceSpeedChips" role="group" aria-label="속도 고르기">
-          <button class="chip" type="button" data-rspeed="slow" aria-pressed="false">🐢 느리게</button>
-          <button class="chip" type="button" data-rspeed="normal" aria-pressed="true">🚗 보통</button>
+          <button class="chip" type="button" data-rspeed="slow" aria-pressed="true">🐢 느리게</button>
+          <button class="chip" type="button" data-rspeed="normal" aria-pressed="false">🚗 보통</button>
           <button class="chip" type="button" data-rspeed="fast" aria-pressed="false">🚀 빠르게</button>
         </div>
       </div>
@@ -3767,7 +3767,7 @@ try { if (localStorage.getItem('nyong_ticket_code')) document.documentElement.cl
                 <button class="race-go-btn" type="button" id="raceGoBtn">🏁 출발하기!</button>
               </div>
             </div>
-            <p class="sr-only" id="raceHowto">도로를 좌우로 자유롭게 달려 단어 카드를 잡습니다. 왼쪽·오른쪽 버튼을 누르고 있거나 도로를 손가락으로 끌거나 키보드 화살표로 차를 옮깁니다. 장애물에 부딪히면 잠깐 흔들리고 하트가 하나 줄며 1.1초 동안 깜빡이는 무적 시간이 생깁니다. 하트 5개를 모두 잃으면 게임 아웃! 단어를 끝까지 잡지 못하고 화면 아래로 지나가면 놓친 단어가 됩니다.</p>
+            <p class="sr-only" id="raceHowto">도로를 좌우로 자유롭게 달려 단어 카드를 잡습니다. 왼쪽·오른쪽 버튼을 누르고 있거나 도로를 손가락으로 끌거나 키보드 화살표로 차를 옮깁니다. 장애물에 부딪히면 잠깐 흔들리고 하트가 하나 줄며 1.1초 동안 깜빡이는 무적 시간이 생깁니다. 하트 5개를 모두 잃으면 게임 아웃! 단어를 끝까지 잡지 못하고 화면 아래로 지나가면 하트가 남아 있는 동안 다시 위에서 내려와요. 하트를 모두 잃으면 못 잡은 단어가 놓친 단어로 남습니다.</p>
           </div>
           <div class="race-steer">
             <button class="race-steer-btn" type="button" id="raceLeft">◀ 왼쪽으로</button>
@@ -11737,18 +11737,20 @@ var NYONG_CHAR = {
        몸통 실루엣을 원의 중심에 대해 좌우 대칭(타원/원)으로 만들어 좌우 어느 방향으로 헤엄쳐도
        (SVG만 뒤집힘 · 그림 원은 고정) 원 + 테두리 + 4단위 여유가 100% 몸통 안쪽(진한 외곽선 안)에 있게 했습니다.
        눈·입은 그림 원과 겹치지 않게 바깥쪽에 둡니다. */
+  /* head: 얼굴 판정 범위 — 그 그림의 기본 SVG 방향 기준 정규화 0~1 (눈·볼·입·주둥이 앞 여유, 그림 원 몸통과 꼬리는 제외).
+     헤엄치는 방향(dir)에 맞춰 fishSnoutBox 가 좌우를 뒤집어 씁니다 (2026-12-31) */
   var FISH_SHAPES = [
-    { key: 'whale', vw: 166, vh: 104, circle: true, win: { l: 62, t: 24, w: 56, h: 56 },
+    { key: 'whale', vw: 166, vh: 104, circle: true, win: { l: 62, t: 24, w: 56, h: 56 }, head: { x0: 0.68, x1: 1.06, y0: 0.16, y1: 0.84 },
       svg: '<path d="M18,52 L2,30 L10,52 L2,74 Z" fill="#FF9B5C" stroke="#3A2A21" stroke-width="2.5" stroke-linejoin="round"/><path d="M74,15 Q94,0 108,17 Z" fill="#FF9B5C" stroke="#3A2A21" stroke-width="2.4" stroke-linejoin="round"/><ellipse cx="90" cy="52" rx="70" ry="39" fill="#FFD4AD" stroke="#3A2A21" stroke-width="2.8"/><circle cx="140" cy="40" r="4" fill="#3A2A21"/><path d="M147,57 Q152,62 158,56" fill="none" stroke="#3A2A21" stroke-width="2.3" stroke-linecap="round"/>' },
-    { key: 'angel', vw: 144, vh: 116, circle: true, nativeLeft: true, win: { l: 45, t: 31, w: 54, h: 54 },
+    { key: 'angel', vw: 144, vh: 116, circle: true, nativeLeft: true, win: { l: 45, t: 31, w: 54, h: 54 }, head: { x0: -0.05, x1: 0.33, y0: 0.14, y1: 0.86 },
       svg: '<path d="M110,58 L136,34 L128,58 L136,82 Z" fill="#63B3ED" stroke="#3A2A21" stroke-width="2.4" stroke-linejoin="round"/><ellipse cx="72" cy="58" rx="46" ry="40" fill="#C4E9FF" stroke="#3A2A21" stroke-width="2.8"/><path d="M56,22 Q72,2 92,20 Z" fill="#63B3ED" stroke="#3A2A21" stroke-width="2.4" stroke-linejoin="round"/><path d="M30,58 L14,50 L22,58 L14,66 Z" fill="#63B3ED" stroke="#3A2A21" stroke-width="2.4" stroke-linejoin="round"/><circle cx="36" cy="50" r="3.6" fill="#3A2A21"/><path d="M40,70 Q36,74 31,70" fill="none" stroke="#3A2A21" stroke-width="2.3" stroke-linecap="round"/>' },
-    { key: 'puffer', vw: 126, vh: 104, circle: true, win: { l: 35, t: 24, w: 56, h: 56 },
+    { key: 'puffer', vw: 126, vh: 104, circle: true, win: { l: 35, t: 24, w: 56, h: 56 }, head: { x0: 0.69, x1: 1.06, y0: 0.16, y1: 0.84 },
       svg: '<path d="M22,52 L4,37 L10,52 L4,67 Z" fill="#F48FB1" stroke="#3A2A21" stroke-width="2.3" stroke-linejoin="round"/><circle cx="63" cy="52" r="46" fill="#FFE0EE" stroke="#3A2A21" stroke-width="2.8"/><path d="M44,17 L54,3 L65,12 Z" fill="#F48FB1" stroke="#3A2A21" stroke-width="2.2" stroke-linejoin="round"/><circle cx="100" cy="38" r="3.6" fill="#3A2A21"/><path d="M96,64 Q100,68 104,63" fill="none" stroke="#3A2A21" stroke-width="2.3" stroke-linecap="round"/>' },
-    { key: 'minnow', vw: 124, vh: 84, circle: true, nativeLeft: true, win: { l: 34, t: 18, w: 48, h: 48 },
+    { key: 'minnow', vw: 124, vh: 84, circle: true, nativeLeft: true, win: { l: 34, t: 18, w: 48, h: 48 }, head: { x0: -0.05, x1: 0.30, y0: 0.14, y1: 0.86 },
       svg: '<path d="M102,42 L122,24 L114,42 L122,60 Z" fill="#72C26C" stroke="#3A2A21" stroke-width="2.3" stroke-linejoin="round"/><ellipse cx="58" cy="42" rx="48" ry="36" fill="#D5F4D0" stroke="#3A2A21" stroke-width="2.6"/><circle cx="22" cy="35" r="3.2" fill="#3A2A21"/><path d="M27,48 Q22,53 16,48" fill="none" stroke="#3A2A21" stroke-width="2.2" stroke-linecap="round"/>' },
-    { key: 'long', vw: 150, vh: 100, circle: true, win: { l: 57, t: 23, w: 54, h: 54 },
+    { key: 'long', vw: 150, vh: 100, circle: true, win: { l: 57, t: 23, w: 54, h: 54 }, head: { x0: 0.70, x1: 1.06, y0: 0.16, y1: 0.84 },
       svg: '<path d="M24,50 L2,28 L10,50 L2,72 Z" fill="#B794F4" stroke="#3A2A21" stroke-width="2.4" stroke-linejoin="round"/><path d="M70,15 Q84,0 100,15 Z" fill="#B794F4" stroke="#3A2A21" stroke-width="2.2"/><ellipse cx="84" cy="50" rx="64" ry="36" fill="#EAE0FF" stroke="#3A2A21" stroke-width="2.6"/><circle cx="132" cy="42" r="3.2" fill="#3A2A21"/><path d="M133,57 Q138,61 143,56" fill="none" stroke="#3A2A21" stroke-width="2.3" stroke-linecap="round"/>' },
-    { key: 'gold', vw: 122, vh: 82, circle: true, nativeLeft: true, win: { l: 33, t: 17, w: 48, h: 48 },
+    { key: 'gold', vw: 122, vh: 82, circle: true, nativeLeft: true, win: { l: 33, t: 17, w: 48, h: 48 }, head: { x0: -0.05, x1: 0.30, y0: 0.14, y1: 0.86 },
       svg: '<path d="M98,41 L120,19 L112,41 L120,63 Z" fill="#F6C344" stroke="#3A2A21" stroke-width="2.3" stroke-linejoin="round"/><ellipse cx="57" cy="41" rx="45" ry="31" fill="#FFF3BF" stroke="#3A2A21" stroke-width="2.6"/><circle cx="24" cy="34" r="3.2" fill="#3A2A21"/><path d="M28,47 Q23,52 17,47" fill="none" stroke="#3A2A21" stroke-width="2.2" stroke-linecap="round"/>' }
   ];
   var FISH_JUNK_DEF = {
@@ -12243,16 +12245,21 @@ var NYONG_CHAR = {
     else fishStart();
   }
 
-  /* 물고기 주둥이(입) 판정 상자 — 헤엄치는 쪽 끝만.
-     · 오른쪽으로 헤엄치면(dir>0): 가로 [왼쪽 + 폭*0.72, 왼쪽 + 폭*1.06]  (주둥이 끝 작은 여유)
-     · 왼쪽으로 헤엄치면(dir<0): 가로 [왼쪽 − 폭*0.06, 왼쪽 + 폭*0.28]
-     · 세로는 [위 + 높이*0.22, 위 + 높이*0.80] — 몸통 가운데·꼬리에 닿으면 잡히지 않습니다 */
+  /* 물고기 얼굴 판정 상자 — 2026-12-31 “얼굴 부분에 닿여도 잡을 수 있게 (몸통은 말고)”.
+     shape.head 는 그 그림의 기본 SVG 방향 기준 정규화 좌표(0~1)로 눈·볼·입·주둥이 앞 여유를 덮고,
+     그림 원(.fish-win) 몸통 가운데와 꼬리는 뺀 ‘얼굴 전체’입니다.
+     · 화면에 그려진 모습과 같은 기준으로 뒤집어야 눈·입이 그려진 자리와 100% 일치합니다
+       (flip 조건은 fishPaintPos 의 SVG 뒤집기와 같습니다: (dir > 0) === nativeLeft)
+     · 뒤집히면 가로 좌표가 1 − x 로 바뀝니다: [1 − x1, 1 − x0] */
   function fishSnoutBox(f) {
+    var shape = FISH_SHAPES[f.shape] || FISH_SHAPES[0];
+    var hd = shape.head || { x0: 0.68, x1: 1.06, y0: 0.16, y1: 0.84 };
     var left = f.xD - f.wD / 2, top = f.yD - f.hD / 2;
+    var flip = (f.dir > 0) === !!shape.nativeLeft;
     var x0, x1;
-    if (f.dir > 0) { x0 = left + f.wD * 0.72; x1 = left + f.wD * 1.06; }
-    else { x0 = left - f.wD * 0.06; x1 = left + f.wD * 0.28; }
-    return { x0: x0, x1: x1, y0: top + f.hD * 0.22, y1: top + f.hD * 0.80 };
+    if (!flip) { x0 = left + f.wD * hd.x0; x1 = left + f.wD * hd.x1; }
+    else { x0 = left + f.wD * (1 - hd.x1); x1 = left + f.wD * (1 - hd.x0); }
+    return { x0: x0, x1: x1, y0: top + f.hD * hd.y0, y1: top + f.hD * hd.y1 };
   }
   function fishHitTest(geo, tipX) {
     var g = fishGame, s = geo.s, hxD = tipX / s, hyD = g.hook.y / s;
@@ -12648,6 +12655,11 @@ var NYONG_CHAR = {
   };
   var RACE_LIVES_MAX = 5;   /* ❤️ 목숨 하트 5개 — 다 잃으면 게임 아웃 */
   var RACE_INVULN_SEC = 1.1; /* 🛡 장애물에 부딪힌 뒤 깜빡이는 무적 시간(초) */
+  /* 🚧 2026-12-31 밸런스 — 단어·장애물이 같은 세로줄(X)로 나란히 내려오지 않게, 장애물이 도로를 벽처럼 막지 않게 */
+  var RACE_ROW_BAND = 160;   /* 위아래 ±160px 안이면 함께 지나가는 같은 높이대로 봅니다 */
+  var RACE_X_GAP = 24;       /* 단어↔장애물 세로줄(X) 최소 여유 */
+  var RACE_WALL_BAND = 120;  /* 장애물끼리 같은 높이대(±120px)에서 통과 폭을 확인 */
+  var RACE_PASS_PAD = 24;    /* 장애물 사이 최소 통과 폭 = 자동차 폭 + 24px */
   var RACE_OBS = [
     { key: 'barr',   em: '🚧', w: 46, h: 42, label: '바리케이드' },
     { key: 'banana', em: '🍌', w: 40, h: 40, label: '바나나' },
@@ -12657,7 +12669,7 @@ var NYONG_CHAR = {
   ];
   var raceGame = {
     pool: [], fullPool: [], src: 'auto', basketCount: 0, sig: '',
-    mode: 'free', carKey: 'red', speed: 'normal',
+    mode: 'free', carKey: 'red', speed: 'slow',   /* 기본 속도 ‘느리게’ (2026-12-31) */
     target: 0, caught: [], missed: [], bumps: 0, streak: 0, lives: 5, invulnUntil: 0,
     order: [], ti: 0, cur: '', targetSpawnAt: 0,
     toks: [], obs: [], spawnQ: [], nextWordSpawn: 0, obsTimer: 0,
@@ -12708,7 +12720,7 @@ var NYONG_CHAR = {
   }
 
   function raceSaveOpts() {
-    store.set('racing', { carKey: raceGame.carKey });
+    store.set('racing', { carKey: raceGame.carKey, speed: raceGame.speed });
   }
   function raceApplyCar() {
     var c = RACE_CAR_COLORS[raceGame.carKey] || RACE_CAR_COLORS.red;
@@ -12795,8 +12807,8 @@ var NYONG_CHAR = {
     var tipEl = $('raceTip');
     if (tipEl) {
       tipEl.innerHTML = g.mode === 'mission'
-        ? '🎯 <b>미션 드라이브</b> — 위에 그림과 함께 제시된 1개 단어만 골라 잡아요! 다른 단어는 살짝 튕기고, 목표 단어를 놓치면 다음 단어로 넘어가요.'
-        : '💡 <b>자유 드라이브</b> — 나오는 단어는 <b>전부 다 잡아요!</b> 놓친 단어는 사라지고, 장애물에 5번 부딪히면 게임 아웃이에요.';
+        ? '🎯 <b>미션 드라이브</b> — 위에 그림과 함께 제시된 1개 단어만 골라 잡아요! 다른 단어는 살짝 튕기고, 목표 단어를 놓치면 잠시 뒤 다시 내려와요.'
+        : '💡 <b>자유 드라이브</b> — 나오는 단어는 <b>전부 다 잡아요!</b> 놓친 단어는 하트가 남아 있는 동안 다시 나와요! 장애물에 5번 부딪히면 게임 아웃이에요.';
     }
   }
 
@@ -12903,14 +12915,90 @@ var NYONG_CHAR = {
     }
     return false;
   }
-  function raceFindFreeX(g, geo, w, h, y, padX, padY) {
+  /* 주변 Y 구간(±160px)에서 다른 종류(단어↔장애물)와 X 세로줄이 겹치지 않는지 —
+     kind 'tok' 이면 장애물을, 'obs' 이면 도로 위 단어를 봅니다 (2026-12-31) */
+  function raceRowXClear(g, x, y, w, h, kind) {
+    var i, o;
+    if (kind === 'obs') {
+      for (i = 0; i < g.toks.length; i++) {
+        o = g.toks[i];
+        if (o.state !== 'alive') continue;
+        if (Math.abs(o.y - y) <= RACE_ROW_BAND && Math.abs(x - o.x) < (w + o.w) / 2 + RACE_X_GAP) return false;
+      }
+    } else {
+      for (i = 0; i < g.obs.length; i++) {
+        o = g.obs[i];
+        if (!o.alive) continue;
+        if (Math.abs(o.y - y) <= RACE_ROW_BAND && Math.abs(x - o.x) < (w + o.w) / 2 + RACE_X_GAP) return false;
+      }
+    }
+    return true;
+  }
+
+  /* 같은 높이대(±120px) 장애물들이 도로를 벽처럼 다 막지 않는지 —
+     왼쪽 벽·장애물 사이·오른쪽 벽 사이 빈 틈 중 가장 넓은 곳이 carW + 24px 이상이어야 합니다 */
+  function raceObsPassageFree(g, geo, x, y, w, h) {
+    var spans = [{ l: x - w / 2, r: x + w / 2 }], i, o;
+    for (i = 0; i < g.obs.length; i++) {
+      o = g.obs[i];
+      if (!o.alive) continue;
+      if (Math.abs(o.y - y) <= RACE_WALL_BAND) spans.push({ l: o.x - o.w / 2, r: o.x + o.w / 2 });
+    }
+    spans.sort(function (a, b) { return a.l - b.l; });
+    var reach = 0, best = 0;
+    for (i = 0; i < spans.length; i++) {
+      if (spans[i].l - reach > best) best = spans[i].l - reach;
+      if (spans[i].r > reach) reach = spans[i].r;
+    }
+    if (geo.A - reach > best) best = geo.A - reach;
+    return best >= geo.carW + RACE_PASS_PAD;
+  }
+
+  /* 이 자리가 단어(kind 'tok') 또는 장애물(kind 'obs')로 놓기에 안전한지 — 겹침·세로줄·벽 막힘을 모두 봅니다 */
+  function raceXSpotOk(g, geo, x, y, w, h, padX, padY, kind) {
+    if (raceSpotTaken(g, x, y, w, h, padX, padY)) return false;
+    if (!raceRowXClear(g, x, y, w, h, kind)) return false;
+    if (kind === 'obs' && !raceObsPassageFree(g, geo, x, y, w, h)) return false;
+    return true;
+  }
+
+  /* 단어 자리 견주기 — 가까운(±160px) 장애물과 X 거리 여유가 클수록 안전한 자리.
+     다른 단어 박스와 겹치면 아주 큰 감점을 줘 겹치지 않는 자리를 먼저 고릅니다 */
+  function raceTokSafety(g, x, y, w, h, padX, padY) {
+    var best = 1e6, i, o;
+    for (i = 0; i < g.obs.length; i++) {
+      o = g.obs[i];
+      if (!o.alive || Math.abs(o.y - y) > RACE_ROW_BAND) continue;
+      best = Math.min(best, Math.abs(x - o.x) - ((w + o.w) / 2 + RACE_X_GAP));
+    }
+    for (i = 0; i < g.toks.length; i++) {
+      o = g.toks[i];
+      if (o.state !== 'alive') continue;
+      if (raceBoxes(x, y, w, h, o.x, o.y, o.w, o.h, padX, padY)) best -= 1000;
+    }
+    return best;
+  }
+
+  /* 빈 X 자리 찾기 — 30번 시도(무작위)로도 못 찾으면
+     · 장애물(kind 'obs')은 null → 스폰을 안전하게 건너뜁니다
+     · 단어(kind 'tok')는 도로를 24칸으로 나눠 가장 X 거리가 먼 안전한 자리를 고릅니다 */
+  function raceFindFreeX(g, geo, w, h, y, padX, padY, kind) {
+    kind = kind || 'tok';
     var minX = w / 2 + 8, maxX = geo.A - w / 2 - 8;
     if (maxX < minX) return null;
-    for (var k = 0; k < 30; k++) {
-      var x = minX + Math.random() * (maxX - minX);
-      if (!raceSpotTaken(g, x, y, w, h, padX, padY)) return x;
+    var k, x;
+    for (k = 0; k < 30; k++) {
+      x = minX + Math.random() * (maxX - minX);
+      if (raceXSpotOk(g, geo, x, y, w, h, padX, padY, kind)) return x;
     }
-    return null;
+    if (kind === 'obs') return null;
+    var bestX = minX, bestScore = -1e9, steps = 24, sx, sc;
+    for (k = 0; k <= steps; k++) {
+      sx = minX + (maxX - minX) * k / steps;
+      sc = raceTokSafety(g, sx, y, w, h, padX, padY);
+      if (sc > bestScore) { bestScore = sc; bestX = sx; }
+    }
+    return bestX;
   }
 
   function raceSpawnObs(g, geo, initial) {
@@ -12919,8 +13007,10 @@ var NYONG_CHAR = {
     var w = def.w * u, h = def.h * u;
     var y, q;
     if (initial) {
-      var bandTop = 20 + h / 2, bandBot = geo.H - geo.carBottom - geo.carH - 56;
-      if (bandBot <= bandTop + h) return false;
+      /* 출발 직후 1초 구간(차 앞 carTop - 160px)은 비워 두고 그 위쪽에만 놓습니다 (2026-12-31) */
+      var carTop = geo.H - geo.carBottom - geo.carH;
+      var bandTop = 20 + h / 2, bandBot = carTop - 160 - h / 2;
+      if (bandBot <= bandTop + 8) return false;
       y = bandTop + Math.random() * (bandBot - bandTop);
     } else {
       y = -h / 2 - 6;
@@ -12929,8 +13019,8 @@ var NYONG_CHAR = {
         if (g.obs[q].alive && g.obs[q].y < h + 96) return false;
       }
     }
-    var x = raceFindFreeX(g, geo, w, h, y, Math.max(12, 16 * u), initial ? Math.max(22, 28 * u) : Math.max(28, 44 * u));
-    if (x == null) return false;
+    var x = raceFindFreeX(g, geo, w, h, y, Math.max(12, 16 * u), initial ? Math.max(22, 28 * u) : Math.max(28, 44 * u), 'obs');
+    if (x == null) return false;   /* 30번 시도로도 안전한 자리가 없으면 스폰을 건너뜁니다 */
     var el = document.createElement('div');
     el.className = 'race-obs' + (def.puddle ? ' puddle' : '');
     el.style.width = w.toFixed(1) + 'px';
@@ -12974,7 +13064,7 @@ var NYONG_CHAR = {
   function raceSpawnTopTok(word, geo, isTarget) {
     var g = raceGame;
     var t = raceNewTok(word, geo, isTarget);
-    var x = raceFindFreeX(g, geo, t.w, t.h, -t.h / 2 - 6, 16, 26);
+    var x = raceFindFreeX(g, geo, t.w, t.h, -t.h / 2 - 6, 16, 26, 'tok');
     if (x == null) x = t.w / 2 + 8 + Math.random() * Math.max(1, geo.A - t.w - 16);
     t.state = 'alive'; t.x = x; t.y = -t.h / 2 - 6;
     t.el.style.visibility = '';
@@ -13011,21 +13101,23 @@ var NYONG_CHAR = {
     if (!n) return;
     var bandTop = 16, bandBot = Math.max(bandTop + 20, geo.H - geo.carBottom - geo.carH - 104);
     var initMax = geo.A >= 360 ? 6 : 5;
-    var i, j, t, ok, a, tx, ty;
+    var i, j, t, ok, tx, ty;
+
+    /* 출발 직후 장애물 — 폰 1개 · 넓은 화면 2개만, 차 앞 160px 구간은 비워 둡니다 (2026-12-31).
+       장애물을 먼저 놓고, 이어서 단어가 장애물과 같은 세로줄(X)을 피해 배치됩니다 */
+    var ko = geo.A >= 360 ? 2 : 1;
+    for (i = 0; i < ko; i++) raceSpawnObs(g, geo, true);
 
     if (g.mode === 'free') {
       /* 자유 드라이브 — 단어마다 딱 1개. 처음부터 도로에 보이는 만큼 놓고 나머지는 위에서 차례로 내려보냅니다.
-         한 번 놓친 단어는 다시 올라오지 않고 ‘놓친 단어’에 남습니다 */
+         놓친 단어는 하트가 남아 있는 동안 다시 위에서 내려와요 (A안, 2026-12-31) */
       var words = shuffleList(g.pool);
       for (i = 0; i < n; i++) {
         t = raceNewTok(words[i], geo, false);
         ok = false;
         if (i < initMax && bandBot - bandTop > t.h + 18) {
-          for (a = 0; a < 120 && !ok; a++) {
-            tx = t.w / 2 + 8 + Math.random() * Math.max(1, geo.A - t.w - 16);
-            ty = bandTop + t.h / 2 + Math.random() * Math.max(1, bandBot - bandTop - t.h);
-            if (!raceSpotTaken(g, tx, ty, t.w, t.h, 11, 12)) { t.x = tx; t.y = ty; ok = true; }
-          }
+          var slot = racePlaceInitialTok(g, geo, t, bandTop, bandBot);
+          if (slot) { t.x = slot.x; t.y = slot.y; ok = true; }
         }
         if (ok) { t.state = 'alive'; t.el.style.visibility = ''; racePaintTok(t); }
         else g.spawnQ.push(t);
@@ -13038,31 +13130,63 @@ var NYONG_CHAR = {
         t = raceNewTok(others[j], geo, false);
         ok = false;
         if (bandBot - bandTop > t.h + 18) {
-          for (a = 0; a < 80 && !ok; a++) {
-            tx = t.w / 2 + 8 + Math.random() * Math.max(1, geo.A - t.w - 16);
-            ty = bandTop + t.h / 2 + Math.random() * Math.max(1, bandBot - bandTop - t.h);
-            if (!raceSpotTaken(g, tx, ty, t.w, t.h, 11, 12)) { t.x = tx; t.y = ty; ok = true; }
-          }
+          var slot0 = racePlaceInitialTok(g, geo, t, bandTop, bandBot);
+          if (slot0) { t.x = slot0.x; t.y = slot0.y; ok = true; }
         }
         if (ok) { t.state = 'alive'; t.el.style.visibility = ''; racePaintTok(t); }
         else g.spawnQ.push(t);
       }
     }
-    var k = geo.A >= 360 ? 4 : 3;
-    for (i = 0; i < k; i++) raceSpawnObs(g, geo, true);
     raceBuildScenery(geo);
     raceScrollScenery(geo);
+  }
+
+  /* 출발 때 도로에 놓을 단어 자리 — 다른 단어·장애물과 겹치지 않고 ±160px 장애물과 X 세로줄도 분리된
+     ‘안전한 자리’를 줄×가로 격자 → 무작위 30번 순서로 찾습니다. 그래도 없으면 가장 X 거리가 먼 자리를 고릅니다 */
+  function racePlaceInitialTok(g, geo, t, bandTop, bandBot) {
+    var w = t.w, h = t.h, padX = 11, padY = 12;
+    var minX = w / 2 + 8, maxX = geo.A - w / 2 - 8;
+    var yLo = bandTop + h / 2, yHi = bandBot - h / 2;
+    if (maxX < minX || yHi < yLo) return null;
+    /* 줄 간격은 단어 높이 + padY(46px 이상) — 줄이 다르면 같은 X 칸을 다시 써도 겹치지 않습니다 */
+    var rows = Math.max(1, Math.min(3, Math.floor((yHi - yLo) / (h + padY)) + 1));
+    var k, r, x, ty, cands = [], rowY = [];
+    for (r = 0; r < rows; r++) rowY.push(rows === 1 ? (yLo + yHi) / 2 : yLo + (yHi - yLo) * r / (rows - 1));
+    /* 1순위: 줄 위에 가지런히 놓인 안전한 칸 중 무작위 — 이후 단어가 들어갈 자리를 남겨 둡니다 */
+    for (r = 0; r < rows; r++) {
+      for (x = minX; x <= maxX + 0.01; x += 4) {
+        if (raceXSpotOk(g, geo, x, rowY[r], w, h, padX, padY, 'tok')) cands.push({ x: x, y: rowY[r] });
+      }
+    }
+    if (cands.length) return cands[Math.floor(Math.random() * cands.length)];
+    /* 2순위: 줄과 상관없이 무작위 30번 */
+    for (k = 0; k < 30; k++) {
+      ty = yLo + Math.random() * (yHi - yLo);
+      x = minX + Math.random() * (maxX - minX);
+      if (raceXSpotOk(g, geo, x, ty, w, h, padX, padY, 'tok')) return { x: x, y: ty };
+    }
+    /* 3순위: 그래도 없으면 가장 X 거리가 먼(가장 안전한) 자리 */
+    var best = null, bestScore = -1e9, sx, sc;
+    for (r = 0; r < rows; r++) {
+      for (k = 0; k <= 24; k++) {
+        sx = minX + (maxX - minX) * k / 24;
+        sc = raceTokSafety(g, sx, rowY[r], w, h, padX, padY);
+        if (sc > bestScore) { bestScore = sc; best = { x: sx, y: rowY[r] }; }
+      }
+    }
+    return best;
   }
 
   function raceTrySpawnWord(geo) {
     var g = raceGame;
     if (!g.spawnQ.length) return;
     var t = g.spawnQ[0];
-    var x = raceFindFreeX(g, geo, t.w, t.h, -t.h / 2 - 6, 16, 26);
+    var x = raceFindFreeX(g, geo, t.w, t.h, -t.h / 2 - 6, 16, 26, 'tok');
     if (x == null) { g.nextWordSpawn = g.time + 0.22; return; }
     g.spawnQ.shift();
-    t.state = 'alive'; t.x = x; t.y = -t.h / 2 - 6;
-    t.el.style.visibility = '';
+    t.state = 'alive'; t.x = x; t.y = -t.h / 2 - 6; t.bumpUntil = 0;
+    /* A안으로 큐에 다시 들어온 토큰도 같은 요소를 그대로 다시 보여 줍니다 (새로 만들지 않아 DOM 누수 없음) */
+    if (t.el) { t.el.style.display = ''; t.el.style.visibility = ''; }
     racePaintTok(t);
     g.nextWordSpawn = g.time + 0.78 + Math.random() * 0.45;
   }
@@ -13079,28 +13203,52 @@ var NYONG_CHAR = {
     if (g.done || g.state === 'gameover') return;
     if (g.caught.length + g.missed.length >= g.pool.length) raceFinish();
   }
-  /* 단어가 화면 아래로 지나가 버렸을 때 — 다시 큐에 넣지 않고 영구 제거합니다
-     · 자유 드라이브: 놓친 단어로 기록
-     · 미션 드라이브: 지금 목표 단어였면 놓친 단어로 기록하고 바로 다음 목표로, 방해 단어·이미 처리한 단어는 그냥 사라짐 */
+  /* 단어가 화면 아래로 지나갔을 때 — A안(2026-12-31): 하트가 남아 있으면 영구 놓침으로 끝내지 않고
+     다시 위에서 내려보내 아이가 잡을 때까지 다시 만날 수 있게 합니다.
+     · 자유 드라이브: 놓친 단어 토큰을 숨겨 큐 맨 뒤에 다시 넣고 순환 (‘😅 ‘OO’ 다시 나와요!’)
+     · 미션 드라이브: 지금 목표 단어였으면 잠시 뒤(0.7초) 위에서 다시 내려보내고, 다음 목표로 건너뛰지 않습니다
+     · 하트를 모두 잃었을 때만(gameover) 영구 놓침으로 남아 ‘놓친 단어만 다시 도전!’이 열립니다 */
   function raceMissTok(t, geo) {
     var g = raceGame;
     if (t.state !== 'alive') return;
-    if (t.el && t.el.parentNode) t.el.parentNode.removeChild(t.el);
     if (g.mode === 'mission') {
       var wasTarget = (t.word === g.cur);
       t.state = 'gone';
+      /* 미션 토큰은 다시 내려보낼 때 새로 만들어지므로 화면 요소는 바로 치웁니다 (DOM 누수 0) */
+      if (t.el && t.el.parentNode) t.el.parentNode.removeChild(t.el);
       if (wasTarget && g.caught.indexOf(t.word) < 0) {
-        t.state = 'missed';
-        if (g.missed.indexOf(t.word) < 0) g.missed.push(t.word);
-        raceCatchPill('😅 놓쳤어요! 다음 단어!', true);
-        raceMissionAdvance();
-        raceRenderMissed();
-        raceUpdateMeta();
-        raceAfterResolve();
+        if (g.lives > 0 && !g.done && g.state !== 'gameover') {
+          /* A안: 하트가 남아 있으면 목표 단어를 잠시 뒤 위에서 다시 내려보냅니다 */
+          raceCatchPill('😅 ‘' + baseWord(t.word) + '’ 다시 한 번 잡아 보아요!', true);
+          g.targetSpawnAt = g.time + 0.7;
+          raceUpdateMeta();
+        } else {
+          t.state = 'missed';
+          if (g.missed.indexOf(t.word) < 0) g.missed.push(t.word);
+          raceCatchPill('😅 놓쳤어요! 다음 단어!', true);
+          raceMissionAdvance();
+          raceRenderMissed();
+          raceUpdateMeta();
+          raceAfterResolve();
+        }
       }
+    } else if (g.lives > 0 && !g.done && g.state !== 'gameover') {
+      /* A안 — 자유 드라이브: 이미 잡은 단어가 아니면 숨겨서 큐 맨 뒤로 다시 넣습니다 */
+      if (g.caught.indexOf(t.word) >= 0) {
+        t.state = 'gone';
+        if (t.el) t.el.style.display = 'none';
+      } else {
+        t.state = 'queue';
+        if (t.el) { t.el.style.visibility = 'hidden'; t.el.style.display = 'none'; }
+        g.spawnQ.push(t);
+        raceCatchPill('😅 ‘' + baseWord(t.word) + '’ 다시 나와요!', true);
+      }
+      raceUpdateMeta();
+      raceAfterResolve();
     } else {
       t.state = 'missed';
       if (g.missed.indexOf(t.word) < 0) g.missed.push(t.word);
+      if (t.el) t.el.style.display = 'none';
       raceCatchPill('😅 ‘' + baseWord(t.word) + '’ 놓쳤어요!', true);
       raceRenderMissed();
       raceUpdateMeta();
@@ -13459,8 +13607,9 @@ var NYONG_CHAR = {
       for (i = 0; i < g.obs.length; i++) {
         o = g.obs[i];
         if (!o.alive || o.hit) continue;
-        if (Math.abs(o.x - carX) < (o.w * 0.55 + geo.carW * 0.36) &&
-            Math.abs(o.y - carY) < (o.h * 0.55 + geo.carH * 0.38)) {
+        /* 장애물 히트박스는 그림의 0.38배 — 스칠 때는 안 부딪히고 그림에 실제로 닿았을 때만 쿵 (2026-12-31) */
+        if (Math.abs(o.x - carX) < (o.w * 0.38 + geo.carW * 0.36) &&
+            Math.abs(o.y - carY) < (o.h * 0.38 + geo.carH * 0.38)) {
           o.hit = true; o.alive = false;
           if (o.el) {
             o.el.classList.add('hit');
@@ -13542,6 +13691,8 @@ var NYONG_CHAR = {
     if (g.mode === 'mission' && g.cur) {
       /* 지금 목표 단어가 도로 위에 없으면 잠시 뒤 위에서 새로 내려보냅니다 — 목표가 없어 멈추는 일이 없게 */
       if (g.time >= g.targetSpawnAt && !raceTargetAlive()) {
+        /* 다 쓴 토큰 기록을 정리한 뒤 목표 단어를 새로 내려보냅니다 (배열이 계속 늘지 않게) */
+        g.toks = g.toks.filter(function (x) { return x.state !== 'gone'; });
         raceSpawnTopTok(g.cur, geo, true);
         g.targetSpawnAt = 1e9;
       }
@@ -14331,10 +14482,12 @@ var NYONG_CHAR = {
     fishSyncCharImg();
     fishUpdateMeta();
 
-    /* 🚗 레이싱 — 차 색만 이어받고 모드는 늘 ‘자유 드라이브’부터 (속도는 ‘보통’) */
+    /* 🚗 레이싱 — 차 색·속도 설정을 이어받고 모드는 늘 ‘자유 드라이브’부터
+       (저장된 속도가 없으면 기본 ‘느리게’, 직접 고른 ‘보통’·‘빠르게’는 그대로 존중) */
     var savedRace = store.get('racing', {});
     if (RACE_CAR_COLORS[savedRace.carKey]) raceGame.carKey = savedRace.carKey;
-    raceGame.mode = 'free'; raceGame.speed = 'normal';
+    raceGame.mode = 'free';
+    raceGame.speed = RACE_SPEED[savedRace.speed] ? savedRace.speed : 'slow';
     raceApplyCar();
     raceUpdateMeta();
 
