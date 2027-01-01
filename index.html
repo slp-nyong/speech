@@ -12649,14 +12649,14 @@ var NYONG_CHAR = {
     blue:   { body: '#4A9BE8', roof: '#2E7CC7', label: '파랑' }
   };
   var RACE_SPEED = {
-    slow:   { scroll: 95,  obsGap: 1.55, label: '느리게' },
-    normal: { scroll: 155, obsGap: 1.15, label: '보통' },
-    fast:   { scroll: 235, obsGap: 0.78, label: '빠르게' }
+    slow:   { scroll: 95,  obsGap: 1.10, label: '느리게' },
+    normal: { scroll: 155, obsGap: 0.92, label: '보통' },
+    fast:   { scroll: 235, obsGap: 0.72, label: '빠르게' }
   };
   var RACE_LIVES_MAX = 5;   /* ❤️ 목숨 하트 5개 — 다 잃으면 게임 아웃 */
   var RACE_INVULN_SEC = 1.1; /* 🛡 장애물에 부딪힌 뒤 깜빡이는 무적 시간(초) */
   /* 🚧 2026-12-31 밸런스 — 단어·장애물이 같은 세로줄(X)로 나란히 내려오지 않게, 장애물이 도로를 벽처럼 막지 않게 */
-  var RACE_ROW_BAND = 160;   /* 위아래 ±160px 안이면 함께 지나가는 같은 높이대로 봅니다 */
+  var RACE_ROW_BAND = 95;    /* 위아래 ±95px 안이면 함께 지나가는 같은 높이대로 봅니다 */
   var RACE_X_GAP = 24;       /* 단어↔장애물 세로줄(X) 최소 여유 */
   var RACE_WALL_BAND = 120;  /* 장애물끼리 같은 높이대(±120px)에서 통과 폭을 확인 */
   var RACE_PASS_PAD = 24;    /* 장애물 사이 최소 통과 폭 = 자동차 폭 + 24px */
@@ -12915,7 +12915,7 @@ var NYONG_CHAR = {
     }
     return false;
   }
-  /* 주변 Y 구간(±160px)에서 다른 종류(단어↔장애물)와 X 세로줄이 겹치지 않는지 —
+  /* 주변 Y 구간(±95px)에서 다른 종류(단어↔장애물)와 X 세로줄이 겹치지 않는지 —
      kind 'tok' 이면 장애물을, 'obs' 이면 도로 위 단어를 봅니다 (2026-12-31) */
   function raceRowXClear(g, x, y, w, h, kind) {
     var i, o;
@@ -12935,15 +12935,27 @@ var NYONG_CHAR = {
     return true;
   }
 
-  /* 같은 높이대(±120px) 장애물들이 도로를 벽처럼 다 막지 않는지 —
-     왼쪽 벽·장애물 사이·오른쪽 벽 사이 빈 틈 중 가장 넓은 곳이 carW + 24px 이상이어야 합니다 */
+  /* ±120px 사슬로 이어진 장애물 무리(후보 포함)가 도로를 벽처럼 다 막지 않는지 —
+     왼쪽 벽·장애물 사이·오른쪽 벽 사이 빈 틈 중 가장 넓은 곳이 carW + 24px 이상이어야 합니다.
+     2027-01-01: 새 장애물 기준 ±120px 만 보면 ‘A~B, B~C 는 120px 안인데 A~C 는 밖’인 사슬이 합쳐질 때
+     벽이 막힐 수 있어, 후보에서 사슬로 이어진 무리 전체를 한 번에 봅니다 */
   function raceObsPassageFree(g, geo, x, y, w, h) {
-    var spans = [{ l: x - w / 2, r: x + w / 2 }], i, o;
+    var spans = [{ l: x - w / 2, r: x + w / 2 }], pick = [], ys = [y], i, j, o, changed = true;
     for (i = 0; i < g.obs.length; i++) {
       o = g.obs[i];
-      if (!o.alive) continue;
-      if (Math.abs(o.y - y) <= RACE_WALL_BAND) spans.push({ l: o.x - o.w / 2, r: o.x + o.w / 2 });
+      if (o.alive && Math.abs(o.y - y) <= RACE_WALL_BAND) { pick.push(o); ys.push(o.y); }
     }
+    while (changed) {
+      changed = false;
+      for (i = 0; i < g.obs.length; i++) {
+        o = g.obs[i];
+        if (!o.alive || pick.indexOf(o) >= 0) continue;
+        for (j = 0; j < ys.length; j++) {
+          if (Math.abs(o.y - ys[j]) <= RACE_WALL_BAND) { pick.push(o); ys.push(o.y); changed = true; break; }
+        }
+      }
+    }
+    for (i = 0; i < pick.length; i++) spans.push({ l: pick[i].x - pick[i].w / 2, r: pick[i].x + pick[i].w / 2 });
     spans.sort(function (a, b) { return a.l - b.l; });
     var reach = 0, best = 0;
     for (i = 0; i < spans.length; i++) {
@@ -12962,7 +12974,7 @@ var NYONG_CHAR = {
     return true;
   }
 
-  /* 단어 자리 견주기 — 가까운(±160px) 장애물과 X 거리 여유가 클수록 안전한 자리.
+  /* 단어 자리 견주기 — 가까운(±95px) 장애물과 X 거리 여유가 클수록 안전한 자리.
      다른 단어 박스와 겹치면 아주 큰 감점을 줘 겹치지 않는 자리를 먼저 고릅니다 */
   function raceTokSafety(g, x, y, w, h, padX, padY) {
     var best = 1e6, i, o;
@@ -13014,9 +13026,10 @@ var NYONG_CHAR = {
       y = bandTop + Math.random() * (bandBot - bandTop);
     } else {
       y = -h / 2 - 6;
-      /* 맨 위에 방금 내려보낸 장애물이 있으면 조금 기다립니다 — 장애물이 도로 한 줄을 다 막지 않게 */
+      /* 다른 장애물이 아직 화면 위쪽 바깥(y < 0)에 있으면 잠시 기다립니다 (2027-01-01: obsGap 이 실제 간격이 되도록
+         ‘최근 장애물 y < h + 96’ 게이트를 완화 — 도로가 벽처럼 막히는지는 raceObsPassageFree 의 사슬 검사가 막습니다) */
       for (q = 0; q < g.obs.length; q++) {
-        if (g.obs[q].alive && g.obs[q].y < h + 96) return false;
+        if (g.obs[q].alive && g.obs[q].y < 0) return false;
       }
     }
     var x = raceFindFreeX(g, geo, w, h, y, Math.max(12, 16 * u), initial ? Math.max(22, 28 * u) : Math.max(28, 44 * u), 'obs');
@@ -13095,17 +13108,17 @@ var NYONG_CHAR = {
     var box = $('raceItems');
     if (box) box.innerHTML = '';
     g.toks = []; g.obs = []; g.spawnQ = [];
-    g.nextWordSpawn = 0.6; g.obsTimer = 0.9;
+    g.nextWordSpawn = 1.2; g.obsTimer = 0.9;
     g.targetSpawnAt = g.time + 0.35;
     var n = g.pool.length;
     if (!n) return;
     var bandTop = 16, bandBot = Math.max(bandTop + 20, geo.H - geo.carBottom - geo.carH - 104);
-    var initMax = geo.A >= 360 ? 6 : 5;
+    var initMax = geo.A >= 360 ? 2 : 1;   /* 2027-01-01: 출발 직후 도로에 1~2개만 — 나머지는 1.2~1.8초 간격으로 위에서 */
     var i, j, t, ok, tx, ty;
 
-    /* 출발 직후 장애물 — 폰 1개 · 넓은 화면 2개만, 차 앞 160px 구간은 비워 둡니다 (2026-12-31).
+    /* 출발 직후 장애물 — 폰 2개 · 넓은 화면 3개만, 차 앞 160px 구간은 비워 둡니다 (2027-01-01 재조정).
        장애물을 먼저 놓고, 이어서 단어가 장애물과 같은 세로줄(X)을 피해 배치됩니다 */
-    var ko = geo.A >= 360 ? 2 : 1;
+    var ko = geo.A >= 360 ? 3 : 2;
     for (i = 0; i < ko; i++) raceSpawnObs(g, geo, true);
 
     if (g.mode === 'free') {
@@ -13141,7 +13154,7 @@ var NYONG_CHAR = {
     raceScrollScenery(geo);
   }
 
-  /* 출발 때 도로에 놓을 단어 자리 — 다른 단어·장애물과 겹치지 않고 ±160px 장애물과 X 세로줄도 분리된
+  /* 출발 때 도로에 놓을 단어 자리 — 다른 단어·장애물과 겹치지 않고 ±95px 장애물과 X 세로줄도 분리된
      ‘안전한 자리’를 줄×가로 격자 → 무작위 30번 순서로 찾습니다. 그래도 없으면 가장 X 거리가 먼 자리를 고릅니다 */
   function racePlaceInitialTok(g, geo, t, bandTop, bandBot) {
     var w = t.w, h = t.h, padX = 11, padY = 12;
@@ -13158,14 +13171,26 @@ var NYONG_CHAR = {
         if (raceXSpotOk(g, geo, x, rowY[r], w, h, padX, padY, 'tok')) cands.push({ x: x, y: rowY[r] });
       }
     }
-    if (cands.length) return cands[Math.floor(Math.random() * cands.length)];
+    if (cands.length) {
+      /* 이미 놓인 출발 단어와 다른 세로줄을 먼저 고릅니다 — 출발 단어 1~2개가 한 줄에 쌓여 빨리 쓸어 담기지 않게 (2027-01-01) */
+      var spread = cands.filter(function (c) {
+        for (var i2 = 0; i2 < g.toks.length; i2++) {
+          var ot = g.toks[i2];
+          if (ot !== t && ot.state === 'alive' && Math.abs(c.x - ot.x) < (w + ot.w) / 2 + 4) return false;
+        }
+        return true;
+      });
+      var pool = spread.length ? spread : cands;
+      return pool[Math.floor(Math.random() * pool.length)];
+    }
     /* 2순위: 줄과 상관없이 무작위 30번 */
     for (k = 0; k < 30; k++) {
       ty = yLo + Math.random() * (yHi - yLo);
       x = minX + Math.random() * (maxX - minX);
       if (raceXSpotOk(g, geo, x, ty, w, h, padX, padY, 'tok')) return { x: x, y: ty };
     }
-    /* 3순위: 그래도 없으면 가장 X 거리가 먼(가장 안전한) 자리 */
+    /* 3순위: 가장 X 거리가 먼(가장 안전한) 자리 — 그래도 규칙(겹침·±95px 세로줄)을 지키지 못하면
+       자리를 주지 않고 null → 그 단어는 spawnQ 로 넘어가 위에서 안전한 자리를 찾아 내려옵니다 (2027-01-01) */
     var best = null, bestScore = -1e9, sx, sc;
     for (r = 0; r < rows; r++) {
       for (k = 0; k <= 24; k++) {
@@ -13174,7 +13199,8 @@ var NYONG_CHAR = {
         if (sc > bestScore) { bestScore = sc; best = { x: sx, y: rowY[r] }; }
       }
     }
-    return best;
+    if (best && raceXSpotOk(g, geo, best.x, best.y, w, h, padX, padY, 'tok')) return best;
+    return null;
   }
 
   function raceTrySpawnWord(geo) {
@@ -13188,7 +13214,7 @@ var NYONG_CHAR = {
     /* A안으로 큐에 다시 들어온 토큰도 같은 요소를 그대로 다시 보여 줍니다 (새로 만들지 않아 DOM 누수 없음) */
     if (t.el) { t.el.style.display = ''; t.el.style.visibility = ''; }
     racePaintTok(t);
-    g.nextWordSpawn = g.time + 0.78 + Math.random() * 0.45;
+    g.nextWordSpawn = g.time + 1.2 + Math.random() * 0.6;
   }
   /* 미션 목표를 다음 단어로 — 이미 잡거나 놓친 단어는 건너뜁니다(게임이 멈추는 일이 없게) */
   function raceMissionAdvance() {
